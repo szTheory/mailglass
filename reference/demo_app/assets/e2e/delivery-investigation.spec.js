@@ -192,7 +192,8 @@ test("password reset flow stories load at their direct links", async ({ page }) 
   }
 
   await page.goto("/dev/storybook");
-  await page.locator("[data-phx-main].phx-connected").waitFor();
+  // The Storybook shell's LiveView root has no box of its own, so assert the class, not visibility.
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   const sidebar = page.locator("#psb-sidebar");
   await expect(sidebar.getByText("Primitives", { exact: true })).toHaveCount(1);
   await expect(sidebar.getByText("Flows", { exact: true })).toHaveCount(1);
