@@ -74,14 +74,37 @@ async function expectNoHorizontalScroll(page, screen) {
   expect(scrollWidth, `${screen}: horizontal scroll`).toBeLessThanOrEqual(innerWidth);
 }
 
-// The seeded "password reset never arrived" rows, signed in, on Activity in one theme.
-async function openPasswordResetActivity(page, theme) {
+// "A customer says the password reset never arrived": one failed history and one ordinary one.
+const passwordResetHistories = [
+  {
+    name: "typo bounce",
+    recipient: "pw-bounce@example.com",
+    word: "Failed",
+    needsAttention: "1",
+    quickViewLine: "Failed",
+    verdict: "The provider reported: invalid address."
+  },
+  {
+    name: "sent with no report",
+    recipient: "pw-sent-no-report@example.com",
+    word: "Sent",
+    needsAttention: "0",
+    quickViewLine: "Sent is not delivered",
+    verdict: "Sent is not delivered"
+  }
+];
+
+// The seeded password-reset rows, with the support person signed in.
+async function signInToPasswordReset(page) {
   const reset = await page.request.get("/ops/browser-reset?scenario=phase182-journey");
   expect(reset.ok()).toBeTruthy();
 
   const returnTo = encodeURIComponent(`/ops/mail?tenant_id=${tenantId}`);
   await page.goto(`/ops/browser-login?tenant_id=${tenantId}&return_to=${returnTo}`);
   await expect(page.getByRole("heading", { name: "Email health", exact: true })).toBeVisible();
+}
+
+async function openActivityInTheme(page, theme) {
   await openInTheme(page, `/ops/mail?tenant_id=${tenantId}&view=deliveries`, {
     cookie: theme,
     os: theme
@@ -89,40 +112,65 @@ async function openPasswordResetActivity(page, theme) {
   await expect(page.locator("html")).toHaveAttribute("data-theme", `mailglass-${theme}`);
 }
 
-// Search by the customer's address until exactly one row answers.
-async function searchByEmail(page, recipient) {
-  await page.locator("#filters_search").fill(recipient);
-  await page.waitForURL(url => url.searchParams.get("search") === recipient);
-  const rows = page.getByTestId("operator-delivery-row").filter({ visible: true });
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText(recipient);
+// Phase 182 D-15: the verdict starts on the first screen. Measured from the top of the
+// document, so the number does not depend on the scroll position.
+async function expectVerdictInFirstViewport(page, screen) {
+  const top = await page.locator("#delivery-detail-verdict").evaluate(async element => {
+    await document.fonts.ready;
+    return element.getBoundingClientRect().top + window.scrollY;
+  });
+  expect(top, `${screen}: verdict top`).toBeLessThan(page.viewportSize().height);
 }
 
-// The failed history: a typo bounce, from the list to the verdict and the timeline.
-async function investigateTypoBounce(page) {
-  await searchByEmail(page, "pw-bounce@example.com");
-  await expect(deliveryRow(page, 0)).toContainText("Failed");
-  await expect(page.locator("#delivery-summary-attention p.tabular-nums")).toHaveText("1");
-  await expectNoHorizontalScroll(page, "typo bounce list");
+// Search by the customer's address, then read the row, Quick view and Full detail.
+async function investigatePasswordReset(page, history, { verdictAboveTheFold }) {
+  await page.locator("#filters_search").fill(history.recipient);
+  await page.waitForURL(url => url.searchParams.get("search") === history.recipient);
+  const rows = page.getByTestId("operator-delivery-row").filter({ visible: true });
+  await expect(rows).toHaveCount(1);
+  // In cards the test id is on the open button and the status mark is its sibling.
+  const entry = rows.locator("xpath=ancestor-or-self::*[self::tr or self::li][1]");
+  await expect(entry).toContainText(history.recipient);
+  await expect(entry.locator("[data-mg-status]")).toHaveText(history.word);
+  await expect(page.locator("#delivery-summary-attention p.tabular-nums")).toHaveText(
+    history.needsAttention
+  );
+  await expectNoHorizontalScroll(page, `${history.name} list`);
 
-  await deliveryRow(page, 0).click();
-  await expect(page.getByTestId("delivery-verdict-line")).toContainText("Failed");
-  await expectNoHorizontalScroll(page, "typo bounce Quick view");
+  await rows.click();
+  await expect(page.getByTestId("delivery-verdict-line")).toContainText(history.quickViewLine);
+  await expectNoHorizontalScroll(page, `${history.name} Quick view`);
 
   await page.getByTestId("operator-quick-view-full").click();
   await page.waitForURL(url => url.searchParams.get("full") === "1");
   const verdict = page.locator("#delivery-detail-verdict");
-  await expect(verdict).toContainText("The provider reported: invalid address.");
+  await expect(verdict).toContainText(history.verdict);
   await expect(verdict.getByRole("heading", { name: "Next step" })).toBeVisible();
+  if (verdictAboveTheFold) await expectVerdictInFirstViewport(page, `${history.name} Full detail`);
   await expect(page.getByTestId("operator-timeline")).toBeVisible();
-  await expectNoHorizontalScroll(page, "typo bounce Full detail");
+  await expectNoHorizontalScroll(page, `${history.name} Full detail`);
 }
 
-test("password reset never arrived: light", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await openPasswordResetActivity(page, "light");
-  await investigateTypoBounce(page);
-});
+// Three cells, not a width-by-theme matrix. Each one follows both histories.
+for (const cell of [
+  { name: "light", theme: "light", viewport: { width: 1280, height: 900 } },
+  { name: "dark", theme: "dark", viewport: { width: 1280, height: 900 } },
+  {
+    name: "375px",
+    theme: "light",
+    viewport: { width: 375, height: 812 },
+    verdictAboveTheFold: true
+  }
+]) {
+  test(`password reset never arrived: ${cell.name}`, async ({ page }) => {
+    await page.setViewportSize(cell.viewport);
+    await signInToPasswordReset(page);
+    for (const history of passwordResetHistories) {
+      await openActivityInTheme(page, cell.theme);
+      await investigatePasswordReset(page, history, cell);
+    }
+  });
+}
 
 test.describe("operator browser gate", () => {
   test("collection switches to cards until the content column is at least 768px", async ({ page }) => {
