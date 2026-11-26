@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { openInTheme } = require("./support/theme.cjs");
 
 const tenantId = "browser-tenant";
 const exactRecipient = "browser-exact@example.com";
@@ -64,6 +65,64 @@ async function openOperator(page) {
   // on a fresh (pre-selection) Activity view.
   await expect(page.getByTestId("operator-deliveries-list-card")).toBeVisible();
 }
+
+async function expectNoHorizontalScroll(page, screen) {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth
+  }));
+  expect(scrollWidth, `${screen}: horizontal scroll`).toBeLessThanOrEqual(innerWidth);
+}
+
+// The seeded "password reset never arrived" rows, signed in, on Activity in one theme.
+async function openPasswordResetActivity(page, theme) {
+  const reset = await page.request.get("/ops/browser-reset?scenario=phase182-journey");
+  expect(reset.ok()).toBeTruthy();
+
+  const returnTo = encodeURIComponent(`/ops/mail?tenant_id=${tenantId}`);
+  await page.goto(`/ops/browser-login?tenant_id=${tenantId}&return_to=${returnTo}`);
+  await expect(page.getByRole("heading", { name: "Email health", exact: true })).toBeVisible();
+  await openInTheme(page, `/ops/mail?tenant_id=${tenantId}&view=deliveries`, {
+    cookie: theme,
+    os: theme
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", `mailglass-${theme}`);
+}
+
+// Search by the customer's address until exactly one row answers.
+async function searchByEmail(page, recipient) {
+  await page.locator("#filters_search").fill(recipient);
+  await page.waitForURL(url => url.searchParams.get("search") === recipient);
+  const rows = page.getByTestId("operator-delivery-row").filter({ visible: true });
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(recipient);
+}
+
+// The failed history: a typo bounce, from the list to the verdict and the timeline.
+async function investigateTypoBounce(page) {
+  await searchByEmail(page, "pw-bounce@example.com");
+  await expect(deliveryRow(page, 0)).toContainText("Failed");
+  await expect(page.locator("#delivery-summary-attention p.tabular-nums")).toHaveText("1");
+  await expectNoHorizontalScroll(page, "typo bounce list");
+
+  await deliveryRow(page, 0).click();
+  await expect(page.getByTestId("delivery-verdict-line")).toContainText("Failed");
+  await expectNoHorizontalScroll(page, "typo bounce Quick view");
+
+  await page.getByTestId("operator-quick-view-full").click();
+  await page.waitForURL(url => url.searchParams.get("full") === "1");
+  const verdict = page.locator("#delivery-detail-verdict");
+  await expect(verdict).toContainText("The provider reported: invalid address.");
+  await expect(verdict.getByRole("heading", { name: "Next step" })).toBeVisible();
+  await expect(page.getByTestId("operator-timeline")).toBeVisible();
+  await expectNoHorizontalScroll(page, "typo bounce Full detail");
+}
+
+test("password reset never arrived: light", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openPasswordResetActivity(page, "light");
+  await investigateTypoBounce(page);
+});
 
 test.describe("operator browser gate", () => {
   test("collection switches to cards until the content column is at least 768px", async ({ page }) => {

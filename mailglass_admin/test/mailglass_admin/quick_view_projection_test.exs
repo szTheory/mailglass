@@ -5,8 +5,10 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   import Phoenix.Component, only: [sigil_H: 2]
 
   alias Mailglass.Operator.Deliveries
+  alias Mailglass.Operator.Timeline
   alias Mailglass.Events.Event
   alias Mailglass.Tenancy
+  alias MailglassAdmin.Copy
   alias MailglassAdmin.Inbound.DetailHeader, as: InboundDetailHeader
   alias MailglassAdmin.Inbound.EvidenceCard
   alias MailglassAdmin.Inbound.QuickView, as: InboundQuickView
@@ -18,6 +20,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   alias MailglassAdmin.SurfaceNav
   alias MailglassAdmin.Operator.QuickView, as: DeliveryQuickView
   alias MailglassAdmin.TestSupport.{InboundFixtures, OperatorFixtures}
+  alias MailglassDemo.PasswordResetScenarios
   alias MailglassDemo.QuickViewScenarios
 
   @tag :phase175
@@ -897,6 +900,69 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert groups == Enum.uniq(groups)
     assert Enum.any?(groups, &String.ends_with?(&1, "Northstar.Billing.ReceiptMailer"))
     assert Enum.any?(groups, &String.ends_with?(&1, "Fjordline.Billing.ReceiptMailer"))
+  end
+
+  describe "password reset flow" do
+    test "the typo bounce reads Failed with the recorded cause, as the persisted row does" do
+      flow = PasswordResetScenarios.flow(:detail_typo_bounce)
+      html = render_component(&PasswordResetScenarios.screen/1, flow)
+      document = Floki.parse_document!(html)
+
+      assert [root] = Floki.find(document, "[data-testid=password-reset-flow]")
+      assert Floki.attribute(root, "data-variation") == ["detail_typo_bounce"]
+
+      assert [verdict] = Floki.find(document, "[data-testid=delivery-verdict]")
+      assert Floki.attribute(verdict, "data-verdict-class") == ["failed"]
+
+      assert verdict
+             |> Floki.find("[data-testid=delivery-verdict-cause]")
+             |> Floki.text()
+             |> String.trim() == "The provider reported: invalid address."
+
+      assert "Next step" in Enum.map(
+               Floki.find(verdict, "h4"),
+               &(&1 |> Floki.text() |> String.trim())
+             )
+
+      refute html =~ Copy.undetermined_sentence()
+
+      %{tenant_id: tenant_id, ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      Tenancy.put_current(tenant_id)
+      filters = %{tenant_id: tenant_id, delivery_id: ids.bounce}
+
+      persisted_html =
+        render_component(&DetailHeader.detail_header/1,
+          delivery: Deliveries.get_delivery(filters, []),
+          timeline_events: Timeline.list_delivery_events(filters, limit: 101),
+          timeline_state: :ready,
+          suppression_state: nil,
+          suppression_read_state: :ready
+        )
+
+      assert verdict_block_text(html) == verdict_block_text(persisted_html)
+    end
+
+    test "every flow recipient is on a reserved domain and unknown ids raise" do
+      ids = PasswordResetScenarios.variation_ids()
+      assert :detail_typo_bounce in ids
+
+      for id <- ids do
+        recipient = PasswordResetScenarios.flow(id).delivery.recipient
+
+        assert String.ends_with?(recipient, [".example", "@example.com"]),
+               "#{id}: #{recipient} is not on a reserved domain"
+      end
+
+      assert_raise ArgumentError, ~r/unknown password reset flow variation/, fn ->
+        PasswordResetScenarios.flow(:no_such_variation)
+      end
+    end
+  end
+
+  # Visible text of the full verdict block, whitespace collapsed.
+  defp verdict_block_text(html) do
+    [verdict] = html |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
+    verdict |> Floki.text(sep: " ") |> String.split() |> Enum.join(" ")
   end
 
   defp manifest_path,
