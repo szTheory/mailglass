@@ -959,6 +959,66 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     end
   end
 
+  # The verdict class each retained history must read as, from its recorded last event.
+  @retained_verdict_classes %{"delivered" => "delivered", "bounced" => "failed"}
+
+  describe "retained delivery stories read a verdict" do
+    test "every retained Delivery investigation variation reads its recorded outcome" do
+      scenarios = retained_scenarios("delivery-investigation-")
+      assert length(scenarios) == 9
+
+      for scenario <- scenarios do
+        id = scenario["variation_id"]
+        story = QuickViewScenarios.delivery_investigation(String.to_atom(id))
+
+        # The same assigns the retained story passes to the component.
+        html =
+          render_component(&DetailHeader.detail_header/1,
+            delivery: story.delivery,
+            account_labels: story.account_labels
+          )
+
+        assert_retained_verdict(html, scenario)
+      end
+    end
+
+    test "every retained Delivery Quick view scenario reads its recorded outcome" do
+      scenarios = retained_scenarios("qv-delivery-")
+      assert length(scenarios) == 4
+
+      for scenario <- scenarios do
+        id = scenario["variation_id"]
+        assigns = QuickViewScenarios.delivery(String.to_atom(id))
+
+        html = render_component(&DeliveryQuickView.quick_view/1, assigns)
+
+        assert_retained_verdict(html, scenario)
+      end
+    end
+  end
+
+  defp retained_scenarios(prefix) do
+    Enum.filter(
+      QuickViewScenarios.scenarios(),
+      &(&1["rendered"] == true and String.starts_with?(&1["id"], prefix))
+    )
+  end
+
+  defp assert_retained_verdict(html, scenario) do
+    id = scenario["variation_id"]
+    last_event = scenario["projection"]["delivery"]["last_event_type"]
+    expected = Map.fetch!(@retained_verdict_classes, last_event)
+
+    classes =
+      html
+      |> Floki.parse_document!()
+      |> Floki.find("[data-verdict-class]")
+      |> Floki.attribute("data-verdict-class")
+
+    assert {id, classes} == {id, [expected]}
+    refute html =~ Copy.undetermined_sentence(), "#{id}: verdict is undetermined"
+  end
+
   # Visible text of the full verdict block, whitespace collapsed.
   defp verdict_block_text(html) do
     [verdict] = html |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
