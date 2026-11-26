@@ -7,10 +7,11 @@ defmodule Storybook.Flows.PasswordReset do
   def container, do: :iframe
 
   # The theme owner is shared with the Delivery investigation story: the review
-  # script knows a closed list of owners.
+  # script knows a closed list of owners. The sandbox centres its content, so the
+  # owner takes the full width; otherwise a narrow state or an overlay collapses it.
   def template do
     """
-    <div data-theme-owner="delivery-investigation-story" data-theme-preference="system" data-theme-resolved="light" data-theme-os="light" data-theme="mailglass-light" style="min-height: 900px" class="mg-admin-root bg-base-100 p-md text-base-content">
+    <div data-theme-owner="delivery-investigation-story" data-theme-preference="system" data-theme-resolved="light" data-theme-os="light" data-theme="mailglass-light" style="min-height: 900px; width: 100%" class="mg-admin-root bg-base-100 p-md text-base-content">
       <style>
         [data-theme-owner="delivery-investigation-story"] .mg-overlay-scrim { inset-block-start: 96px; }
         [data-theme-owner="delivery-investigation-story"] .mg-detail-panel {

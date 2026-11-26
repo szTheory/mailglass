@@ -91,6 +91,9 @@ defmodule MailglassDemo.PasswordResetScenarios do
       full_path: @list_path <> "&delivery_id=#{delivery.id}&full=1",
       close_path: @list_path,
       position: %{index: 1, total: 1},
+      # What `Mailglass.Operator.ReplayTargets` answers for this history: provider
+      # events with no stored webhook row to replay.
+      replay_targets: %{status: :unavailable, reason: :missing_replay_linkage, candidates: []},
       account_labels: MailglassDemo.Personas.account_labels()
     }
   end
@@ -185,6 +188,7 @@ defmodule MailglassDemo.PasswordResetScenarios do
         full_path={@full_path}
         close_path={@close_path}
         position={@position}
+        replay_targets={@replay_targets}
         keyboard?={false}
       />
     </div>
