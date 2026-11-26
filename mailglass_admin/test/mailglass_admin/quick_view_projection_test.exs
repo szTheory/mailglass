@@ -1120,6 +1120,10 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert [line] = Floki.find(document, "[data-testid=delivery-verdict-line]")
     assert Floki.attribute(line, "data-verdict-class") == ["failed"]
     assert cause_texts(document) == []
+
+    # A selected delivery shows its replay answer, not the "nothing selected" hint.
+    assert squish(document) =~
+             "Historical rows without exact webhook linkage cannot be replayed safely."
   end
 
   defp assert_flow_state(:detail_typo_bounce, document) do
