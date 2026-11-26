@@ -161,3 +161,39 @@ test("Phase 175 connected Delivery empty states use exact headings, guidance, an
     .toBeVisible();
   await expect(page.getByTestId("operator-empty-reset")).toHaveCount(0);
 });
+
+test("password reset flow stories load at their direct links", async ({ page }) => {
+  const variationIds = [
+    "search_results",
+    "quick_view_failed",
+    "detail_typo_bounce",
+    "detail_sent_no_report",
+    "detail_nil_reason_bounce"
+  ];
+
+  for (const id of variationIds) {
+    const response = await page.goto(`/dev/storybook/iframe/flows/password_reset?variation_id=${id}`);
+    expect(response?.status(), `${id} loads at its direct link`).toBe(200);
+    await page.locator("[data-phx-main].phx-connected").waitFor();
+
+    const flow = page.getByTestId("password-reset-flow");
+    await expect(flow).toHaveAttribute("data-variation", id);
+    if (id !== "search_results") {
+      await expect(flow.locator("[data-verdict-class]").first()).toBeVisible();
+    }
+
+    if (id === "detail_typo_bounce") {
+      await page.getByTestId("delivery-investigation-review-theme")
+        .getByRole("radio", { name: "Dark", exact: true })
+        .check();
+      await expect(page.locator('[data-theme-owner="delivery-investigation-story"]'))
+        .toHaveAttribute("data-theme", "mailglass-dark");
+    }
+  }
+
+  await page.goto("/dev/storybook");
+  await page.locator("[data-phx-main].phx-connected").waitFor();
+  const sidebar = page.locator("#psb-sidebar");
+  await expect(sidebar.getByText("Primitives", { exact: true })).toHaveCount(1);
+  await expect(sidebar.getByText("Flows", { exact: true })).toHaveCount(1);
+});
