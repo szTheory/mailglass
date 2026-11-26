@@ -46,19 +46,21 @@ defmodule MailglassDemo.QuickViewScenarios do
     tenant_id = scenario["cohort"]
     list_path = delivery_list_path(tenant_id)
 
+    row = %{
+      id: delivery["id"],
+      tenant_id: tenant_id,
+      recipient: delivery["recipient"],
+      subject: delivery["subject"],
+      status: status_atom(delivery["status"]),
+      last_event_type: event_atom(delivery["last_event_type"]),
+      last_event_at: datetime(delivery["last_event_at"]),
+      provider: delivery["provider"],
+      provider_message_id: delivery["provider_message_id"],
+      mailable: delivery["mailable"]
+    }
+
     %{
-      delivery: %{
-        id: delivery["id"],
-        tenant_id: tenant_id,
-        recipient: delivery["recipient"],
-        subject: delivery["subject"],
-        status: status_atom(delivery["status"]),
-        last_event_type: event_atom(delivery["last_event_type"]),
-        last_event_at: datetime(delivery["last_event_at"]),
-        provider: delivery["provider"],
-        provider_message_id: delivery["provider_message_id"],
-        mailable: delivery["mailable"]
-      },
+      delivery: Map.merge(row, lifecycle(row.last_event_type, row.last_event_at)),
       account_labels: MailglassDemo.Personas.account_labels(),
       full_path: list_path <> "&delivery_id=#{URI.encode_www_form(delivery["id"])}&full=1",
       close_path: list_path,
@@ -488,7 +490,7 @@ defmodule MailglassDemo.QuickViewScenarios do
   defp reveal_state("denied"), do: :denied
 
   defp investigation_delivery(delivery, tenant_id) do
-    %{
+    row = %{
       id: delivery["id"],
       tenant_id: tenant_id,
       recipient: delivery["recipient"],
@@ -500,6 +502,20 @@ defmodule MailglassDemo.QuickViewScenarios do
       provider_message_id: delivery["provider_message_id"],
       mailable: delivery["mailable"],
       stream: stream_atom(delivery["stream"])
+    }
+
+    Map.merge(row, lifecycle(row.last_event_type, row.last_event_at))
+  end
+
+  # The operator projection also returns these; without them the verdict is undetermined.
+  defp lifecycle(last_event_type, at) do
+    %{
+      delivery_confirmed: last_event_type == :delivered,
+      delivered_at: if(last_event_type == :delivered, do: at),
+      bounced_at: if(last_event_type == :bounced, do: at),
+      terminal: last_event_type in [:delivered, :bounced],
+      complained_at: nil,
+      suppressed_at: nil
     }
   end
 
