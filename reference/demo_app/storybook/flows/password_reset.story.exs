@@ -6,6 +6,10 @@ defmodule Storybook.Flows.PasswordReset do
 
   def container, do: :iframe
 
+  # One column: beside the source listing, the page centres a short state far down
+  # an empty frame and shows every state at phone width.
+  def layout, do: :one_column
+
   # The theme owner is shared with the Delivery investigation story: the review
   # script knows a closed list of owners. The sandbox centres its content, so the
   # owner takes the full width; otherwise a narrow state or an overlay collapses it.
