@@ -957,6 +957,71 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
         PasswordResetScenarios.flow(:no_such_variation)
       end
     end
+
+    test "variation_ids/0 lists the five states of the investigation in order" do
+      assert PasswordResetScenarios.variation_ids() == [
+               :search_results,
+               :quick_view_failed,
+               :detail_typo_bounce,
+               :detail_sent_no_report,
+               :detail_nil_reason_bounce
+             ]
+    end
+
+    test "every flow state renders its own state and never an undetermined verdict" do
+      for id <- PasswordResetScenarios.variation_ids() do
+        document = flow_document(id)
+
+        assert [root] = Floki.find(document, "[data-testid=password-reset-flow]")
+        assert Floki.attribute(root, "data-variation") == [Atom.to_string(id)]
+        refute squish(document) =~ Copy.undetermined_sentence(), "#{id}: verdict is undetermined"
+        assert_flow_state(id, document)
+      end
+    end
+
+    test "sent with no report and the no-reason bounce read as their persisted rows do" do
+      %{tenant_id: tenant_id, ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      Tenancy.put_current(tenant_id)
+
+      for {id, case_id} <- [
+            detail_sent_no_report: :sent_no_report,
+            detail_nil_reason_bounce: :nil_reason_bounce
+          ] do
+        html =
+          render_component(&PasswordResetScenarios.screen/1, PasswordResetScenarios.flow(id))
+
+        filters = %{tenant_id: tenant_id, delivery_id: Map.fetch!(ids, case_id)}
+
+        persisted_html =
+          render_component(&DetailHeader.detail_header/1,
+            delivery: Deliveries.get_delivery(filters, []),
+            timeline_events: Timeline.list_delivery_events(filters, limit: 101),
+            timeline_state: :ready,
+            suppression_state: nil,
+            suppression_read_state: :ready
+          )
+
+        assert {id, verdict_block_text(html)} == {id, verdict_block_text(persisted_html)}
+      end
+    end
+
+    test "no flow variation claims a retry, and the no-reason bounce shows only the fallback cause" do
+      retry_claim = ~r/next try|will retry|retrying|retry window/i
+
+      # The pattern has to recognise the wording it forbids.
+      for claim <- ["Next try at 10:00", "We WILL RETRY", "Retrying now", "In the retry window"],
+          do: assert(claim =~ retry_claim)
+
+      for id <- PasswordResetScenarios.variation_ids() do
+        refute squish(flow_document(id)) =~ retry_claim, "#{id} claims a retry"
+      end
+
+      document = flow_document(:detail_nil_reason_bounce)
+
+      assert cause_texts(document) == [Copy.fallback_reason()]
+      # Every cause sentence for a recorded reason starts this way.
+      refute squish(document) =~ "The provider reported:"
+    end
   end
 
   # The verdict class each retained history must read as, from its recorded last event.
@@ -1022,8 +1087,69 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   # Visible text of the full verdict block, whitespace collapsed.
   defp verdict_block_text(html) do
     [verdict] = html |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
-    verdict |> Floki.text(sep: " ") |> String.split() |> Enum.join(" ")
+    squish(verdict)
   end
+
+  defp flow_document(id) do
+    html = render_component(&PasswordResetScenarios.screen/1, PasswordResetScenarios.flow(id))
+    Floki.parse_document!(html)
+  end
+
+  # One expectation per flow state: an id without a clause fails the iteration.
+  defp assert_flow_state(:search_results, document) do
+    recipient = "pw-typo-bounce@northstar.example"
+
+    assert [input] = Floki.find(document, ~s(input[name="filters[search]"]))
+    assert Floki.attribute(input, "value") == [recipient]
+    assert Floki.attribute(input, "data-committed") == [recipient]
+    assert [control_id] = Floki.attribute(input, "id")
+    assert document |> Floki.find(~s(label[for="#{control_id}"])) |> squish() == "Email address"
+
+    assert [count | _] = Floki.find(document, "#delivery-summary-attention > p")
+    assert squish(count) == "1"
+
+    assert document |> Floki.find("#delivery-summary-attention") |> squish() =~
+             "Needs attention"
+
+    assert [row] = Floki.find(document, "tr[data-testid=operator-delivery-row]")
+    assert squish(row) =~ recipient
+    assert squish(row) =~ "Failed"
+  end
+
+  defp assert_flow_state(:quick_view_failed, document) do
+    assert [line] = Floki.find(document, "[data-testid=delivery-verdict-line]")
+    assert Floki.attribute(line, "data-verdict-class") == ["failed"]
+    assert cause_texts(document) == []
+  end
+
+  defp assert_flow_state(:detail_typo_bounce, document) do
+    full_verdict(document, "failed")
+    assert cause_texts(document) == ["The provider reported: invalid address."]
+  end
+
+  defp assert_flow_state(:detail_sent_no_report, document) do
+    verdict = full_verdict(document, "sent")
+
+    assert squish(verdict) =~ "Sent is not delivered"
+    assert "Next step" in (verdict |> Floki.find("h4") |> Enum.map(&squish/1))
+  end
+
+  defp assert_flow_state(:detail_nil_reason_bounce, document) do
+    full_verdict(document, "failed")
+    assert cause_texts(document) == [Copy.fallback_reason()]
+  end
+
+  defp full_verdict(document, class) do
+    assert [verdict] = Floki.find(document, "[data-testid=delivery-verdict]")
+    assert Floki.attribute(verdict, "data-verdict-class") == [class]
+    verdict
+  end
+
+  defp cause_texts(document) do
+    document |> Floki.find("[data-testid=delivery-verdict-cause]") |> Enum.map(&squish/1)
+  end
+
+  defp squish(nodes), do: nodes |> Floki.text(sep: " ") |> String.split() |> Enum.join(" ")
 
   defp manifest_path,
     do: Path.expand("../../../reference/persona_spec/quick_view_scenarios.json", __DIR__)
