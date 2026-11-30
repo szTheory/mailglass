@@ -1082,6 +1082,23 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
       end
     end
 
+    test "each bounced Quick view story says no reason was recorded, as its facts record none" do
+      causes =
+        Map.new(retained_scenarios("qv-delivery-"), fn scenario ->
+          id = scenario["variation_id"]
+          assigns = QuickViewScenarios.delivery(String.to_atom(id))
+          html = render_component(&DeliveryQuickView.quick_view/1, assigns)
+
+          {id, html |> Floki.parse_document!() |> cause_texts()}
+        end)
+
+      assert causes == %{
+               "northstar_normal" => [Copy.fallback_reason()],
+               "northstar_first" => [Copy.fallback_reason()],
+               "northstar_last" => [Copy.fallback_reason()],
+               "fjordline_single_unicode" => []
+             }
+    end
   end
 
   defp retained_scenarios(prefix) do
