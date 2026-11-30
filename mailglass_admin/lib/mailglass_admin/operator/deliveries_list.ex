@@ -19,9 +19,10 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
   the deliveries table (truncate+title for IDs, whitespace-nowrap for timestamps).
 
   The Outcome cell (badge and, when it says something else, the latest event) is one
-  help trigger beside the row's open control, never inside it. Its explanation comes
-  from `MailglassAdmin.Copy.outcome_explanation/1`. Hover, keyboard focus and touch show
-  it; in the table, a mouse click on the cell still opens the row.
+  help trigger beside the row's open control, never inside it. Its explanation covers
+  the status and the latest event together and is worded in the admin's shared copy.
+  Hover, keyboard focus and touch show it; in the table, a mouse click on the cell
+  still opens the row.
   """
 
   use Phoenix.Component
