@@ -62,7 +62,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
   const normal = page.frameLocator('iframe[id*="northstar_complete"]');
   await expect(normal.getByTestId("operator-replay-modal")).toBeVisible();
   await expect(normal.getByTestId("operator-replay-reviewed-target")).toContainText(
-    "wh_evt_story_delivery_01"
+    "01a17d39-d300-725e-8c84-d8dbc7425477"
   );
 
   const long = page.frameLocator('iframe[id*="fjordline_long_unicode"]');
@@ -70,7 +70,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
     "TransactionalEmailWithVeryLongModuleName"
   );
   await expect(long.getByTestId("operator-replay-reviewed-target")).toContainText(
-    "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG"
+    "01a17764-7250-7f0f-9b23-c6f5da2cec25"
   );
 
   const stale = page.frameLocator('iframe[id*="suppression_stale"]');

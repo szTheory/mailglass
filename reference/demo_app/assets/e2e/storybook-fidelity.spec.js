@@ -900,7 +900,7 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
     await expect(main).toHaveAttribute("data-scenario-id", "delivery-investigation-fjordline-long-unicode");
     await expect(root).toBeVisible();
     await expect(frame.getByTestId("operator-replay-reviewed-target")).toContainText(
-      "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG"
+      "01a17764-7250-7f0f-9b23-c6f5da2cec25"
     );
     const storyIframeUrl = await root.evaluate(element => element.ownerDocument.URL);
     const storyIframeSource = await page.locator(`iframe[id*="${variant}"]`).evaluate(iframe => ({
@@ -961,7 +961,6 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
         };
         const document = element.ownerDocument;
         const main = element.querySelector('[data-testid="delivery-investigation-story"]');
-          const storyHeader = main?.querySelector("header");
         const dialog = element.querySelector('[role="dialog"]');
           const targetId = dialog?.querySelector('[data-testid="operator-replay-target-id"]');
           const providerEventLabel = [...(dialog?.querySelectorAll("dt") || [])]
@@ -972,7 +971,7 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
           viewportHeight: document.defaultView.innerHeight,
           devicePixelRatio: document.defaultView.devicePixelRatio,
           documentWidth: document.documentElement.scrollWidth,
-          main: bounds(main), storyHeader: bounds(storyHeader), dialog: bounds(dialog),
+          main: bounds(main), dialog: bounds(dialog),
           technical: technical?.textContent.trim() || null,
           technicalWidth: technical?.clientWidth || 0,
           technicalScrollWidth: technical?.scrollWidth || 0,
@@ -985,10 +984,10 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
       });
       expect(geometry.viewportWidth).toBe(width);
       expect(geometry.documentWidth, `Delivery investigation has no horizontal page overflow at ${width}px`).toBeLessThanOrEqual(width);
-      expect(geometry.technical).toContain("provider_evt_fjordline_long_identifier_01JXW9ZQKB3V1N4P2RMT7FHCG");
+      expect(geometry.technical).toContain("Delivery:del_01JXW9ZQKB3V1N4P2RMT7FHCG:2026-10-26T08:47:12.4821964Z");
       expect(geometry.technicalWidth).toBeGreaterThan(0);
       expect(geometry.technicalScrollWidth).toBeLessThanOrEqual(geometry.technicalWidth);
-      expect(geometry.targetId).toBe("wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG");
+      expect(geometry.targetId).toBe("01a17764-7250-7f0f-9b23-c6f5da2cec25");
       expect(geometry.targetIdWidth).toBeGreaterThan(0);
       expect(geometry.targetIdScrollWidth).toBeLessThanOrEqual(geometry.targetIdWidth);
       const item = {

@@ -16,27 +16,28 @@
       "rendered": true,
       "projection": {
         "delivery": {
-          "id": "phase174-northstar-normal",
+          "id": "01a1777b-22e8-7a4c-8123-b1612dd272d1",
           "recipient": "ops@northstar.example",
           "subject": "Northstar Logistics email usage reached 85%",
           "status": "sent",
           "last_event_type": "bounced",
-          "last_event_at": "2026-10-26T12:00:00Z",
+          "last_event_at": "2026-10-26T09:16:18Z",
           "provider": "sendgrid",
-          "provider_message_id": "sg-phase174-normal",
+          "provider_message_id": "Zr8kQ2mLTbWx4nJ7pVd1aA.filterdrecv-7d8f4b6c9-q2wkx-1-6717A2B1-1F.0",
           "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
         },
         "timeline_state": "ready",
         "timeline_events": [
-          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
-          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
-          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+          {"type": "sent", "occurred_at": "2026-10-26T09:12:04Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T09:14:41Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T09:16:18Z", "reject_reason": null}
         ],
         "suppression_read_state": "ready",
         "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
+        "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
         "position": {"index": 2, "total": 16},
-        "previous_id": "phase174-northstar-first",
-        "next_id": "phase174-northstar-third"
+        "previous_id": "01a17804-4c30-771c-8171-49d439536b32",
+        "next_id": "01a17759-1c84-7b6e-9f02-6d41a8c3e517"
       }
     },
     {
@@ -54,27 +55,28 @@
       "rendered": true,
       "projection": {
         "delivery": {
-          "id": "phase174-northstar-first",
+          "id": "01a17804-4c30-771c-8171-49d439536b32",
           "recipient": "ops@northstar.example",
-          "subject": "Northstar Logistics email usage reached 85%",
+          "subject": "INC-4421 is monitoring",
           "status": "sent",
           "last_event_type": "bounced",
-          "last_event_at": "2026-10-26T12:00:00Z",
+          "last_event_at": "2026-10-26T11:46:33Z",
           "provider": "sendgrid",
-          "provider_message_id": "sg-phase174-first",
-          "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
+          "provider_message_id": "c3VnT9yqRkS0hB5wXe2LmQ.filterdrecv-7d8f4b6c9-m4vtz-1-6717C3D8-27.0",
+          "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.incident_update"
         },
         "timeline_state": "ready",
         "timeline_events": [
-          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
-          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
-          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+          {"type": "sent", "occurred_at": "2026-10-26T11:41:52Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T11:44:09Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T11:46:33Z", "reject_reason": null}
         ],
         "suppression_read_state": "ready",
         "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
+        "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
         "position": {"index": 1, "total": 16},
         "previous_id": null,
-        "next_id": "phase174-northstar-second"
+        "next_id": "01a1777b-22e8-7a4c-8123-b1612dd272d1"
       }
     },
     {
@@ -92,26 +94,27 @@
       "rendered": true,
       "projection": {
         "delivery": {
-          "id": "phase174-northstar-last",
+          "id": "01a17705-3f38-76fd-8aee-b975729fae92",
           "recipient": "ops@northstar.example",
-          "subject": "Northstar Logistics email usage reached 85%",
+          "subject": "Payment action needed for Northstar Logistics",
           "status": "sent",
           "last_event_type": "bounced",
-          "last_event_at": "2026-10-26T12:00:00Z",
+          "last_event_at": "2026-10-26T07:09:02Z",
           "provider": "sendgrid",
-          "provider_message_id": "sg-phase174-last",
-          "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
+          "provider_message_id": "p7HdW1fNQxu6Ea8rTj4KgC.filterdrecv-7d8f4b6c9-h9slp-1-671798C4-0A.0",
+          "mailable": "MailglassDemoWeb.Mailers.BillingMailer.payment_failed"
         },
         "timeline_state": "ready",
         "timeline_events": [
-          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
-          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
-          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+          {"type": "sent", "occurred_at": "2026-10-26T07:03:17Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T07:05:48Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T07:09:02Z", "reject_reason": null}
         ],
         "suppression_read_state": "ready",
         "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
+        "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
         "position": {"index": 16, "total": 16},
-        "previous_id": "phase174-northstar-before-last",
+        "previous_id": "01a17714-bff8-7d5a-84fd-12aabfe228f2",
         "next_id": null
       }
     },
@@ -135,11 +138,12 @@
           "subject": "Welcome to Fjordline A/S",
           "status": "sent",
           "last_event_type": "delivered",
-          "last_event_at": "2026-10-26T12:00:00Z",
+          "last_event_at": "2026-10-26T08:47:12Z",
           "provider": "postmark",
           "provider_message_id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG",
           "mailable": "Mailglass.Demo.Mailables.TransactionalEmailWithVeryLongModuleName"
         },
+        "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
         "position": {"index": 1, "total": 1},
         "previous_id": null,
         "next_id": null
@@ -185,13 +189,13 @@
       "feedback_ids": ["fb-suppression-refresh", "fb-replay-review", "fb-technical-details", "fb-storybook-fidelity"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
-        "suppression_state": {"address": "ops@northstar.example", "scope": "address_stream", "reason": "complaint", "source": "provider_event", "stream": "transactional", "expires_at": "2026-11-03T12:00:00Z", "removal_policy": "blocked"},
-        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "wh_evt_story_delivery_01", "provider_event_id": "evt_story_delivery_01", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:00Z"}},
-        "selected_target_id": "wh_evt_story_delivery_01",
-        "review_id": "story-northstar-exact",
+        "suppression_state": {"address": "ops@northstar.example", "scope": "address_stream", "reason": "complaint", "source": "provider_event", "stream": "transactional", "expires_at": "2027-01-25T11:58:24Z", "removal_policy": "blocked"},
+        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "01a17d39-d300-725e-8c84-d8dbc7425477", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:58:21Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:24Z"}},
+        "selected_target_id": "01a17d39-d300-725e-8c84-d8dbc7425477",
+        "review_id": "01a17d3e-3418-7162-96e5-3a13043b026c",
         "modal_open?": true
       }
     },
@@ -211,13 +215,13 @@
       "feedback_ids": ["fb-technical-details", "fb-storybook-fidelity"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "recipient": "bjorn.hansen@fjordline-aps.example", "subject": "Welcome to Fjordline A/S", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-26T12:00:00Z", "provider": "postmark", "provider_message_id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "mailable": "Mailglass.Demo.Mailables.TransactionalEmailWithVeryLongModuleName", "stream": "transactional"},
+        "delivery": {"id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "recipient": "bjorn.hansen@fjordline-aps.example", "subject": "Welcome to Fjordline A/S", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-26T08:47:12Z", "provider": "postmark", "provider_message_id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "mailable": "Mailglass.Demo.Mailables.TransactionalEmailWithVeryLongModuleName", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": {"address": "bjorn.hansen@fjordline-aps.example", "scope": "address", "reason": "manual", "source": "host_policy", "stream": "transactional", "expires_at": null, "removal_policy": "supported"},
-        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG", "provider_event_id": "provider_evt_fjordline_long_identifier_01JXW9ZQKB3V1N4P2RMT7FHCG", "delivery_provider_message_id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "provider": "postmark", "webhook_timestamp": "2026-10-26T12:00:00Z"}},
-        "selected_target_id": "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG",
-        "review_id": "story-fjordline-exact",
+        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "01a17764-7250-7f0f-9b23-c6f5da2cec25", "provider_event_id": "Delivery:del_01JXW9ZQKB3V1N4P2RMT7FHCG:2026-10-26T08:47:12.4821964Z", "delivery_provider_message_id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG", "provider": "postmark", "webhook_timestamp": "2026-10-26T08:47:14Z"}},
+        "selected_target_id": "01a17764-7250-7f0f-9b23-c6f5da2cec25",
+        "review_id": "01a17769-44b0-7404-9e4f-b440034d6608",
         "modal_open?": true
       }
     },
@@ -237,12 +241,13 @@
       "feedback_ids": ["fb-suppression-refresh"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "stale",
-        "suppression_state": {"address": "ops@northstar.example", "scope": "address_stream", "reason": "complaint", "source": "provider_event", "stream": "transactional", "expires_at": "2026-11-03T12:00:00Z", "removal_policy": "blocked"},
-        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "wh_evt_story_delivery_01", "provider_event_id": "evt_story_delivery_01", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:00Z"}},
-        "selected_target_id": "wh_evt_story_delivery_01",
+        "suppression_state": {"address": "ops@northstar.example", "scope": "address_stream", "reason": "complaint", "source": "provider_event", "stream": "transactional", "expires_at": "2027-01-25T11:58:24Z", "removal_policy": "blocked"},
+        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "01a17d39-d300-725e-8c84-d8dbc7425477", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:58:21Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:24Z"}},
+        "selected_target_id": "01a17d39-d300-725e-8c84-d8dbc7425477",
+        "review_id": "01a17d43-8760-797a-98d4-1bed440e5045",
         "modal_open?": false
       }
     },
@@ -262,11 +267,12 @@
       "feedback_ids": ["fb-suppression-refresh"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "unavailable",
         "suppression_state": null,
         "replay_targets": {"status": "unavailable", "reason": "read_unavailable"},
+        "review_id": "01a17d44-71c0-7f31-aaf3-176813e02ea6",
         "modal_open?": true
       }
     },
@@ -286,11 +292,12 @@
       "feedback_ids": ["fb-suppression-refresh"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": {"address": "ops@northstar.example", "scope": "address_stream", "reason": "complaint", "source": "provider_event", "stream": "transactional", "expires_at": null, "removal_policy": "blocked"},
         "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
+        "review_id": "01a17d45-5c20-7ef7-886e-4d3cea27d269",
         "modal_open?": false
       }
     },
@@ -310,13 +317,13 @@
       "feedback_ids": ["fb-replay-review"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": null,
-        "replay_targets": {"status": "ambiguous", "candidates": [{"webhook_event_id": "wh_evt_story_candidate_a", "provider_event_id": "evt_story_candidate_a", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:00Z"}, {"webhook_event_id": "wh_evt_story_candidate_b", "provider_event_id": "evt_story_candidate_b", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:59:00Z"}]},
+        "replay_targets": {"status": "ambiguous", "candidates": [{"webhook_event_id": "01a17d39-d300-725e-8c84-d8dbc7425477", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:58:21Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:24Z"}, {"webhook_event_id": "01a17d3b-22f0-7f58-b904-dba41ecccc3f", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:59:47Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:59:50Z"}]},
         "selected_target_id": null,
-        "review_id": "story-ambiguous-review",
+        "review_id": "01a17d3e-fb50-78bb-8f33-feff9243a8f5",
         "modal_open?": true
       }
     },
@@ -336,11 +343,12 @@
       "feedback_ids": ["fb-replay-review"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": null,
         "replay_targets": {"status": "unavailable", "reason": "missing_replay_linkage"},
+        "review_id": "01a17d46-4680-74b4-a84e-73cf575dcad6",
         "modal_open?": true
       }
     },
@@ -360,13 +368,13 @@
       "feedback_ids": ["fb-replay-review"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": null,
-        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "wh_evt_story_delivery_01", "provider_event_id": "evt_story_delivery_01", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:00Z"}},
-        "selected_target_id": "wh_evt_story_delivery_01",
-        "review_id": "story-denied-review",
+        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "01a17d39-d300-725e-8c84-d8dbc7425477", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:58:21Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:24Z"}},
+        "selected_target_id": "01a17d39-d300-725e-8c84-d8dbc7425477",
+        "review_id": "01a17d40-7a20-76b4-b092-8b5b7a767c76",
         "feedback": {"text": "Replay isn’t allowed for your account. Ask an Account administrator to review access."},
         "modal_open?": true,
         "consumed?": true
@@ -388,13 +396,13 @@
       "feedback_ids": ["fb-replay-review"],
       "rendered": true,
       "projection": {
-        "delivery": {"id": "phase175-northstar-lifecycle", "recipient": "ops@northstar.example", "subject": null, "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T12:00:00Z", "provider": "postmark", "provider_message_id": "pm_northstar_lifecycle", "mailable": "Mailglass.Example.NorthstarMailer", "stream": "transactional"},
+        "delivery": {"id": "01a17d39-7d10-79e9-bcb0-eb53f16947cc", "recipient": "ops@northstar.example", "subject": "Receipt INV-2026-1042 for Northstar Logistics", "status": "sent", "last_event_type": "delivered", "last_event_at": "2026-10-27T11:58:21Z", "provider": "postmark", "provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "mailable": "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid", "stream": "transactional"},
         "position": {"index": 1, "total": 1},
         "suppression_read_state": "ready",
         "suppression_state": null,
-        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "wh_evt_story_delivery_01", "provider_event_id": "evt_story_delivery_01", "delivery_provider_message_id": "pm_northstar_lifecycle", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:00Z"}},
-        "selected_target_id": "wh_evt_story_delivery_01",
-        "review_id": "story-failed-review",
+        "replay_targets": {"status": "exact", "candidate": {"webhook_event_id": "01a17d39-d300-725e-8c84-d8dbc7425477", "provider_event_id": "Delivery:a5d32826-3dfe-474d-9739-988b886e7577:2026-10-27T11:58:21Z", "delivery_provider_message_id": "a5d32826-3dfe-474d-9739-988b886e7577", "provider": "postmark", "webhook_timestamp": "2026-10-27T11:58:24Z"}},
+        "selected_target_id": "01a17d39-d300-725e-8c84-d8dbc7425477",
+        "review_id": "01a17d41-fcd8-7b00-98f8-6bebb2737f6a",
         "feedback": {"text": "Replay couldn’t be completed. Review current eligibility before trying again."},
         "modal_open?": true,
         "consumed?": true
@@ -415,18 +423,19 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "phase174-inbound-normal",
+          "id": "01a177bd-2558-7a2b-80ae-e0ca92373288",
           "tenant_id": "northstar",
-          "envelope_recipient": "support@demo.mailglass.local",
+          "envelope_recipient": "support@northstar.example",
           "subject": "[support] Invite email did not arrive",
           "outcome": "accept",
-          "received_at": "2026-10-26T12:00:00Z",
+          "received_at": "2026-10-26T10:24:07Z",
           "provider": "mailgun",
-          "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox"
+          "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"
         },
+        "replay_eligibility": {"status": "eligible", "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"},
         "position": {"index": 3, "total": 6},
-        "previous_id": "phase174-inbound-previous",
-        "next_id": "phase174-inbound-next"
+        "previous_id": "01a177d6-4308-7584-ad8c-4fa2815d2802",
+        "next_id": "01a177a5-6b20-7272-983e-0ad841735815"
       },
       "projection_evidence": {
         "status": "persisted-production-component",
@@ -454,18 +463,19 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "phase174-inbound-first",
+          "id": "01a17889-e368-7996-b9e5-8b081006f7e3",
           "tenant_id": "northstar",
-          "envelope_recipient": "support@demo.mailglass.local",
-          "subject": "[support] Invite email did not arrive",
-          "outcome": "matched",
-          "received_at": "2026-10-26T12:00:00Z",
+          "envelope_recipient": "support@northstar.example",
+          "subject": "Re: Receipt INV-2026-1042 for Northstar Logistics",
+          "outcome": "accept",
+          "received_at": "2026-10-26T14:07:45Z",
           "provider": "mailgun",
-          "mailbox": "MailglassDemoWeb.Inbound.SupportMailbox"
+          "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"
         },
+        "replay_eligibility": {"status": "eligible", "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"},
         "position": {"index": 1, "total": 6},
         "previous_id": null,
-        "next_id": "phase174-inbound-second"
+        "next_id": "01a1785d-4970-7fc9-867a-64cb14028d51"
       }
     },
     {
@@ -483,17 +493,18 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "phase174-inbound-last",
+          "id": "01a176d7-3610-7c97-991e-558e08baa719",
           "tenant_id": "northstar",
-          "envelope_recipient": "support@demo.mailglass.local",
-          "subject": "[support] Invite email did not arrive",
-          "outcome": "matched",
-          "received_at": "2026-10-26T12:00:00Z",
+          "envelope_recipient": "support@northstar.example",
+          "subject": "Change of delivery address for order NS-48019",
+          "outcome": "accept",
+          "received_at": "2026-10-26T06:12:58Z",
           "provider": "mailgun",
-          "mailbox": "MailglassDemoWeb.Inbound.SupportMailbox"
+          "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"
         },
+        "replay_eligibility": {"status": "eligible", "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox"},
         "position": {"index": 6, "total": 6},
-        "previous_id": "phase174-inbound-before-last",
+        "previous_id": "01a176f0-4808-7b50-8ac2-f86702824c1c",
         "next_id": null
       }
     },
@@ -501,26 +512,27 @@
       "id": "qv-inbound-single-unicode",
       "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "fjordline_single_unicode",
-      "role_job": "An operator checks a single Inbound message with exact long and Unicode facts.",
+      "role_job": "An operator checks a single Inbound message with a long non-ASCII subject.",
       "source": ["reference/persona_spec/personas.ex#spec/0"],
       "cohort": "fjordline-aps",
       "state": "single-unicode",
-      "reason": "Carries the canonical Fjordline recipient and contact-name literals into a synthetic Inbound projection without claiming the Demo seed materializes that cohort.",
+      "reason": "Carries a long non-ASCII Fjordline subject into a synthetic Inbound projection without claiming the Demo seed materializes that cohort.",
       "owning_requirements": ["UXF-11", "STORY-03", "STORY-07"],
       "proof_boundary": "story-render-and-persisted-projection",
       "feedback_ids": ["fb-quiet-quick-view-arrows", "fb-storybook-fidelity"],
       "rendered": true,
       "projection": {
         "record": {
-          "id": "del_01JXW9ZQKB3V1N4P2RMT7FHCG",
+          "id": "01a17747-60e8-7997-824c-af4941d40720",
           "tenant_id": "fjordline-aps",
-          "envelope_recipient": "bjorn.hansen@fjordline-aps.example",
-          "subject": "Welcome to Fjordline A/S — Bjørn Hansen / 山田太郎",
+          "envelope_recipient": "kundeservice@fjordline-aps.example",
+          "subject": "Spørgsmål om fragtgebyret på faktura 10-114, ruten Ærøskøbing–Svendborg",
           "outcome": "accept",
-          "received_at": "2026-10-26T12:00:00Z",
+          "received_at": "2026-10-26T08:15:29Z",
           "provider": "postmark",
-          "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox"
+          "mailbox": "Elixir.Fjordline.Mailboxes.SupportMailbox"
         },
+        "replay_eligibility": {"status": "eligible", "mailbox": "Elixir.Fjordline.Mailboxes.SupportMailbox"},
         "position": {"index": 1, "total": 1},
         "previous_id": null,
         "next_id": null
@@ -552,7 +564,7 @@
       "rendered": true,
       "projection": {
         "record": null,
-        "selected_id": "phase174-inbound-unavailable",
+        "selected_id": "01a177a8-e5c0-74b3-ace1-07f80e222f82",
         "detail_error": "read_unavailable",
         "outside_results?": false,
         "position": null,
@@ -593,12 +605,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-normal-contacts",
+          "id": "01a181ca-3860-7767-befc-2f91624a8940",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-normal-contacts",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028091434.4f1a9c2e7b3d8a05@mg.northstar.example",
+          "subject": "Re: Delivery window for order NS-48213",
+          "received_at": "2026-10-28T09:14:36Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -617,21 +629,21 @@
             }
           ],
           "cc": [
-            {"address": "team.lead@example.com", "name": "Team Lead"}
+            {"address": "priya.raman@example.com", "name": "Priya Raman"}
           ],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "Can the delivery for order NS-48213 move to Thursday morning? Our dock is closed on Wednesday."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<CAH7mQ2x9fKd4vR1tY8n@mail.example.com>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -659,16 +671,16 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-long-local-part",
+          "id": "01a181b1-16c8-71f8-b36f-99eee3692f09",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-long-local-part",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028084707.b81d3f06a2c94e17@mg.northstar.example",
+          "subject": "Copy of invoice INV-2026-0917",
+          "received_at": "2026-10-28T08:47:09Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
-              "address": "very.long.local.part.with.many.dotted.segments.that.never.breaks@mail-gateway.subdomain.example.com"
+              "address": "elisabeth.vandenberg-schoonhoven.accounts-payable.rotterdam@finance.vandenberg-freight-forwarding.example"
             }
           ],
           "to": [
@@ -680,17 +692,17 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "Please resend invoice INV-2026-0917. The copy we received has the wrong VAT number."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<AM6PR04MB5812.7C41@finance.vandenberg-freight-forwarding.example>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -718,36 +730,36 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-unicode",
+          "id": "01a18059-8d78-72e8-bc66-2248b483b7ff",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-unicode",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028023153.7c25e9a14d0f6b38@mg.northstar.example",
+          "subject": "10月分のお見積もりについて",
+          "received_at": "2026-10-28T02:31:55Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
-            {"address": "用户@例子.广告"}
+            {"address": "佐藤美咲@sato-kogyo.example"}
           ],
           "to": [
             {
               "address": "zoe@example.com",
-              "name": "Zoë Ångström-Łukasiewicz"
+              "name": "Zoë Lindström-Wójcik"
             }
           ],
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "10月分の輸送費について、お見積もりをお願いいたします。"
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<20261028113155.4821@sato-kogyo.example>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -775,17 +787,17 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-spoofed-display-name",
+          "id": "01a18184-4a08-7050-8fec-94dbca3a0aac",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-spoofed-display-name",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028075811.e0a4c7d92b165f83@mg.northstar.example",
+          "subject": "New bank details for this month's payment",
+          "received_at": "2026-10-28T07:58:13Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
-              "address": "sender@mailer.example",
-              "name": "billing@paypal.example"
+              "address": "invoices@northstar-payments.example",
+              "name": "billing@northstar.example"
             }
           ],
           "to": [
@@ -797,17 +809,17 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "We have changed banks. Please send this month's payment to the account in the attached letter."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<7f3a91c0.51b2@northstar-payments.example>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -835,12 +847,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-many-recipients",
+          "id": "01a1812c-cf80-7609-98b2-cc2bd8183194",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-many-recipients",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028062238.95fb1c3e8a7d0246@mg.northstar.example",
+          "subject": "Re: Dock schedule for week 45",
+          "received_at": "2026-10-28T06:22:40Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -850,48 +862,48 @@
           ],
           "to": [
             {
-              "address": "recipient1@example.com",
-              "name": "Recipient 1"
+              "address": "mira.chen@example.com",
+              "name": "Mira Chen"
             },
             {
-              "address": "recipient2@example.com",
-              "name": "Recipient 2"
+              "address": "andre.mills@example.com",
+              "name": "Andre Mills"
             },
             {
-              "address": "recipient3@example.com",
-              "name": "Recipient 3"
+              "address": "priya.raman@example.com",
+              "name": "Priya Raman"
             },
             {
-              "address": "recipient4@example.com",
-              "name": "Recipient 4"
+              "address": "jonas.becker@example.com",
+              "name": "Jonas Becker"
             },
             {
-              "address": "recipient5@example.com",
-              "name": "Recipient 5"
+              "address": "sofia.alvarez@example.com",
+              "name": "Sofia Alvarez"
             },
             {
-              "address": "recipient6@example.com",
-              "name": "Recipient 6"
+              "address": "tomas.novak@example.com",
+              "name": "Tomas Novak"
             },
             {
-              "address": "recipient7@example.com",
-              "name": "Recipient 7"
+              "address": "hannah.okafor@example.com",
+              "name": "Hannah Okafor"
             }
           ],
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "Moving the Hamburg slot to 07:00. Reply to everyone if that clashes with your drivers."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<CAKd8wQ4pLz2sN6v@mail.example.com>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -919,29 +931,29 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-missing-headers",
+          "id": "01a180e9-65b0-78da-96bd-0c621de49f14",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-missing-headers",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028050900.2d6a8f40c1e93b57@mg.northstar.example",
+          "subject": "Scan from the warehouse printer",
+          "received_at": "2026-10-28T05:09:02Z",
           "envelope_recipient": null,
           "from": [],
           "to": [],
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "The scanned delivery note is attached."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<scan-000482@printer.northstar.example>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -969,15 +981,15 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-unparseable",
+          "id": "01a180d2-bce8-7fda-9998-8c79fc35526f",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-unparseable",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028044415.6a0e2b9d7f3c5184@mg.northstar.example",
+          "subject": "Shipment NS-48177 delayed at Rotterdam",
+          "received_at": "2026-10-28T04:44:17Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
-            {"address": "not an address"}
+            {"address": "dispatch (at) carrier-portal.example"}
           ],
           "to": [
             {
@@ -988,17 +1000,17 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {
-            "body-plain": "Synthetic body for the redacted story state."
+            "body-plain": "The container missed the 04:30 departure. A new slot will follow."
           },
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<48177.delay@carrier-portal.example>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
           "raw_mime": null,
@@ -1026,12 +1038,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-evidence-unknown",
+          "id": "01a17e1c-5f18-7eae-bd46-725a2a7b860d",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-evidence-unknown",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261027160549.c4719e5b0d8a2f63@mg.northstar.example",
+          "subject": "Damaged pallet on shipment NS-48102",
+          "received_at": "2026-10-27T16:05:51Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -1048,7 +1060,7 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
@@ -1079,12 +1091,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-evidence-empty-revealed",
+          "id": "01a17df0-f5d0-7d6c-a8a1-f8b46287cced",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-evidence-empty-revealed",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261027151824.1b93d6f8a05c47e2@mg.northstar.example",
+          "subject": "Proof of delivery for NS-48088",
+          "received_at": "2026-10-27T15:18:26Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -1101,7 +1113,7 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
@@ -1132,12 +1144,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-evidence-large-revealed",
+          "id": "01a18118-3de0-7041-8dff-02cee737443e",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-evidence-large-revealed",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028060010.8c4e7a1f92b0d635@mg.northstar.example",
+          "subject": "Arrivals report, 28 October",
+          "received_at": "2026-10-28T06:00:12Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -1154,18 +1166,18 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
           "raw_payload": {},
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<20261028060010.8c4e@mail.example.com>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
-          "raw_mime": "From: Alex Rivera <alex.rivera@example.com>\r\nTo: Northstar Support <support@northstar.example>\r\nSubject: Synthetic multi-kilobyte message for the revealed raw-source state\r\nMessage-ID: <176-large@mail-gateway.example.com>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nLine 01: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 02: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 03: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 04: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 05: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 06: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 07: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 08: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 09: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 10: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 11: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 12: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 13: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 14: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 15: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 16: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 17: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 18: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 19: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 20: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 21: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 22: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 23: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 24: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 25: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 26: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 27: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 28: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 29: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 30: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 31: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 32: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 33: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 34: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 35: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 36: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 37: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 38: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 39: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\nLine 40: synthetic body text for the Phase 176 raw provider source story, reserved example domains only.\r\n",
+          "raw_mime": "From: Alex Rivera <alex.rivera@example.com>\r\nTo: Northstar Support <support@northstar.example>\r\nSubject: Arrivals report, 28 October\r\nMessage-ID: <20261028060010.8c4e@mail.example.com>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nNS-48201  Bremerhaven dock B2  11 pallets  03:06  waiting at the dock\r\nNS-48202  Esbjerg     dock C3  18 pallets  03:10  held for customs papers\r\nNS-48203  Antwerp     dock D4  25 pallets  03:14  unloaded, one pallet rewrapped\r\nNS-48204  Gdansk      dock A5   9 pallets  03:18  unloaded, count confirmed\r\nNS-48205  Felixstowe  dock B6  16 pallets  03:22  unloaded, seals intact\r\nNS-48206  Hamburg     dock C1  23 pallets  03:26  waiting at the dock\r\nNS-48207  Aarhus      dock D2   7 pallets  03:30  held for customs papers\r\nNS-48208  Rotterdam   dock A3  14 pallets  03:34  unloaded, one pallet rewrapped\r\nNS-48209  Bremerhaven dock B4  21 pallets  03:38  unloaded, count confirmed\r\nNS-48210  Esbjerg     dock C5   5 pallets  03:42  unloaded, seals intact\r\nNS-48211  Antwerp     dock D6  12 pallets  03:46  waiting at the dock\r\nNS-48212  Gdansk      dock A1  19 pallets  03:50  held for customs papers\r\nNS-48213  Felixstowe  dock B2  26 pallets  03:54  unloaded, one pallet rewrapped\r\nNS-48214  Hamburg     dock C3  10 pallets  03:58  unloaded, count confirmed\r\nNS-48215  Aarhus      dock D4  17 pallets  04:02  unloaded, seals intact\r\nNS-48216  Rotterdam   dock A5  24 pallets  04:06  waiting at the dock\r\nNS-48217  Bremerhaven dock B6   8 pallets  04:10  held for customs papers\r\nNS-48218  Esbjerg     dock C1  15 pallets  04:14  unloaded, one pallet rewrapped\r\nNS-48219  Antwerp     dock D2  22 pallets  04:18  unloaded, count confirmed\r\nNS-48220  Gdansk      dock A3   6 pallets  04:22  unloaded, seals intact\r\nNS-48221  Felixstowe  dock B4  13 pallets  04:26  waiting at the dock\r\nNS-48222  Hamburg     dock C5  20 pallets  04:30  held for customs papers\r\nNS-48223  Aarhus      dock D6   4 pallets  04:34  unloaded, one pallet rewrapped\r\nNS-48224  Rotterdam   dock A1  11 pallets  04:38  unloaded, count confirmed\r\nNS-48225  Bremerhaven dock B2  18 pallets  04:42  unloaded, seals intact\r\nNS-48226  Esbjerg     dock C3  25 pallets  04:46  waiting at the dock\r\nNS-48227  Antwerp     dock D4   9 pallets  04:50  held for customs papers\r\nNS-48228  Gdansk      dock A5  16 pallets  04:54  unloaded, one pallet rewrapped\r\nNS-48229  Felixstowe  dock B6  23 pallets  04:58  unloaded, count confirmed\r\nNS-48230  Hamburg     dock C1   7 pallets  05:02  unloaded, seals intact\r\nNS-48231  Aarhus      dock D2  14 pallets  05:06  waiting at the dock\r\nNS-48232  Rotterdam   dock A3  21 pallets  05:10  held for customs papers\r\nNS-48233  Bremerhaven dock B4   5 pallets  05:14  unloaded, one pallet rewrapped\r\nNS-48234  Esbjerg     dock C5  12 pallets  05:18  unloaded, count confirmed\r\nNS-48235  Antwerp     dock D6  19 pallets  05:22  unloaded, seals intact\r\nNS-48236  Gdansk      dock A1  26 pallets  05:26  waiting at the dock\r\nNS-48237  Felixstowe  dock B2  10 pallets  05:30  held for customs papers\r\nNS-48238  Hamburg     dock C3  17 pallets  05:34  unloaded, one pallet rewrapped\r\nNS-48239  Aarhus      dock D4  24 pallets  05:38  unloaded, count confirmed\r\nNS-48240  Rotterdam   dock A5   8 pallets  05:42  unloaded, seals intact\r\n",
           "verification_facts": {}
         },
         "reveal_state": "revealed"
@@ -1190,12 +1202,12 @@
       "rendered": true,
       "projection": {
         "record": {
-          "id": "inbound-evidence-evidence-denied",
+          "id": "01a181bf-6ac0-7104-8719-48d33296c870",
           "tenant_id": "northstar",
           "provider": "mailgun",
-          "provider_message_id": "mg-176-evidence-denied",
-          "subject": "Synthetic worst-case message",
-          "received_at": "2026-10-28T09:30:00Z",
+          "provider_message_id": "20261028090246.f2085bd63c9a1e74@mg.northstar.example",
+          "subject": "New account number for payments",
+          "received_at": "2026-10-28T09:02:48Z",
           "envelope_recipient": "support@northstar.example",
           "from": [
             {
@@ -1212,18 +1224,18 @@
           "cc": [],
           "reply_to": []
         },
-        "mailbox": "Elixir.MyApp.Mailboxes.SupportMailbox",
+        "mailbox": "Elixir.Northstar.Mailboxes.SupportMailbox",
         "outcome": "accept",
         "evidence": {
           "provider": "mailgun",
-          "raw_payload": {"body-plain": "DENIED-SENTINEL-176-08-must-never-render"},
+          "raw_payload": {"body-plain": "Our new account number is DE89 3704 0044 0532 0130 00."},
           "raw_headers": {
-            "Message-ID": "<176-synthetic@mail-gateway.example.com>",
+            "Message-ID": "<CAN3vT7yWq1bX5mK@mail.example.com>",
             "Content-Type": "text/plain; charset=utf-8",
-            "X-Synthetic-Fixture": "phase-176",
+            "X-Mailgun-Incoming": "Yes",
             "MIME-Version": "1.0"
           },
-          "raw_mime": "DENIED-SENTINEL-176-08-raw-mime-must-never-render",
+          "raw_mime": "From: Alex Rivera <alex.rivera@example.com>\r\nSubject: New account number for payments\r\n\r\nPlease pay invoice INV-2026-0911 to GB82 WEST 1234 5698 7654 32.\r\n",
           "verification_facts": {}
         },
         "reveal_state": "denied"
@@ -1359,8 +1371,8 @@
           {
             "testid": "operator-health-deliveries-failed",
             "count": 2,
-            "label": "Failed deliveries",
-            "help": "Sending failed before a successful handoff to the provider.",
+            "label": "Failed emails",
+            "help": "These emails did not get through: sending failed, or the provider reported a failure.",
             "surface": "deliveries",
             "path": "/ops/mail?event=failed&tenant_id=northstar&view=deliveries&window_hours=168",
             "stale": false
@@ -1369,7 +1381,7 @@
             "testid": "operator-overview-health-failures",
             "count": 3,
             "label": "Failed webhook attempts",
-            "help": "Webhook events that failed processing or exhausted their retries. These failures affect delivery tracking; they are not failed email deliveries.",
+            "help": "Webhook events that failed processing or exhausted their retries. These failures affect delivery tracking; they are not failed emails.",
             "surface": "deliveries",
             "path": "/ops/mail?support_focus=failed_ingest&tenant_id=northstar&view=deliveries&window_hours=168",
             "stale": true
@@ -1377,7 +1389,7 @@
           {
             "testid": "operator-overview-health-orphans",
             "count": 1,
-            "label": "Unmatched events",
+            "label": "Provider reports that match no email",
             "help": "Webhook events that could not be linked to a delivery. Investigate them to fill gaps in delivery tracking.",
             "surface": "deliveries",
             "path": "/ops/mail?support_focus=orphan_backlog&tenant_id=northstar&view=deliveries&window_hours=168",
@@ -1469,14 +1481,14 @@
       "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "fjordline_long_unicode",
-      "role_job": "An operator reads long, Unicode and HTML-looking issue text and very large counts without layout loss or injected markup.",
+      "role_job": "An operator reads every issue row at once with very large counts, without layout loss.",
       "source": [
         "mailglass_admin/lib/mailglass_admin/operator/health_overview.ex#overview/1",
         "mailglass_admin/lib/mailglass_admin/operator_live.ex#health_issues/7"
       ],
       "cohort": "fjordline-aps",
       "state": "long-unicode-large-counts",
-      "reason": "Carries a long Unicode/RTL/emoji/HTML-looking label and ten-digit counts to prove escaping and wrapping through the production component.",
+      "reason": "Carries all eight production issue rows with seven and eight digit counts; escaping is checked by the projection test.",
       "owning_requirements": [
         "OUTUX-06"
       ],
@@ -1489,29 +1501,83 @@
         "issues": [
           {
             "testid": "operator-health-deliveries-failed",
-            "count": 1234567890,
-            "label": "Fjordline A/S <img src=x onerror=alert(1)> Zoë Ångström-Łukasiewicz 山田太郎 مرحبا بالعالم 😀 failed deliveries for the transactional welcome stream, with an extraordinarily long and unbroken label",
-            "help": "Sending failed before a successful handoff to the provider.",
+            "count": 214906,
+            "label": "Failed emails",
+            "help": "These emails did not get through: sending failed, or the provider reported a failure.",
             "surface": "deliveries",
             "path": "/ops/mail?event=failed&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
             "stale": false
           },
           {
             "testid": "operator-health-deliveries-bounced",
-            "count": 7,
-            "label": "Bounced deliveries",
+            "count": 1204388,
+            "label": "Bounced emails",
             "help": "The provider reported that these emails could not be delivered.",
             "surface": "deliveries",
             "path": "/ops/mail?event=bounced&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-health-deliveries-rejected",
+            "count": 31208,
+            "label": "Rejected emails",
+            "help": "The provider rejected these emails.",
+            "surface": "deliveries",
+            "path": "/ops/mail?event=rejected&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-health-deliveries-deferred",
+            "count": 96327,
+            "label": "Delayed emails",
+            "help": "The provider reported a temporary delivery delay. Delivery has not been confirmed.",
+            "surface": "deliveries",
+            "path": "/ops/mail?event=deferred&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-health-inbound-failed",
+            "count": 12044,
+            "label": "Failed inbound processing",
+            "help": "Mailbox processing ended in failure when these inbound emails were received. Open an email to inspect its error and any later recovery attempts.",
+            "surface": "inbound",
+            "path": "/ops/mail/inbound?outcome=failed&tenant_id=fjordline-aps&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-health-inbound-no_match",
+            "count": 208517,
+            "label": "Unrouted inbound messages",
+            "help": "No mailbox routing rule matched these inbound emails when they were received.",
+            "surface": "inbound",
+            "path": "/ops/mail/inbound?outcome=no_match&tenant_id=fjordline-aps&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-overview-health-failures",
+            "count": 4821,
+            "label": "Failed webhook attempts",
+            "help": "Webhook events that failed processing or exhausted their retries. These failures affect delivery tracking; they are not failed emails.",
+            "surface": "deliveries",
+            "path": "/ops/mail?support_focus=failed_ingest&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
+            "stale": false
+          },
+          {
+            "testid": "operator-overview-health-orphans",
+            "count": 17309,
+            "label": "Provider reports that match no email",
+            "help": "Webhook events that could not be linked to a delivery. Investigate them to fill gaps in delivery tracking.",
+            "surface": "deliveries",
+            "path": "/ops/mail?support_focus=orphan_backlog&tenant_id=fjordline-aps&view=deliveries&window_hours=168",
             "stale": false
           }
         ],
         "activity": {
           "deliveries": {
-            "total": 1234567890
+            "total": 48213907
           },
           "inbound": {
-            "total": 0
+            "total": 3402118
           }
         },
         "states": {
@@ -1672,14 +1738,14 @@
       "story_path": "/dev/storybook/areas/account_scope",
       "theme_owner": "account-scope-story",
       "variation_id": "long_label",
-      "role_job": "An operator reads a long Unicode, RTL, emoji and HTML-looking Account label without overflow or injected markup.",
+      "role_job": "An operator reads a long non-ASCII Account name without overflow.",
       "source": [
         "mailglass_admin/lib/mailglass_admin/operator/shell.ex#account_context/1",
         "mailglass_admin/lib/mailglass_admin/surface_nav.ex#nav/1"
       ],
       "cohort": "fjordline-aps",
       "state": "long-unicode-label",
-      "reason": "Retains the Fjordline long label in both the control and the menu, escaped and wrapped.",
+      "reason": "Retains the Fjordline long name in both the control and the menu, wrapped; escaping is checked by the projection test.",
       "owning_requirements": [
         "UXF-09"
       ],
@@ -1693,7 +1759,7 @@
         "tenant_options": [
           {
             "id": "fjordline-aps",
-            "label": "Fjordline A/S <img src=x onerror=alert(1)> Zoë Ångström-Łukasiewicz 山田太郎 مرحبا بالعالم 😀 Account <b>bold</b>"
+            "label": "Fjordline Færge- og Godstransport A/S, Sønderjylland og de sydfynske øer"
           },
           {
             "id": "northstar",
@@ -1701,7 +1767,7 @@
           }
         ],
         "account_labels": {
-          "fjordline-aps": "Fjordline A/S <img src=x onerror=alert(1)> Zoë Ångström-Łukasiewicz 山田太郎 مرحبا بالعالم 😀 Account <b>bold</b>",
+          "fjordline-aps": "Fjordline Færge- og Godstransport A/S, Sønderjylland og de sydfynske øer",
           "northstar": "Northstar Logistics"
         },
         "tenant_state": "selected",
@@ -1720,14 +1786,14 @@
       "story_path": "/dev/storybook/areas/preview_chrome",
       "theme_owner": "preview-chrome-story",
       "variation_id": "valid_return",
-      "role_job": "A maintainer opens Preview from Deliveries and sees a plain way back, with no Account identity shown.",
+      "role_job": "A maintainer opens Preview from Activity and sees a plain way back, with no Account identity shown.",
       "source": [
         "mailglass_admin/lib/mailglass_admin/surface_nav.ex#nav/1",
         "mailglass_admin/lib/mailglass_admin/preview/return_context.ex#back_label/1"
       ],
       "cohort": "none",
       "state": "valid-return",
-      "reason": "Retains the Back to Deliveries link with the scope label; the Account stays only inside link targets.",
+      "reason": "Retains the Back to Activity link with the scope label; the Account stays only inside link targets.",
       "owning_requirements": [
         "UXF-09",
         "UXF-10"
@@ -1746,7 +1812,7 @@
         "inbound_path": "/ops/mail/inbound?tenant_id=northstar",
         "inbound_available": true,
         "return_href": "/ops/mail?tenant_id=northstar&view=deliveries&window_hours=168",
-        "return_label": "Back to Deliveries"
+        "return_label": "Back to Activity"
       }
     },
     {
@@ -1811,14 +1877,14 @@
       "projection": {
         "form": {
           "scenario_assigns": {
-            "label": {"type": "string", "value": "Original"},
-            "quantity": {"type": "integer", "value": 3},
-            "ratio": {"type": "float", "value": 1.5},
-            "enabled?": {"type": "boolean", "value": true},
-            "due_on": {"type": "date", "value": "2026-10-09"},
-            "metadata": {"type": "map", "value": {"source": {"type": "string", "value": "fixture"}}},
-            "mode": {"type": "atom", "value": "preview"},
-            "scheduled_at": {"type": "datetime", "value": "2026-10-09T12:00:00Z"}
+            "inviter": {"type": "string", "value": "Sam Rivera"},
+            "seats": {"type": "integer", "value": 3},
+            "price_per_seat": {"type": "float", "value": 12.5},
+            "send_reminder?": {"type": "boolean", "value": true},
+            "expires_on": {"type": "date", "value": "2026-12-14"},
+            "metadata": {"type": "map", "value": {"source": {"type": "string", "value": "team_settings"}}},
+            "role": {"type": "atom", "value": "admin"},
+            "invited_at": {"type": "datetime", "value": "2026-11-30T09:12:00Z"}
           },
           "draft_assigns": {},
           "field_errors": {}
@@ -1862,9 +1928,9 @@
       "projection": {
         "form": {
           "scenario_assigns": {
-            "mode": {"type": "atom", "value": "preview"},
-            "metadata": {"type": "map", "value": {"source": {"type": "string", "value": "fixture"}}},
-            "scheduled_at": {"type": "datetime", "value": "2026-10-09T12:00:00Z"}
+            "role": {"type": "atom", "value": "admin"},
+            "metadata": {"type": "map", "value": {"source": {"type": "string", "value": "team_settings"}}},
+            "invited_at": {"type": "datetime", "value": "2026-11-30T09:12:00Z"}
           },
           "draft_assigns": {},
           "field_errors": {}
@@ -1886,7 +1952,7 @@
       "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "field_error",
-      "role_job": "A template author types 3.5 into a whole-number field and sees one specific error tied to that field.",
+      "role_job": "A template author types 2.5 into a whole-number field and sees one specific error tied to that field.",
       "source": [
         "mailglass_admin/lib/mailglass_admin/preview/assigns_form.ex#assigns_form/1",
         "mailglass_admin/lib/mailglass_admin/preview/sidebar.ex#menu/1"
@@ -1908,15 +1974,15 @@
       "projection": {
         "form": {
           "scenario_assigns": {
-            "label": {"type": "string", "value": "Original"},
-            "quantity": {"type": "integer", "value": 3},
-            "enabled?": {"type": "boolean", "value": true}
+            "inviter": {"type": "string", "value": "Sam Rivera"},
+            "seats": {"type": "integer", "value": 3},
+            "send_reminder?": {"type": "boolean", "value": true}
           },
           "draft_assigns": {
-            "quantity": {"type": "string", "value": "3.5"}
+            "seats": {"type": "string", "value": "2.5"}
           },
           "field_errors": {
-            "quantity": "Enter a whole number."
+            "seats": "Enter a whole number."
           }
         },
         "menu": {
@@ -1956,8 +2022,8 @@
       "projection": {
         "form": {
           "scenario_assigns": {
-            "user_name": {"type": "string", "value": "Ada"},
-            "plan": {"type": "atom", "value": "free"},
+            "user_name": {"type": "string", "value": "Jürgen Weiß"},
+            "plan": {"type": "atom", "value": "team"},
             "admin?": {"type": "boolean", "value": false}
           },
           "draft_assigns": {},
@@ -1965,10 +2031,10 @@
         },
         "menu": {
           "mailables": [
-            {"module": "MailglassDemoWeb.Mailers.AccountMailer", "scenarios": ["invite_admin", "welcome_\u00fcberraschung_\u6771\u4eac__with_a_deliberately_long_name"]}
+            {"module": "MailglassDemoWeb.Mailers.AccountMailer", "scenarios": ["invite_admin", "willkommen_für_geschäftskunden__zürich_jahresabonnement"]}
           ],
           "current_mailable": "MailglassDemoWeb.Mailers.AccountMailer",
-          "current_scenario": "welcome_überraschung_東京__with_a_deliberately_long_name",
+          "current_scenario": "willkommen_für_geschäftskunden__zürich_jahresabonnement",
           "device_width": 768,
           "mount_path": "/dev/mail",
           "open": false
@@ -2000,8 +2066,8 @@
       "projection": {
         "form": {
           "scenario_assigns": {
-            "user_name": {"type": "string", "value": "Ada"},
-            "plan": {"type": "atom", "value": "free"},
+            "user_name": {"type": "string", "value": "Jürgen Weiß"},
+            "plan": {"type": "atom", "value": "team"},
             "admin?": {"type": "boolean", "value": false}
           },
           "draft_assigns": {},
@@ -2009,11 +2075,11 @@
         },
         "menu": {
           "mailables": [
-            {"module": "Northstar.Billing.ReceiptMailer", "scenarios": ["welcome_überraschung_東京__with_a_deliberately_long_name", "welcome_überraschung_東京_with_a_deliberately_long_name"]},
+            {"module": "Northstar.Billing.ReceiptMailer", "scenarios": ["jahresrechnung_für_geschäftskunden__zürich", "jahresrechnung_für_geschäftskunden_zürich"]},
             {"module": "Fjordline.Billing.ReceiptMailer", "scenarios": ["invoice_paid"]}
           ],
           "current_mailable": "Northstar.Billing.ReceiptMailer",
-          "current_scenario": "welcome_überraschung_東京_with_a_deliberately_long_name",
+          "current_scenario": "jahresrechnung_für_geschäftskunden_zürich",
           "device_width": 768,
           "mount_path": "/dev/mail",
           "open": true

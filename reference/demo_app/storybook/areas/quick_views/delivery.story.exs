@@ -4,6 +4,28 @@ defmodule Storybook.Areas.QuickViews.Delivery do
   # gives the fixed overlay its own document so it can cover the story viewport.
   use PhoenixStorybook.Story, :component
 
+  # Each state's heading, and the one line shown under it.
+  @states %{
+    northstar_normal:
+      {"A bounced email in the middle of the list",
+       "No reason was recorded, so Quick view says that and suggests what to check."},
+    northstar_first:
+      {"The first result", "There is no earlier email, so you can only step forward."},
+    northstar_last: {"The last result", "There is no later email, so you can only step back."},
+    fjordline_single_unicode:
+      {"The only result", "This email was delivered, and there is nothing to step to either way."}
+  }
+
+  defoverridable doc: 0
+
+  def doc do
+    %PhoenixStorybook.Stories.Doc{
+      header:
+        "<p>Quick view opens over the Activity list with one email's status, why it ended " <>
+          "that way and what to do next.</p>"
+    }
+  end
+
   def function, do: &MailglassAdmin.Operator.QuickView.quick_view/1
   def container, do: :iframe
 
@@ -16,23 +38,15 @@ defmodule Storybook.Areas.QuickViews.Delivery do
   end
 
   def variations do
-    [
+    for id <- [:northstar_normal, :northstar_first, :northstar_last, :fjordline_single_unicode] do
+      {heading, note} = Map.fetch!(@states, id)
+
       %Variation{
-        id: :northstar_normal,
-        attributes: MailglassDemo.QuickViewScenarios.delivery(:northstar_normal)
-      },
-      %Variation{
-        id: :northstar_first,
-        attributes: MailglassDemo.QuickViewScenarios.delivery(:northstar_first)
-      },
-      %Variation{
-        id: :northstar_last,
-        attributes: MailglassDemo.QuickViewScenarios.delivery(:northstar_last)
-      },
-      %Variation{
-        id: :fjordline_single_unicode,
-        attributes: MailglassDemo.QuickViewScenarios.delivery(:fjordline_single_unicode)
+        id: id,
+        description: heading,
+        note: note,
+        attributes: MailglassDemo.QuickViewScenarios.delivery(id)
       }
-    ]
+    end
   end
 end

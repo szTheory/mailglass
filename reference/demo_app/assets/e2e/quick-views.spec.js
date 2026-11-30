@@ -464,7 +464,7 @@ test("Phase174 inbound retained production variations cover normal, boundaries, 
     .toBeGreaterThanOrEqual(600);
   await expect(normal.getByRole("dialog").locator('[aria-live="polite"]')).toHaveText("3 of 6");
   await expect(normal.getByRole("heading", { name: "[support] Invite email did not arrive" })).toBeVisible();
-  await expect(normal.getByText("support@demo.mailglass.local", { exact: true })).toBeVisible();
+  await expect(normal.getByText("support@northstar.example", { exact: true })).toBeVisible();
   await expect(normal.getByText("Northstar Logistics", { exact: true })).toBeVisible();
   await expect(normal.getByText("MAILGUN", { exact: true })).toBeVisible();
   await expect(first.getByRole("dialog").locator('[aria-live="polite"]')).toHaveText("1 of 6");
@@ -472,7 +472,7 @@ test("Phase174 inbound retained production variations cover normal, boundaries, 
   await expect(last.getByRole("dialog").locator('[aria-live="polite"]')).toHaveText("6 of 6");
   await expect(last.getByRole("button", { name: "Next inbound record" })).toBeDisabled();
   await expect(single.getByRole("dialog").locator('[aria-live="polite"]')).toHaveText("1 of 1");
-  await expect(single.getByRole("heading", { name: "Welcome to Fjordline A/S — Bjørn Hansen / 山田太郎" })).toBeVisible();
+  await expect(single.getByRole("heading", { name: "Spørgsmål om fragtgebyret på faktura 10-114, ruten Ærøskøbing–Svendborg" })).toBeVisible();
   await expect(unavailable.getByTestId("inbound-quick-view-error")).toContainText("temporarily unavailable");
   await expect(unavailable.getByRole("link", { name: "Open full detail" })).toHaveCount(0);
 });

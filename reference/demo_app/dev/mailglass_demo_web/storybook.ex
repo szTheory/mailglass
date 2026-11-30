@@ -29,6 +29,13 @@ defmodule MailglassDemoWeb.Storybook do
   Appearance control of a previewed screen stays part of that screen, and its choice
   overrides the header for that story until the header choice changes again.
 
+  ## Page behaviour
+
+  `js_path` ends with `MailglassAdmin.Controllers.Assets.page_js_body/0`, the same
+  document-level script the admin bundle runs: help tooltips, local timestamps, menu
+  dismissal and copy controls. It needs no server, so a static preview behaves like the
+  screen. Without it a help tooltip is never positioned and so never shows.
+
   The adapter only reads PhoenixStorybook's stored choice; it creates no socket and
   never writes the authenticated host preference. Its guarded hash route is declared
   only while the dev-only PhoenixStorybook dependency is available; no Admin bootstrap
@@ -163,7 +170,7 @@ defmodule MailglassDemoWeb.Storybook do
       // Storybook's own dark-mode colour for the line under a state heading is too dim.
       style.textContent =
         '[id^="story-variations-storybook_flows_"] [id$="-code"] { display: none !important; }' +
-        '.psb\\:dark [id^="story-variations-storybook_flows_"] .psb-variation-block .psb-doc' +
+        '.psb\\:dark .psb-variation-block .psb-doc' +
         ' { color: var(--psb-color-slate-400, #94a3b8) !important; }'
       document.head.appendChild(style)
     }
@@ -212,9 +219,10 @@ defmodule MailglassDemoWeb.Storybook do
   """
 
   @review_hooks MailglassAdmin.Controllers.Assets.hooks_body()
-  @review_js @review_hooks <> "\n" <> @theme_adapter_js
+  @page_js MailglassAdmin.Controllers.Assets.page_js_body()
+  @review_js @review_hooks <> "\n" <> @theme_adapter_js <> "\n" <> @page_js
   @review_js_hash Base.encode16(:crypto.hash(:md5, @review_js), case: :lower)
-  @configured_review_js_hash "52c96543c6227c7c63b6fb2da5ac8b66"
+  @configured_review_js_hash "320d79f49dae2c24e79efbb3dddb32a2"
 
   if @review_js_hash != @configured_review_js_hash do
     raise "Update the Storybook review JS path hash to #{@review_js_hash}"
@@ -225,7 +233,7 @@ defmodule MailglassDemoWeb.Storybook do
     content_path: Path.expand("../../storybook", __DIR__),
     # Remote URL of the served committed admin bundle (D-07). NOT a filesystem path.
     css_path: "/dev/mail/css-" <> MailglassAdmin.Controllers.Assets.css_hash(),
-    js_path: "/dev/storybook-review-js-52c96543c6227c7c63b6fb2da5ac8b66",
+    js_path: "/dev/storybook-review-js-320d79f49dae2c24e79efbb3dddb32a2",
     sandbox_class: "mg-admin-root",
     color_mode: true,
     color_mode_sandbox_dark_class: "mg-storybook-dark",
