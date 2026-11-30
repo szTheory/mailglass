@@ -159,7 +159,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
         recipient: "neighbor-#{DateTime.to_unix(received_at)}@northstar.example",
         subject: "Neighbor record",
         received_at: received_at,
-        mailbox: MyApp.Mailboxes.SupportMailbox
+        mailbox: Northstar.Mailboxes.SupportMailbox
       )
     end)
 
@@ -169,7 +169,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
         recipient: expected.envelope_recipient,
         subject: expected.subject,
         received_at: expected.received_at,
-        mailbox: MyApp.Mailboxes.SupportMailbox
+        mailbox: Northstar.Mailboxes.SupportMailbox
       )
 
     Tenancy.put_current(expected.tenant_id)
@@ -233,7 +233,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
         recipient: expected.envelope_recipient,
         subject: expected.subject,
         received_at: expected.received_at,
-        mailbox: MyApp.Mailboxes.SupportMailbox
+        mailbox: Fjordline.Mailboxes.SupportMailbox
       )
 
     %{record: foreign} =
@@ -324,22 +324,28 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   @tag :phase176
   test "Phase 176 retained Inbound evidence scenarios render through production components" do
     long_local =
-      "very.long.local.part.with.many.dotted.segments.that.never.breaks@mail-gateway.subdomain.example.com"
+      "elisabeth.vandenberg-schoonhoven.accounts-payable.rotterdam" <>
+        "@finance.vandenberg-freight-forwarding.example"
 
     # {scenario, markup the header must contain, markup the card must contain}
     table = [
       {:normal_contacts, ["Alex Rivera", "alex.rivera@example.com", "Northstar Billing"],
        ["Reveal raw source", "Raw provider source"]},
       {:long_local_part, [long_local], []},
-      {:unicode, ["用户@例子.广告", "Zoë Ångström-Łukasiewicz", "zoe@example.com"], []},
+      {:unicode, ["佐藤美咲@sato-kogyo.example", "Zoë Lindström-Wójcik", "zoe@example.com"], []},
       {:spoofed_display_name,
-       ["billing@paypal.example", "sender@mailer.example", "inbound-address-spoof-cue"], []},
-      {:many_recipients, ["Show 2 more", "recipient5@example.com", "recipient7@example.com"], []},
+       [
+         "billing@northstar.example",
+         "invoices@northstar-payments.example",
+         "inbound-address-spoof-cue"
+       ], []},
+      {:many_recipients,
+       ["Show 2 more", "sofia.alvarez@example.com", "hannah.okafor@example.com"], []},
       {:missing_headers, ["No From header", "No To header", "Not recorded by provider"], []},
-      {:unparseable, ["Unparseable address", "not an address"], []},
+      {:unparseable, ["Unparseable address", "dispatch (at) carrier-portal.example"], []},
       {:evidence_unknown, [], ["Payload size", "Header count"]},
       {:evidence_empty_revealed, [], ["Provider sent an empty payload.", "Hide raw source"]},
-      {:evidence_large_revealed, [], ["inbound-evidence-raw", "Line 40: synthetic body text"]},
+      {:evidence_large_revealed, [], ["inbound-evidence-raw", "NS-48240"]},
       {:evidence_denied, [], ["permission to reveal raw source."]}
     ]
 
@@ -379,7 +385,10 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
     # Defining facts that need more than a substring.
     assert render_scenario(:normal_contacts).header =~ "Provider message ID"
-    assert render_scenario(:normal_contacts).header =~ "mg-176-normal-contacts"
+
+    assert render_scenario(:normal_contacts).header =~
+             "20261028091434.4f1a9c2e7b3d8a05@mg.northstar.example"
+
     assert render_scenario(:spoofed_display_name).header =~ "inbound-address-spoof-cue"
     refute render_scenario(:normal_contacts).header =~ "inbound-address-spoof-cue"
 
@@ -406,7 +415,9 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     # Denied: the denied copy shows and no payload byte reaches the markup.
     denied = render_scenario(:evidence_denied).card
     assert denied =~ ~s(data-testid="inbound-evidence-denied")
-    refute denied =~ "DENIED-SENTINEL-176-08"
+    # The account numbers exist only in the denied payload and raw MIME.
+    refute denied =~ "DE89 3704 0044 0532 0130 00"
+    refute denied =~ "GB82 WEST 1234 5698 7654 32"
     refute denied =~ ~s(data-testid="inbound-evidence-raw")
 
     assert_raise ArgumentError, ~r/unknown retained Inbound evidence scenario/, fn ->
@@ -527,8 +538,8 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
          ~r/couldn(&#39;|')t be loaded\./,
          "Inbound activity unavailable"
        ], ["No issues found"]},
-      {:fjordline_long_unicode, ["1234567890", "&lt;img src=x onerror=alert(1)&gt;", "山田太郎", "😀"],
-       ["<img src=x"]}
+      {:fjordline_long_unicode, ["48213907", "1204388", "Provider reports that match no email"],
+       []}
     ]
 
     for {id, needles, absent} <- table do
@@ -554,6 +565,51 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   end
 
   @tag :phase177
+  test "Phase 177 Health escapes hostile issue text and keeps ten-digit counts" do
+    scenario = QuickViewScenarios.health_overview(:fjordline_long_unicode)
+    [first | rest] = scenario.issues
+
+    hostile = %{
+      first
+      | count: 1_234_567_890,
+        label: "Fjordline A/S <img src=x onerror=alert(1)> Zoë 山田太郎 مرحبا بالعالم 😀"
+    }
+
+    html =
+      render_component(
+        &HealthOverview.overview/1,
+        scenario |> Map.take(@health_overview_keys) |> Map.put(:issues, [hostile | rest])
+      )
+
+    for needle <- ["1234567890", "&lt;img src=x onerror=alert(1)&gt;", "山田太郎", "😀"],
+        do: assert(html =~ needle, "should contain #{inspect(needle)}")
+
+    refute html =~ "<img src=x"
+  end
+
+  @tag :phase177
+  test "Phase 177 Account scope escapes a hostile Account label in the control and the menu" do
+    label =
+      "Fjordline A/S <img src=x onerror=alert(1)> Zoë 山田太郎 مرحبا بالعالم 😀 Account <b>bold</b>"
+
+    scenario = QuickViewScenarios.account_scope(:long_label)
+    [selected | rest] = scenario.tenant_options
+
+    html =
+      account_scope_html(%{
+        scenario
+        | tenant_options: [%{selected | label: label} | rest],
+          account_labels: Map.put(scenario.account_labels, selected.id, label)
+      })
+
+    for needle <- ["&lt;b&gt;bold&lt;/b&gt;", "山田太郎", "😀", "break-words"],
+        do: assert(html =~ needle, "should contain #{inspect(needle)}")
+
+    refute html =~ "<b>bold</b>"
+    refute html =~ "<img src=x"
+  end
+
+  @tag :phase177
   test "Phase 177 retained Account scope scenarios render the control inside the scope group" do
     # {scenario, markup that must appear, markup that must not appear}
     table = [
@@ -561,7 +617,11 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
       {:one, ["Northstar Logistics"], ["<details", "operator-account-option"]},
       {:many, ["<details", "Available Accounts", "Helios Trial", "Fjordline A/S"],
        ["No Accounts yet"]},
-      {:long_label, ["&lt;b&gt;bold&lt;/b&gt;", "山田太郎", "😀", "break-words"], ["<b>bold</b>"]}
+      {:long_label,
+       [
+         "Fjordline Færge- og Godstransport A/S, Sønderjylland og de sydfynske øer",
+         "break-words"
+       ], []}
     ]
 
     for {id, needles, absent} <- table do
@@ -593,12 +653,9 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   test "Phase 177 retained Preview chrome scenarios show a plain return and never an Account" do
     valid = preview_chrome_html(QuickViewScenarios.preview_chrome(:valid_return))
     assert valid =~ ~s(data-testid="preview-return-link")
-    # The retained manifest supplies this label as data (`return_label` in
-    # reference/persona_spec/quick_view_scenarios.json, which the Phase 174 and 175
-    # evidence digests bind), so it reads what the manifest recorded. The production label
-    # is pinned by `Preview.ReturnContext.back_label/1` in return_context_test.exs and by
-    # the Phase 182 words contract.
-    assert valid =~ "Back to Deliveries"
+    # The manifest supplies this label as data; it must read as the production label.
+    assert valid =~ MailglassAdmin.Preview.ReturnContext.back_label("deliveries")
+    assert valid =~ "Back to Activity"
     assert valid =~ ~s(data-testid="preview-scope-label")
     assert valid =~ "Not tied to an Account"
 
@@ -699,11 +756,11 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   end
 
   @tag :phase178
-  test "Phase 178 Preview authoring typed values decode to the HappyMailer scenario defaults" do
+  test "Phase 178 Preview authoring typed values decode to the InviteMailer scenario defaults" do
     scenario = QuickViewScenarios.preview_authoring(:typed_values)
 
     assert scenario.form.scenario_assigns ==
-             MailglassAdmin.Fixtures.HappyMailer.preview_props()[:typed_values]
+             MailglassAdmin.Fixtures.InviteMailer.preview_props()[:invite_admin]
 
     assert scenario.form.draft_assigns == %{}
     assert scenario.form.field_errors == %{}
@@ -719,18 +776,23 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     story_fields = field_summary(Floki.parse_fragment!(story_form))
 
     assert length(story_fields) == 8
-    assert {"Label", "text"} in story_fields
-    assert {"Quantity", "number"} in story_fields
-    assert {"Enabled?", "checkbox"} in story_fields
-    assert {"Due on", "date"} in story_fields
-    assert {"Mode (atom)", "readonly"} in story_fields
+    assert {"Inviter", "text"} in story_fields
+    assert {"Seats", "number"} in story_fields
+    assert {"Send reminder?", "checkbox"} in story_fields
+    assert {"Expires on", "date"} in story_fields
+    assert {"Role (atom)", "readonly"} in story_fields
     assert {"Metadata (map)", "readonly"} in story_fields
-    assert {"Scheduled at (DateTime)", "readonly"} in story_fields
+    assert {"Invited at (DateTime)", "readonly"} in story_fields
 
     assert story_form =~ ~s(data-testid="preview-assigns-readonly-note")
 
+    conn =
+      Plug.Test.init_test_session(conn, %{
+        "mailables" => [MailglassAdmin.Fixtures.InviteMailer]
+      })
+
     {:ok, _view, live_html} =
-      live(conn, "/dev/mail/MailglassAdmin.Fixtures.HappyMailer/typed_values")
+      live(conn, "/dev/mail/MailglassAdmin.Fixtures.InviteMailer/invite_admin")
 
     live_form =
       live_html
@@ -823,16 +885,16 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     html = preview_authoring_form(:field_error)
     assert html =~ "Enter a whole number."
 
-    [input] = html |> Floki.parse_fragment!() |> Floki.find("input#assigns-quantity")
+    [input] = html |> Floki.parse_fragment!() |> Floki.find("input#assigns-seats")
     assert Floki.attribute(input, "aria-invalid") == ["true"]
-    assert Floki.attribute(input, "aria-describedby") == ["assigns-quantity-error"]
-    assert Floki.attribute(input, "value") == ["3.5"]
+    assert Floki.attribute(input, "aria-describedby") == ["assigns-seats-error"]
+    assert Floki.attribute(input, "value") == ["2.5"]
 
-    [error] = html |> Floki.parse_fragment!() |> Floki.find("#assigns-quantity-error")
+    [error] = html |> Floki.parse_fragment!() |> Floki.find("#assigns-seats-error")
     assert Floki.text(error) =~ "Enter a whole number."
 
     # A field without a parse error carries neither attribute.
-    [label] = html |> Floki.parse_fragment!() |> Floki.find("input#assigns-label")
+    [label] = html |> Floki.parse_fragment!() |> Floki.find("input#assigns-inviter")
     assert Floki.attribute(label, "aria-invalid") == []
     assert Floki.attribute(label, "aria-describedby") == []
   end
@@ -844,7 +906,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     doc = Floki.parse_fragment!(html)
 
     raw = Atom.to_string(scenario.menu.current_scenario)
-    assert raw == "welcome_überraschung_東京__with_a_deliberately_long_name"
+    assert raw == "willkommen_für_geschäftskunden__zürich_jahresabonnement"
 
     technical =
       doc |> Floki.find(~s([data-testid="preview-email-menu-active-technical"])) |> Floki.text()
@@ -858,7 +920,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
       |> Floki.text()
       |> String.trim()
 
-    assert primary == "Welcome überraschung 東京 with a deliberately long name"
+    assert primary == "Willkommen für geschäftskunden zürich jahresabonnement"
     refute primary =~ "  "
   end
 
@@ -883,7 +945,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
             |> Floki.find(~s([data-testid="preview-email-menu-option-label"]))
             |> Floki.text()
             |> String.trim(),
-          label =~ "überraschung",
+          label =~ "geschäftskunden",
           do: label
 
     assert length(unicode_primaries) == 2
@@ -1142,7 +1204,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
   # One expectation per flow state: an id without a clause fails the iteration.
   defp assert_flow_state(:search_results, document) do
-    recipient = "pw-typo-bounce@northstar.example"
+    recipient = "priya.raman@northstar.example"
 
     assert [input] = Floki.find(document, ~s(input[name="filters[search]"]))
     assert Floki.attribute(input, "value") == [recipient]

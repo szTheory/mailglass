@@ -109,6 +109,41 @@ defmodule MailglassAdmin.Fixtures.HappyMailer do
   end
 end
 
+defmodule MailglassAdmin.Fixtures.InviteMailer do
+  @moduledoc """
+  Fixture mailable whose one scenario carries the typed values the Preview
+  authoring Storybook story shows, so the story and the live preview route can be
+  compared field for field.
+  """
+
+  use Mailglass.Mailable, stream: :transactional
+
+  def preview_props do
+    [
+      invite_admin: %{
+        inviter: "Sam Rivera",
+        seats: 3,
+        price_per_seat: 12.5,
+        send_reminder?: true,
+        expires_on: ~D[2026-12-14],
+        metadata: %{source: "team_settings"},
+        role: :admin,
+        invited_at: ~U[2026-11-30 09:12:00Z]
+      }
+    ]
+  end
+
+  def invite_admin(assigns) do
+    new()
+    |> Mailglass.Message.from("no-reply@example.test")
+    |> Mailglass.Message.to("mira.chen@example.test")
+    |> Mailglass.Message.subject("#{assigns.inviter} invited you to Northstar Logistics")
+    |> Mailglass.Message.html_body("<p>#{assigns.inviter} invited you as #{assigns.role}.</p>")
+    |> Mailglass.Message.text_body("#{assigns.inviter} invited you as #{assigns.role}.")
+    |> Mailglass.Message.put_function(:invite_admin)
+  end
+end
+
 defmodule MailglassAdmin.Fixtures.StubMailer do
   @moduledoc """
   Fixture mailable that uses `Mailglass.Mailable` but deliberately does NOT
