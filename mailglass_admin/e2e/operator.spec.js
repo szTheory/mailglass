@@ -81,7 +81,8 @@ const passwordResetHistories = [
     recipient: "pw-bounce@example.com",
     word: "Failed",
     needsAttention: "1",
-    quickViewLine: "Failed",
+    quickViewLine: "The provider reported: invalid address.",
+    nextStep: "Check the address for a typo.",
     verdict: "The provider reported: invalid address."
   },
   {
@@ -90,6 +91,7 @@ const passwordResetHistories = [
     word: "Sent",
     needsAttention: "0",
     quickViewLine: "Sent is not delivered",
+    nextStep: "Check this address on the suppression list.",
     verdict: "Sent is not delivered"
   }
 ];
@@ -138,7 +140,11 @@ async function investigatePasswordReset(page, history, { verdictAboveTheFold }) 
   await expectNoHorizontalScroll(page, `${history.name} list`);
 
   await rows.click();
-  await expect(page.getByTestId("delivery-verdict-line")).toContainText(history.quickViewLine);
+  const quickVerdict = page.getByTestId("delivery-verdict-line");
+  await expect(quickVerdict).toContainText(history.word);
+  await expect(quickVerdict).toContainText(history.quickViewLine);
+  await expect(quickVerdict.getByRole("heading", { name: "Next step" })).toBeVisible();
+  await expect(quickVerdict).toContainText(history.nextStep);
   await expectNoHorizontalScroll(page, `${history.name} Quick view`);
 
   await page.getByTestId("operator-quick-view-full").click();

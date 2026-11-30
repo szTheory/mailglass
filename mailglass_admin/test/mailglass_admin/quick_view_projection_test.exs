@@ -940,6 +940,29 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
       assert verdict_block_text(html) == verdict_block_text(persisted_html)
     end
 
+    test "the quick view flow says why, as the persisted row does" do
+      flow = PasswordResetScenarios.flow(:quick_view_failed)
+      html = render_component(&PasswordResetScenarios.screen/1, flow)
+
+      %{tenant_id: tenant_id, ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      Tenancy.put_current(tenant_id)
+      filters = %{tenant_id: tenant_id, delivery_id: ids.bounce}
+
+      persisted_html =
+        render_component(&DeliveryQuickView.quick_view/1,
+          delivery: Deliveries.get_delivery(filters, []),
+          timeline_events: Timeline.list_delivery_events(filters, limit: 101),
+          timeline_state: :ready,
+          suppression_state: nil,
+          suppression_read_state: :ready,
+          full_path: "/ops/mail?full=1",
+          close_path: "/ops/mail"
+        )
+
+      assert quick_verdict_text(html) =~ "The provider reported: invalid address."
+      assert quick_verdict_text(html) == quick_verdict_text(persisted_html)
+    end
+
     test "every flow recipient is on a reserved domain and unknown ids raise" do
       ids = PasswordResetScenarios.variation_ids()
       assert :detail_typo_bounce in ids
@@ -1088,6 +1111,12 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     squish(verdict)
   end
 
+  # Visible text of the Quick view verdict, whitespace collapsed.
+  defp quick_verdict_text(html) do
+    [verdict] = html |> Floki.parse_document!() |> Floki.find("#delivery-quick-verdict")
+    squish(verdict)
+  end
+
   defp flow_document(id) do
     html = render_component(&PasswordResetScenarios.screen/1, PasswordResetScenarios.flow(id))
     Floki.parse_document!(html)
@@ -1114,7 +1143,8 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   defp assert_flow_state(:quick_view_failed, document) do
     assert [line] = Floki.find(document, "[data-testid=delivery-verdict-line]")
     assert Floki.attribute(line, "data-verdict-class") == ["failed"]
-    assert cause_texts(document) == []
+    assert cause_texts(document) == ["The provider reported: invalid address."]
+    assert "Next step" in (line |> Floki.find("h4") |> Enum.map(&squish/1))
 
     # A selected delivery shows its replay answer, not the "nothing selected" hint.
     assert squish(document) =~

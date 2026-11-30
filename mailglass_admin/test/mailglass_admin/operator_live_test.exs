@@ -437,7 +437,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
         live(conn, operator_path(%{"tenant_id" => @tenant_id, "view" => "deliveries"}))
 
       # Clicking a row opens the Quick view (peek) over the still-mounted list —
-      # the row is highlighted behind the overlay; the heavy evidence is not loaded yet.
+      # the row is highlighted behind the overlay; the evidence is not shown yet.
       view
       |> element(".operator-deliveries-table button[phx-value-id='#{delivery.id}']")
       |> render_click()
@@ -454,7 +454,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
       quick_html = render(view)
       assert quick_html =~ ~s(data-testid="operator-quick-view")
       assert quick_html =~ ~s(aria-selected="true")
-      # Quick view is condensed: the full event timeline is deferred to Full detail.
+      # Quick view is condensed: the event timeline itself is left to Full detail.
       refute quick_html =~ "Event timeline"
 
       # "Open full detail" drills into the complete record (full width, list hidden).
