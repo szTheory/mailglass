@@ -56,16 +56,8 @@ defmodule MailglassDemo.PasswordResetScenarios do
     }
   end
 
-  def flow(:quick_view_failed) do
-    {delivery, _events} = typo_bounce()
-
-    %{
-      variation: :quick_view_failed,
-      delivery: delivery,
-      replay_targets: @replay_targets,
-      account_labels: MailglassDemo.Personas.account_labels()
-    }
-  end
+  # The Quick view reads the same record facts Full detail does.
+  def flow(:quick_view_failed), do: detail(:quick_view_failed, typo_bounce())
 
   def flow(:detail_typo_bounce), do: detail(:detail_typo_bounce, typo_bounce())
   def flow(:detail_sent_no_report), do: detail(:detail_sent_no_report, sent_no_report())
@@ -125,20 +117,25 @@ defmodule MailglassDemo.PasswordResetScenarios do
   # The list alone, with no record open.
   defp record_state(:search_results, _flow), do: %{}
 
-  defp record_state(:quick_view_failed, flow) do
-    %{selected_delivery: flow.delivery, replay_targets: flow.replay_targets}
-  end
+  # The Quick view over the list, from the selected record's reads.
+  defp record_state(:quick_view_failed, flow), do: selected_record(flow)
 
   # Full detail.
   defp record_state(_variation, flow) do
-    %{
+    Map.merge(selected_record(flow), %{
       full_detail?: true,
+      support_summary: quiet_support_summary()
+    })
+  end
+
+  # What the screen loads for a selected record, in either view.
+  defp selected_record(flow) do
+    %{
       selected_delivery: flow.delivery,
       timeline_events: flow.timeline_events,
       suppression_state: flow.suppression_state,
       suppression_read_state: flow.suppression_read_state,
-      replay_targets: @replay_targets,
-      support_summary: quiet_support_summary()
+      replay_targets: @replay_targets
     }
   end
 

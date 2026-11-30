@@ -181,6 +181,11 @@ test("password reset flow stories load at their direct links", async ({ page }) 
     if (id !== "search_results") {
       await expect(flow.locator("[data-verdict-class]").first()).toBeVisible();
     }
+    if (id === "quick_view_failed") {
+      const peek = flow.getByTestId("delivery-verdict-line");
+      await expect(peek).toContainText("The provider reported: invalid address.");
+      await expect(peek.getByRole("heading", { name: "Next step" })).toBeVisible();
+    }
   }
 
   await page.goto("/dev/storybook");

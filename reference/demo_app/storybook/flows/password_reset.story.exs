@@ -11,13 +11,13 @@ defmodule Storybook.Flows.PasswordReset do
        "Search for their email address to find the delivery, and see at a glance whether " <>
          "anything needs attention."},
     quick_view_failed:
-      {"A quick look at the record",
-       "Select the row to open Quick view without leaving the list. It confirms the " <>
-         "failure; the reason is in Full detail."},
-    detail_typo_bounce:
       {"Why it failed",
-       "Choose Open full detail to read the cause and the next step, with the event " <>
-         "timeline and suppression check."},
+       "Select the row to open Quick view and see why it failed and what to do next, " <>
+         "without leaving the list."},
+    detail_typo_bounce:
+      {"What backs that up",
+       "Choose Open full detail to check that answer against the event timeline and the " <>
+         "suppression record."},
     detail_sent_no_report:
       {"Sent, but nothing says it arrived",
        "Handed to the provider, with no delivery report recorded."},
