@@ -3,16 +3,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "design-system-font",
-        "value": "georgia",
-        "files": [
-          "reference/demo_app/assets/e2e/storybook-fidelity.spec.js"
-        ],
-        "createdAt": "2026-11-29T23:54:15.177Z",
-        "reason": "assistant triage: test fixture injects Georgia on purpose to prove production fonts beat a hostile sandbox reset (since c94fcdda, 2026-11-13); not user confirmed"
-      }
-    ]
+    "ignoreValues": []
   }
 }
