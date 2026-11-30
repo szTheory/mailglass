@@ -626,20 +626,20 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
   @tag :phase177
   test "Phase 177 Account scope and Preview chrome story files compose their production components" do
-    account = File.read!(story_path("account_scope.story.exs"))
+    account = File.read!(story_path("areas/account_scope.story.exs"))
     assert {:defmodule, _, _} = Code.string_to_quoted!(account)
-    assert account =~ "Storybook.AccountScope"
+    assert account =~ "Storybook.Areas.AccountScope"
     assert account =~ "QuickViewScenarios.account_scope"
     assert account =~ "Shell.account_context"
     assert account =~ "SurfaceNav.nav"
 
-    preview = File.read!(story_path("preview_chrome.story.exs"))
+    preview = File.read!(story_path("areas/preview_chrome.story.exs"))
     assert {:defmodule, _, _} = Code.string_to_quoted!(preview)
-    assert preview =~ "Storybook.PreviewChrome"
+    assert preview =~ "Storybook.Areas.PreviewChrome"
     assert preview =~ "QuickViewScenarios.preview_chrome"
     assert preview =~ "SurfaceNav.nav"
 
-    health = File.read!(story_path("health_overview.story.exs"))
+    health = File.read!(story_path("areas/health_overview.story.exs"))
 
     for id <- ~w(northstar_normal helios_empty stale unavailable fjordline_long_unicode) do
       assert health =~ id, "Health story must list #{id}"
@@ -678,18 +678,18 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
   @tag :phase177
   test "Phase 177 Health story file composes the production component from the manifest builder" do
-    source = File.read!(story_path("health_overview.story.exs"))
+    source = File.read!(story_path("areas/health_overview.story.exs"))
     assert {:defmodule, _, _} = Code.string_to_quoted!(source)
-    assert source =~ "Storybook.HealthOverview"
+    assert source =~ "Storybook.Areas.HealthOverview"
     assert source =~ "QuickViewScenarios.health_overview"
     assert source =~ "HealthOverview.overview"
   end
 
   @tag :phase178
   test "Phase 178 Preview authoring story file composes the production components from the manifest builder" do
-    source = File.read!(story_path("preview_authoring.story.exs"))
+    source = File.read!(story_path("areas/preview_authoring.story.exs"))
     assert {:defmodule, _, _} = Code.string_to_quoted!(source)
-    assert source =~ "Storybook.PreviewAuthoring"
+    assert source =~ "Storybook.Areas.PreviewAuthoring"
     assert source =~ "QuickViewScenarios.preview_authoring"
     assert source =~ "AssignsForm.assigns_form"
     assert source =~ "Sidebar.menu"
@@ -754,7 +754,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
       for key <- required,
           do: assert(Map.has_key?(scenario, key), "#{scenario["id"]} lacks #{key}")
 
-      assert scenario["story_path"] == "/dev/storybook/preview_authoring"
+      assert scenario["story_path"] == "/dev/storybook/areas/preview_authoring"
       assert scenario["theme_owner"] == "preview-authoring-story"
       assert scenario["proof_boundary"] == "story-render-only"
       assert scenario["rendered"] == true
@@ -800,7 +800,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert Enum.map(authoring_scenarios(), & &1["variation_id"]) ==
              ~w(typed_values no_editable field_error long_unicode duplicate_label)
 
-    story = File.read!(story_path("preview_authoring.story.exs"))
+    story = File.read!(story_path("areas/preview_authoring.story.exs"))
     assert story =~ "[:typed_values, :no_editable, :field_error, :long_unicode, :duplicate_label]"
 
     for scenario <- authoring_scenarios() do
@@ -1081,6 +1081,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
         assert_retained_verdict(html, scenario)
       end
     end
+
   end
 
   defp retained_scenarios(prefix) do

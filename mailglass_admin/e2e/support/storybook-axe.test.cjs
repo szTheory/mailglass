@@ -286,14 +286,14 @@ test("normalizeTarget removes only a volatile Storybook host iframe selector", (
   assert.deepEqual(
     normalizeTarget([
       ["span[data-focus-trap=\"start\"]"],
-      ["#iframe-storybook_quick_views_delivery-variation-northstar_normal-dark"],
-      ["#iframe-storybook_delivery_investigation-variation-northstar_complete-light"]
+      ["#iframe-storybook_areas_quick_views_delivery-variation-northstar_normal-dark"],
+      ["#iframe-storybook_areas_delivery_investigation-variation-northstar_complete-light"]
     ]),
     [["span[data-focus-trap=\"start\"]"]]
   );
   assert.deepEqual(
-    normalizeTarget([["#iframe-storybook_delivery_investigation-light", "span[data-focus-trap=\"start\"]"]]),
-    [["#iframe-storybook_delivery_investigation-light", "span[data-focus-trap=\"start\"]"]]
+    normalizeTarget([["#iframe-storybook_areas_delivery_investigation-light", "span[data-focus-trap=\"start\"]"]]),
+    [["#iframe-storybook_areas_delivery_investigation-light", "span[data-focus-trap=\"start\"]"]]
   );
   assert.deepEqual(normalizeTarget([[".badge"]]), [[".badge"]]);
 });
