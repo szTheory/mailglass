@@ -46,6 +46,18 @@ defmodule MailglassAdmin.Phase182JourneyTest do
   ]
 
   describe "summary (D-07)" do
+    test "nothing needing attention shows no summary at all", %{conn: conn} do
+      OperatorFixtures.reset!()
+      insert_delivery!(%{recipient: "quiet@example.com", status: :sent, last_event_type: :sent})
+
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+      html = render(view)
+
+      refute html =~ "operator-delivery-summary"
+      refute html =~ "Awaiting confirmation"
+      assert summary_count(view, :awaiting) == 1
+    end
+
     test "counts every seeded delivery under the bucket its class names", %{conn: conn} do
       %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
 
@@ -67,11 +79,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert expected_attention + expected_delivered + expected_awaiting == map_size(ids)
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == expected_attention
-      assert summary_count(html, :delivered) == expected_delivered
-      assert summary_count(html, :awaiting) == expected_awaiting
+      assert summary_count(view, :attention) == expected_attention
+      assert summary_count(view, :delivered) == expected_delivered
+      assert summary_count(view, :awaiting) == expected_awaiting
     end
 
     test "a bounce followed by an open is Needs attention, not Delivered", %{conn: conn} do
@@ -86,11 +97,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       })
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == 1
-      assert summary_count(html, :delivered) == 0
-      assert summary_count(html, :awaiting) == 0
+      assert summary_count(view, :attention) == 1
+      assert summary_count(view, :delivered) == 0
+      assert summary_count(view, :awaiting) == 0
     end
   end
 
@@ -101,9 +111,8 @@ defmodule MailglassAdmin.Phase182JourneyTest do
         insert_delivery!(resolve_times(unquote(Macro.escape(attrs))))
 
         {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-        html = render(view)
 
-        counts = Map.new([:attention, :delivered, :awaiting], &{&1, summary_count(html, &1)})
+        counts = Map.new([:attention, :delivered, :awaiting], &{&1, summary_count(view, &1)})
 
         assert counts ==
                  Map.merge(%{attention: 0, delivered: 0, awaiting: 0}, %{unquote(bucket) => 1}),
@@ -128,11 +137,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       end
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == 3
-      assert summary_count(html, :delivered) == 1
-      assert summary_count(html, :awaiting) == 4
+      assert summary_count(view, :attention) == 3
+      assert summary_count(view, :delivered) == 1
+      assert summary_count(view, :awaiting) == 4
     end
   end
 
@@ -149,12 +157,11 @@ defmodule MailglassAdmin.Phase182JourneyTest do
         insert_delivery!(attrs)
 
         {:ok, activity, _html} = live(operator_conn(conn), deliveries_path())
-        activity_html = render(activity)
         {:ok, health, _html} = live(operator_conn(conn), health_path())
         cards = health_card_counts(render(health))
 
         activity_problem =
-          summary_count(activity_html, :attention) - not_sent_count(attrs)
+          summary_count(activity, :attention) - not_sent_count(attrs)
 
         assert Enum.sum(Map.values(cards)) == activity_problem,
                "#{unquote(label)}: Health cards #{inspect(cards)} disagree with Activity " <>
@@ -601,9 +608,9 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert search_at < panel_at
       assert Floki.find(doc, "#operator-filter-panel #filters_search") == []
 
-      # The panel stays collapsed below md through a class, never an inline display.
+      # The panel starts collapsed through a class, never an inline display.
       assert [panel] = Floki.find(doc, "#operator-filter-panel")
-      assert class_tokens(panel) == ["hidden", "md:block"]
+      assert class_tokens(panel) == ["hidden"]
       assert Floki.attribute(panel, "style") == []
     end
 
@@ -633,9 +640,9 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert badge |> Floki.text() |> String.trim() == "Failed"
 
       # The attention count reads 1: a bounce then an open is Needs attention.
-      assert summary_count(html, :attention) == 1
-      assert summary_count(html, :delivered) == 0
-      assert summary_count(html, :awaiting) == 0
+      assert summary_count(view, :attention) == 1
+      assert summary_count(view, :delivered) == 0
+      assert summary_count(view, :awaiting) == 0
     end
 
     test "search, row, Quick view and Full detail reach the verdict with a zone on every time", %{
@@ -934,15 +941,23 @@ defmodule MailglassAdmin.Phase182JourneyTest do
     if StatusMap.delivery_class(row) == :not_sent, do: 1, else: 0
   end
 
-  # The integer inside the summary stat card `#delivery-summary-<key>`.
-  defp summary_count(html, key) do
-    [value] =
-      html
-      |> Floki.parse_document!()
-      |> Floki.find("#delivery-summary-#{key} p.tabular-nums")
-      |> Enum.map(&(&1 |> Floki.text() |> String.trim()))
+  # The screen shows only the attention count, and only above zero; an absent line is 0.
+  # Delivered and awaiting are read from the same function over the page the screen holds.
+  defp summary_count(view, :attention) do
+    view
+    |> render()
+    |> Floki.parse_document!()
+    |> Floki.find("#delivery-summary-attention p")
+    |> case do
+      [] -> 0
+      [line] -> line |> Floki.text() |> String.trim() |> Integer.parse() |> elem(0)
+    end
+  end
 
-    value |> String.replace(",", "") |> String.to_integer()
+  defp summary_count(view, key) do
+    page_meta = :sys.get_state(view.pid).socket.assigns.deliveries_page_meta
+    {^key, _label, count, _help} = List.keyfind(OperatorLive.delivery_summary(page_meta), key, 0)
+    count
   end
 
   defp operator_conn(conn) do

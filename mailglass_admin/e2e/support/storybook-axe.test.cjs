@@ -138,8 +138,7 @@ function supplement() {
     const scenario = manifest.scenarios.find(entry => entry.id === item.scenario_id);
     const dialogPresent = scenario.projection?.["modal_open?"] !== false;
     return { case_id: item.case_id,
-    chrome: { picker: bounds(8, 8, 240, 76), dialog: bounds(0, 96, 320, 504), dialog_present: dialogPresent, viewport: 320,
-      targets: [bounds(12, 32, 64, 44), bounds(80, 32, 64, 44), bounds(148, 32, 80, 44)] },
+    chrome: { dialog: bounds(0, 0, 320, 600), dialog_present: dialogPresent, viewport: 320 },
     focus_wrap: dialogPresent
       ? { mode: "trapped", forward: true, backward: true, controls: 3 }
       : { mode: "not-applicable", controls: 2 }, contrasts: []
@@ -147,13 +146,13 @@ function supplement() {
   });
 }
 
-test("supplemental proof rejects missing coverage, overlap, clipped controls and broken focus", () => {
+test("supplemental proof rejects missing coverage, an empty surface and broken focus", () => {
   const report = validReport({ supplemental: supplement() });
   assert.equal(validateReport(report, { ...context, approval: approvalFor() }).valid, true);
   for (const change of [
     report => report.supplemental.pop(),
-    report => report.supplemental[0].chrome.picker.bottom = 120,
-    report => report.supplemental[0].chrome.targets[0].width = 12,
+    report => delete report.supplemental[0].chrome.dialog,
+    report => report.supplemental[0].chrome.dialog.width = 0,
     report => report.supplemental[0].focus_wrap.forward = false,
     report => report.supplemental[1].case_id = report.supplemental[0].case_id
   ]) {

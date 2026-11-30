@@ -132,9 +132,9 @@ async function investigatePasswordReset(page, history, { verdictAboveTheFold }) 
   const entry = rows.locator("xpath=ancestor-or-self::*[self::tr or self::li][1]");
   await expect(entry).toContainText(history.recipient);
   await expect(entry.locator("[data-mg-status]")).toHaveText(history.word);
-  await expect(page.locator("#delivery-summary-attention p.tabular-nums")).toHaveText(
-    history.needsAttention
-  );
+  const attention = page.locator("#delivery-summary-attention");
+  if (history.needsAttention === "0") await expect(attention).toHaveCount(0);
+  else await expect(attention).toContainText("1 email needs attention");
   await expectNoHorizontalScroll(page, `${history.name} list`);
 
   await rows.click();

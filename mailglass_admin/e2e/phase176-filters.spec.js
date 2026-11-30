@@ -21,6 +21,15 @@ async function openBrowserTenant(page, { scenario, subject, tenant = tenantId, r
   }
 }
 
+// The less common filters sit behind "More filters" on Activity (and behind the
+// mobile toggle on Inbound). Open them before using one.
+async function openMoreFilters(page, toggle = "operator-filters-toggle") {
+  const button = page.getByTestId(toggle);
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+  }
+}
+
 test.describe("Phase 176 direct filters", () => {
   test("Phase 176 tracer: Activity select applies without Apply", async ({ page }) => {
     await openBrowserTenant(page);
@@ -34,6 +43,7 @@ test.describe("Phase 176 direct filters", () => {
     const initialUrl = page.url();
     const historyBefore = await page.evaluate(() => window.history.length);
 
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL(url => {
       const params = new URL(url).searchParams;
@@ -102,6 +112,7 @@ test.describe("Phase 176 direct filters", () => {
     await search.click();
     await search.pressSequentially("abc", { delay: 30 });
     await page.waitForURL(() => searchParam() === "abc");
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL((url) => new URL(url).searchParams.get("event") === "failed");
 
@@ -128,6 +139,7 @@ test.describe("Phase 176 direct filters", () => {
     await search.click();
     await search.pressSequentially("abc", { delay: 30 });
     await page.waitForURL(() => searchParam() === "abc");
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL((url) => new URL(url).searchParams.get("event") === "failed");
 
@@ -258,6 +270,7 @@ test.describe("Phase 176 direct filters", () => {
     }, { csrfToken });
     expect(armed.status, armed.body).toBe(200);
 
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("suppressed");
     await page.waitForURL(url => new URL(url).searchParams.get("event") === "suppressed");
 
@@ -451,6 +464,7 @@ test.describe("Phase 176 connected", () => {
       await search.click();
       await search.pressSequentially("abc", { delay: 30 });
       await page.waitForURL(() => searchParamOf(page) === "abc");
+      await openMoreFilters(page, c.toggle);
       await page.locator(c.select).selectOption(c.selectValue);
       await page.waitForURL(url => new URL(url).searchParams.get(c.selectParam) === c.selectValue);
 
@@ -473,6 +487,7 @@ test.describe("Phase 176 connected", () => {
       const before = await historyLength(page);
 
       await page.evaluate(() => window.liveSocket.disconnect());
+      await openMoreFilters(page, c.toggle);
       await page.locator(c.select).selectOption(c.selectValue);
       await page.evaluate(() => window.liveSocket.connect());
 
@@ -538,6 +553,7 @@ test.describe("Phase 176 connected", () => {
     const search = page.locator("#filters_search");
     const before = await historyLength(page);
 
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("delivered");
     await search.click();
     await search.pressSequentially("browser", { delay: 10 });
@@ -564,6 +580,7 @@ test.describe("Phase 176 connected", () => {
     await openCollection(page, "deliveries", { scenario: "phase169-exact", query: "&page=2" });
     await expect(page.getByTestId("operator-pagination")).toContainText("Page 2 of");
 
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("delivered");
     await page.waitForURL(url => new URL(url).searchParams.get("event") === "delivered");
     expect(new URL(page.url()).searchParams.has("page")).toBe(false);
@@ -587,6 +604,7 @@ test.describe("Phase 176 connected", () => {
     for (const key of ["deliveries", "inbound"]) {
       const c = collections[key];
       await openCollection(page, key);
+      await openMoreFilters(page, c.toggle);
       await page.locator(c.select).selectOption(c.selectValue);
       await page.waitForURL(url => new URL(url).searchParams.get(c.selectParam) === c.selectValue);
       const running = await page.getByTestId(c.card).evaluate(node =>
@@ -633,7 +651,7 @@ test.describe("Phase 176 connected", () => {
         await toggle.click();
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
         const controls = page.locator(
-          `#${c.form} select, #${c.form} input#filters_search, #${c.form} button[phx-click="clear_filters"]`
+          `#${c.form} select, #${c.form} input#filters_search`
         );
         const count = await controls.count();
         expect(count).toBeGreaterThanOrEqual(4);
@@ -645,9 +663,14 @@ test.describe("Phase 176 connected", () => {
         }
 
         // "Filters (N applied)" is not clipped.
+        await openMoreFilters(page, c.toggle);
         await page.locator(c.select).selectOption(c.selectValue);
         await page.waitForURL(url => new URL(url).searchParams.get(c.selectParam) === c.selectValue);
         await expect(toggle).toContainText("(1 applied)");
+        // With a filter applied, Clear filters is offered at full touch size.
+        const clear = page.locator(`#${c.form} button[phx-click="clear_filters"]`);
+        await expect(clear).toBeVisible();
+        expect((await clear.boundingBox()).height, `${key} clear height`).toBeGreaterThanOrEqual(43.5);
         const clipped = await toggle.evaluate(node => node.scrollWidth > node.clientWidth + 1);
         expect(clipped, `${key} toggle label clipped at ${view.width}px CSS zoom ${view.zoom || 1}`).toBe(false);
         const { scrollWidth, clientWidth } = await noHorizontalOverflow(page);
@@ -678,6 +701,7 @@ test.describe("Phase 176 connected axe states", () => {
 
       await openCollection(page, "deliveries", { query: `&theme=${theme}` });
       await armKnownReadFailure(page, "deliveries");
+      await openMoreFilters(page);
       await page.locator("#filters_event").selectOption("suppressed");
       await page.waitForURL(url => new URL(url).searchParams.get("event") === "suppressed");
       await expect(page.getByTestId("operator-retry-deliveries")).toBeVisible();
@@ -776,9 +800,15 @@ test.describe("Phase 176 gap closure", () => {
       await expect(panel).toBeHidden();
 
       await page.setViewportSize({ width: 1280, height: 800 });
+      if (key === "deliveries") {
+        // "More filters" stays available at every width; a narrow-screen close must
+        // not leave it unable to open the panel again.
+        await expect(panel).toBeHidden();
+        await toggle.click();
+      }
       await expect(panel).toBeVisible();
       await expect(page.locator(c.select)).toBeVisible();
-      await expect(toggle).toBeHidden();
+      if (key === "inbound") await expect(toggle).toBeHidden();
     });
   }
 });

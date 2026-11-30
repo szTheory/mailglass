@@ -1668,14 +1668,20 @@ defmodule MailglassAdmin.ComponentsTest do
       # its own wrapper; the other filters follow in the panel.
       search_html = render_component(&OperatorFiltersForm.search_field/1, form: form)
 
-      other_html =
-        render_component(&OperatorFiltersForm.other_fields/1,
+      window_html =
+        render_component(&OperatorFiltersForm.window_field/1,
           form: form,
-          event_values: [:dispatched, :delivered],
-          provider_options: [{"Postmark", "postmark"}, {"SendGrid", "sendgrid"}],
-          window_options: [{"Last 24 hours", "24"}, {"Last 7 days", "168"}],
-          errors: %{"event" => "Status was not applied. Choose a listed status."}
+          window_options: [{"Last 24 hours", "24"}, {"Last 7 days", "168"}]
         )
+
+      other_html =
+        window_html <>
+          render_component(&OperatorFiltersForm.more_fields/1,
+            form: form,
+            event_values: [:dispatched, :delivered],
+            provider_options: [{"Postmark", "postmark"}, {"SendGrid", "sendgrid"}],
+            errors: %{"event" => "Status was not applied. Choose a listed status."}
+          )
 
       html = search_html <> other_html
 
@@ -1694,7 +1700,7 @@ defmodule MailglassAdmin.ComponentsTest do
       assert_all(html, [
         "<fieldset",
         "<legend",
-        "Filters",
+        "More filters",
         ~s(<select),
         ~s(<label for="filters_provider"),
         ~s(<select),

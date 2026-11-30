@@ -314,7 +314,7 @@ test.describe.serial("Phase 178 real zoom", () => {
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       const controls = page.locator(
-        `#${c.form} select, #${c.form} input#filters_search, #${c.form} button[phx-click="clear_filters"]`
+        `#${c.form} select, #${c.form} input#filters_search`
       );
       const count = await controls.count();
       expect(count, `${name} filter controls`).toBeGreaterThanOrEqual(4);
@@ -331,6 +331,9 @@ test.describe.serial("Phase 178 real zoom", () => {
       await page.locator(c.select).selectOption(c.value);
       await page.waitForURL(url => new URL(url).searchParams.get(c.param) === c.value);
       await expect(toggle).toContainText("(1 applied)");
+      const clear = page.locator(`#${c.form} button[phx-click="clear_filters"]`);
+      await expect(clear, `${name} Clear filters is offered`).toBeVisible();
+      insideViewport(await clear.boundingBox(), `${name} Clear filters`);
       expect(
         await toggle.evaluate(node => node.scrollWidth > node.clientWidth + 1),
         `${name} toggle label is not clipped`

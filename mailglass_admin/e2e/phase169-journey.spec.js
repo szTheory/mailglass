@@ -18,6 +18,15 @@ async function openBrowserTenant(page) {
   await expect(page.getByRole("heading", { name: "Email health", exact: true })).toBeVisible();
 }
 
+// The less common filters sit behind "More filters" on Activity (and behind the
+// mobile toggle on Inbound). Open them before using one.
+async function openMoreFilters(page, toggle = "operator-filters-toggle") {
+  const button = page.getByTestId(toggle);
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+  }
+}
+
 test.describe("Phase 169 connected journey", () => {
   test("Health keeps unaffected Account facts visible after one read becomes unavailable", async ({ page }) => {
     const reset = await page.request.get("/ops/browser-reset?scenario=phase169-health-partial");
@@ -580,6 +589,7 @@ test.describe("Phase 169 connected journey", () => {
     await page.goto(`/ops/mail?tenant_id=${tenantId}&view=deliveries`);
     await expect(page.getByTestId("operator-deliveries-list-card")).toBeVisible();
 
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL(url => new URL(url).searchParams.get("event") === "failed");
 

@@ -664,7 +664,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert Enum.sort(Enum.map(retained, & &1["id"])) == Enum.sort(ids)
 
     required =
-      ~w(id story_path theme_owner theme_picker_testid variation_id role_job source cohort
+      ~w(id story_path theme_owner variation_id role_job source cohort
                   state reason owning_requirements proof_boundary feedback_ids rendered projection)
 
     for scenario <- retained do
@@ -673,8 +673,6 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
       assert scenario["proof_boundary"] == "story-render-only"
       assert scenario["rendered"] == true
-      owner = String.replace_suffix(scenario["theme_owner"], "-story", "")
-      assert scenario["theme_picker_testid"] == owner <> "-review-theme"
     end
   end
 
@@ -695,7 +693,8 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert source =~ "QuickViewScenarios.preview_authoring"
     assert source =~ "AssignsForm.assigns_form"
     assert source =~ "Sidebar.menu"
-    assert source =~ "preview-authoring-review-theme"
+    # Storybook's header picker is the only theme control; it reaches this wrapper.
+    refute source =~ "review-theme"
     assert source =~ ~s(data-theme-owner="preview-authoring-story")
   end
 
@@ -748,7 +747,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert retained != []
 
     required =
-      ~w(id story_path theme_owner theme_picker_testid variation_id role_job source cohort
+      ~w(id story_path theme_owner variation_id role_job source cohort
          state reason owning_requirements proof_boundary feedback_ids rendered projection)
 
     for scenario <- retained do
@@ -757,7 +756,6 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
 
       assert scenario["story_path"] == "/dev/storybook/preview_authoring"
       assert scenario["theme_owner"] == "preview-authoring-story"
-      assert scenario["theme_picker_testid"] == "preview-authoring-review-theme"
       assert scenario["proof_boundary"] == "story-render-only"
       assert scenario["rendered"] == true
       assert scenario["cohort"] == "none"
@@ -1105,11 +1103,8 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     assert [control_id] = Floki.attribute(input, "id")
     assert document |> Floki.find(~s(label[for="#{control_id}"])) |> squish() == "Email address"
 
-    assert [count | _] = Floki.find(document, "#delivery-summary-attention > p")
-    assert squish(count) == "1"
-
-    assert document |> Floki.find("#delivery-summary-attention") |> squish() =~
-             "Needs attention"
+    assert [line] = Floki.find(document, "#delivery-summary-attention > p")
+    assert squish(line) == "1 email needs attention"
 
     assert [row] = Floki.find(document, "tr[data-testid=operator-delivery-row]")
     assert squish(row) =~ recipient

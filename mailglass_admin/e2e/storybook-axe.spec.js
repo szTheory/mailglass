@@ -93,7 +93,7 @@ function safeFindings(results, item, collection) {
 
 async function waitForSelectedStory(page, args) {
   const ready = await page.waitForFunction(({ frameSelector, rootSelector, theme, expectedPosition,
-    errorSelector, expectedUnavailable, owner, pickerTestId, dialogTitle, dialogRequired }) => {
+    errorSelector, expectedUnavailable, owner, dialogTitle, dialogRequired }) => {
     const frames = document.querySelectorAll(frameSelector);
     if (frames.length !== 1) return false;
     const iframe = frames[0];
@@ -107,17 +107,14 @@ async function waitForSelectedStory(page, args) {
       return false;
     }
 
-    const themeGroup = root.querySelector(`[data-testid="${pickerTestId}"]`);
-    const radio = [...(themeGroup?.querySelectorAll('input[type="radio"]') || [])]
-      .find(input => input.value === theme);
-    if (!radio) return false;
+    // The same event Storybook's header picker sends; the review script in the
+    // preview themes the story's root from it.
     if (
-      !radio.checked ||
       root.dataset.themePreference !== theme ||
       root.dataset.theme !== `mailglass-${theme}`
     ) {
-      radio.checked = true;
-      radio.dispatchEvent(new frameDocument.defaultView.Event("change", { bubbles: true }));
+      const view = frameDocument.defaultView;
+      view.dispatchEvent(new view.CustomEvent("psb:set-color-mode", { detail: { mode: theme } }));
       window.__phase174StableStoryFrame = null;
       return false;
     }
@@ -232,7 +229,6 @@ for (const item of EXPECTED_CASES) {
       const frameSelector = `iframe[id^="${frameIdPrefix}"]`;
       const scenario = SCENARIOS.get(item.scenario_id);
       const owner = scenario.theme_owner || "quick-view-story";
-      const pickerTestId = scenario.theme_picker_testid || "quick-view-review-theme";
       const dialogTitle = scenario.dialog_title || "Quick view";
       const dialogRequired = scenario.projection?.["modal_open?"] !== false;
       const productionRootSelector = `${item.root_selector}[data-theme-owner="${owner}"]`;
@@ -247,12 +243,11 @@ for (const item of EXPECTED_CASES) {
         errorSelector: '[data-testid="inbound-quick-view-error"]',
         expectedUnavailable: owner === "quick-view-story" && !position,
         owner,
-        pickerTestId,
         dialogTitle,
         dialogRequired
       });
       expect(storyState.owner, "the selected production root owns its local theme").toBe(owner);
-      expect(storyState.themePreference, "the selected radio preference is applied locally").toBe(item.theme);
+      expect(storyState.themePreference, "the selected theme preference is applied to the story").toBe(item.theme);
       expect(storyState.theme, "the selected production theme resolves correctly").toBe(`mailglass-${item.theme}`);
       failureStage = "selected iframe runtime check";
       expect(storyState.runtimeErrorCount, "the selected story iframe has no runtime errors").toBe(0);
@@ -274,7 +269,7 @@ for (const item of EXPECTED_CASES) {
       failureStage = "supplemental contrast, chrome and keyboard checks";
       const supplemental = await verifyStoryAccessibility(page, frameSelector,
         report.incomplete.filter(finding => finding.scenario_id === item.scenario_id && finding.theme === item.theme),
-        { owner, pickerTestId, dialogTitle, dialogRequired });
+        { owner, dialogTitle, dialogRequired });
       report.supplemental.push({ case_id: item.case_id, ...supplemental });
       execution.status = "passed";
     } catch (error) {
