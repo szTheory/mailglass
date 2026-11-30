@@ -26,6 +26,14 @@
           "provider_message_id": "sg-phase174-normal",
           "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
         },
+        "timeline_state": "ready",
+        "timeline_events": [
+          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+        ],
+        "suppression_read_state": "ready",
+        "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
         "position": {"index": 2, "total": 16},
         "previous_id": "phase174-northstar-first",
         "next_id": "phase174-northstar-third"
@@ -56,6 +64,14 @@
           "provider_message_id": "sg-phase174-first",
           "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
         },
+        "timeline_state": "ready",
+        "timeline_events": [
+          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+        ],
+        "suppression_read_state": "ready",
+        "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
         "position": {"index": 1, "total": 16},
         "previous_id": null,
         "next_id": "phase174-northstar-second"
@@ -86,6 +102,14 @@
           "provider_message_id": "sg-phase174-last",
           "mailable": "MailglassDemoWeb.Mailers.OperationsMailer.usage_alert"
         },
+        "timeline_state": "ready",
+        "timeline_events": [
+          {"type": "sent", "occurred_at": "2026-10-26T11:56:00Z", "reject_reason": null},
+          {"type": "deferred", "occurred_at": "2026-10-26T11:58:00Z", "reject_reason": null},
+          {"type": "bounced", "occurred_at": "2026-10-26T12:00:00Z", "reject_reason": null}
+        ],
+        "suppression_read_state": "ready",
+        "suppression_state": {"address": "ops@northstar.example", "scope": "address", "reason": "manual"},
         "position": {"index": 16, "total": 16},
         "previous_id": "phase174-northstar-before-last",
         "next_id": null

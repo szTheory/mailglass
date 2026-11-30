@@ -69,7 +69,33 @@ defmodule MailglassDemo.QuickViewScenarios do
       position: position(projection["position"]),
       keyboard?: false
     }
+    |> Map.merge(record_reads(projection))
   end
+
+  # The record reads the Quick view takes its cause from. A scenario with no recorded
+  # reads passes none, so the component keeps its :not_loaded defaults.
+  defp record_reads(%{"timeline_events" => events} = projection) do
+    %{
+      timeline_events: Enum.map(events, &timeline_event/1),
+      timeline_state: read_state(projection["timeline_state"]),
+      suppression_state: investigation_suppression(projection["suppression_state"]),
+      suppression_read_state: read_state(projection["suppression_read_state"])
+    }
+  end
+
+  defp record_reads(_projection), do: %{}
+
+  defp timeline_event(event) do
+    %{
+      type: event_atom(event["type"]),
+      occurred_at: datetime(event["occurred_at"]),
+      reject_reason: reject_reason(event["reject_reason"])
+    }
+  end
+
+  # The demo seed records no reject reason for these events, so the screen says none was
+  # recorded. A scenario that records one needs its own clause here.
+  defp reject_reason(nil), do: nil
 
   @doc "Builds retained Inbound quick-view assigns from a rendered scenario id."
   def inbound(scenario_id) when is_atom(scenario_id) do
@@ -646,6 +672,8 @@ defmodule MailglassDemo.QuickViewScenarios do
   defp status_atom("sent"), do: :sent
   defp status_atom("failed"), do: :failed
 
+  defp event_atom("sent"), do: :sent
+  defp event_atom("deferred"), do: :deferred
   defp event_atom("delivered"), do: :delivered
   defp event_atom("bounced"), do: :bounced
 end
