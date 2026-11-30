@@ -209,6 +209,11 @@ defmodule MailglassAdmin.Copy do
   @spec undetermined_sentence() :: String.t()
   def undetermined_sentence, do: @undetermined_sentence
 
+  @doc "The Activity line shown when some matching emails failed, were delayed or were not sent."
+  @spec attention_sentence(pos_integer()) :: String.t()
+  def attention_sentence(1), do: "1 email needs attention"
+  def attention_sentence(count) when count > 1, do: "#{count} emails need attention"
+
   @doc "The fixed sentence for a failure or suppression that recorded no reason."
   @spec fallback_reason() :: String.t()
   def fallback_reason, do: @fallback_reason

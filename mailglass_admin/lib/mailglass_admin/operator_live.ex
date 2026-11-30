@@ -946,49 +946,68 @@ defmodule MailglassAdmin.OperatorLive do
                     phx-auto-recover="recover_filters"
                     class="grid gap-md"
                   >
-                    <FiltersForm.search_field
-                      form={@filter_form}
-                      committed_search={@filter_params["search"] || ""}
-                    />
-
-                    <button
-                      type="button"
-                      phx-click={
-                        JS.toggle_class("mg-inbound-filters-open", to: "#operator-filter-panel")
-                        |> JS.toggle_attribute({"aria-expanded", "true", "false"})
-                      }
-                      data-testid="operator-filters-toggle"
-                      aria-controls="operator-filter-panel"
-                      aria-expanded="false"
-                      class="btn btn-ghost !h-11 min-h-11 md:hidden"
-                    >
-                      Filters
-                      <span :if={applied_filter_count(@filter_params) > 0} class="font-normal">
-                        ({applied_filter_count(@filter_params)} applied)
-                      </span>
-                      <Components.icon name="hero-chevron-down" class="h-4 w-4" />
-                    </button>
-
-                    <div id="operator-filter-panel" class="hidden md:block">
-                      <div class="grid gap-md xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
-                        <FiltersForm.other_fields
+                    <%!-- The two common controls stay visible: the address to search and how
+                        far back to look. Everything else waits behind "More filters". --%>
+                    <div class="flex flex-wrap items-end gap-md">
+                      <div class="w-full min-w-0 md:w-auto md:flex-1">
+                        <FiltersForm.search_field
                           form={@filter_form}
-                          provider_options={@provider_options}
-                          event_values={@event_values}
+                          committed_search={@filter_params["search"] || ""}
+                        />
+                      </div>
+                      <div class="min-w-0 flex-1 md:w-56 md:flex-none">
+                        <FiltersForm.window_field
+                          form={@filter_form}
                           window_options={@window_options}
                           errors={@filter_errors}
                         />
-
-                        <div class="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            phx-click="clear_filters"
-                            class="btn btn-ghost min-h-11 px-md"
-                          >
-                            Clear filters
-                          </button>
-                        </div>
                       </div>
+                      <button
+                        type="button"
+                        id="operator-filters-toggle"
+                        phx-click={
+                          JS.toggle_class("mg-inbound-filters-open", to: "#operator-filter-panel")
+                          |> JS.toggle_attribute({"aria-expanded", "true", "false"})
+                        }
+                        data-testid="operator-filters-toggle"
+                        aria-controls="operator-filter-panel"
+                        aria-expanded="false"
+                        class="btn btn-ghost !h-11 min-h-11 px-md"
+                      >
+                        More filters
+                        <span :if={more_filter_count(@filter_params) > 0} class="font-normal">
+                          ({more_filter_count(@filter_params)} applied)
+                        </span>
+                        <Components.icon name="hero-chevron-down" class="h-4 w-4" />
+                      </button>
+                      <%!-- With nothing to clear and an empty search box, the stylesheet hides
+                          this; typing brings it back before the search is committed. --%>
+                      <button
+                        type="button"
+                        phx-click="clear_filters"
+                        class={[
+                          "btn btn-ghost !h-11 min-h-11 px-md",
+                          (not filters_active?(@filter_params) and @filter_errors == %{}) &&
+                            "mg-filters-clear-idle"
+                        ]}
+                      >
+                        Clear filters
+                      </button>
+                    </div>
+
+                    <div
+                      id="operator-filter-panel"
+                      class="hidden"
+                      phx-mounted={
+                        show_more_filters?(@filter_params, @filter_errors) && open_more_filters()
+                      }
+                    >
+                      <FiltersForm.more_fields
+                        form={@filter_form}
+                        provider_options={@provider_options}
+                        event_values={@event_values}
+                        errors={@filter_errors}
+                      />
                     </div>
                   </.form>
 
@@ -1015,46 +1034,13 @@ defmodule MailglassAdmin.OperatorLive do
 
                 <%!-- LIST PAGE: filters lead the collection; supporting evidence follows.
                     The Quick view overlay (below) sits on top when a record is focused. --%>
-                <section
+                <.attention_summary
                   :if={
                     @filter_params["event"] in [nil, ""] and @deliveries_read_state == :ready and
                       Map.has_key?(@deliveries_page_meta, :outcome_groups)
                   }
-                  data-testid="operator-delivery-summary"
-                  class="mt-md border-b border-base-300 pb-md"
-                >
-                  <%= case delivery_summary(@deliveries_page_meta) do %>
-                    <% {:undetermined, sentence} -> %>
-                      <p
-                        data-testid="operator-delivery-summary-undetermined"
-                        class="text-body text-secondary"
-                      >
-                        {sentence}
-                      </p>
-                    <% cards -> %>
-                      <div class="mg-delivery-summary-counts">
-                        <Components.stat_card
-                          :for={{key, label, count, help} <- cards}
-                          id={"delivery-summary-#{key}"}
-                          label={label}
-                          value={count}
-                          severity={if key == :attention and count > 0, do: :warning, else: :neutral}
-                          severity_label={
-                            if key == :attention and count > 0, do: "Needs attention", else: "Tracked"
-                          }
-                          compact
-                        >
-                          <:label_help>
-                            <Components.field_help
-                              id={"delivery-summary-#{key}-help"}
-                              label={label}
-                              text={help}
-                            />
-                          </:label_help>
-                        </Components.stat_card>
-                      </div>
-                  <% end %>
-                </section>
+                  page_meta={@deliveries_page_meta}
+                />
 
                 <section data-testid="operator-master-detail" class="mt-6">
                   <aside
@@ -1297,10 +1283,20 @@ defmodule MailglassAdmin.OperatorLive do
   # Committed filters only (the URL-backed params, never the draft), so the mobile toggle
   # tells the truth about what the list is narrowed by. The default window is not a filter;
   # any other window is (it shares non_default_window?/1 with filters_active?/1).
-  defp applied_filter_count(filter_params) do
-    ["search", "event", "provider"]
-    |> Enum.count(&(not is_nil(blank_to_nil(filter_params[&1]))))
-    |> Kernel.+(if non_default_window?(filter_params["window_hours"]), do: 1, else: 0)
+  # How many filters behind "More filters" are applied.
+  defp more_filter_count(filter_params) do
+    Enum.count(["event", "provider"], &(not is_nil(blank_to_nil(filter_params[&1]))))
+  end
+
+  # An applied or rejected filter must never sit out of sight on arrival.
+  defp show_more_filters?(filter_params, filter_errors) do
+    more_filter_count(filter_params) > 0 or Map.has_key?(filter_errors, "event") or
+      Map.has_key?(filter_errors, "provider")
+  end
+
+  defp open_more_filters do
+    JS.add_class("mg-inbound-filters-open", to: "#operator-filter-panel")
+    |> JS.set_attribute({"aria-expanded", "true"}, to: "#operator-filters-toggle")
   end
 
   # A present, non-blank window different from the default is a filter; the default 168 h
@@ -2803,6 +2799,36 @@ defmodule MailglassAdmin.OperatorLive do
          "Emails are queued or have been sent to the provider, but no delivery result has been recorded. A missing result does not mean delivery failed. Counts include all matching results."}
       ]
     end
+  end
+
+  attr(:page_meta, :map, required: true)
+
+  # The summary takes screen space only when something needs action. Counts that cannot
+  # be determined say so, because an empty space would read as "nothing is wrong".
+  defp attention_summary(assigns) do
+    assigns = assign(assigns, :summary, delivery_summary(assigns.page_meta))
+
+    ~H"""
+    <%= case @summary do %>
+      <% {:undetermined, sentence} -> %>
+        <section data-testid="operator-delivery-summary" class="mt-md">
+          <p data-testid="operator-delivery-summary-undetermined" class="text-body text-secondary">
+            {sentence}
+          </p>
+        </section>
+      <% buckets -> %>
+        <% {:attention, label, count, help} = List.keyfind(buckets, :attention, 0) %>
+        <section :if={count > 0} data-testid="operator-delivery-summary" class="mt-md">
+          <div id="delivery-summary-attention" class="flex items-center gap-xs">
+            <Components.icon name="hero-exclamation-triangle" class="h-5 w-5 shrink-0 text-warning" />
+            <p class="text-body font-bold text-base-content">
+              {MailglassAdmin.Copy.attention_sentence(count)}
+            </p>
+            <Components.field_help id="delivery-summary-attention-help" label={label} text={help} />
+          </div>
+        </section>
+    <% end %>
+    """
   end
 
   defp page_subtitle(:overview),

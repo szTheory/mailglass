@@ -804,24 +804,21 @@ time, td {
   }
 }
 
-/* Keep summary labels and counts aligned when the delivery list becomes cards. */
-.mg-delivery-summary-counts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-md);
-}
-
+/* Keep summary labels and counts aligned when the records list becomes cards. */
 @media (width < 40rem) {
-  .mg-delivery-summary-counts, .mg-inbound-summary-counts { grid-template-columns: minmax(0, 1fr); }
-  .mg-delivery-summary-counts .mg-stat-compact,
+  .mg-inbound-summary-counts { grid-template-columns: minmax(0, 1fr); }
   .mg-inbound-summary-counts .mg-stat-compact {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
   }
-  .mg-delivery-summary-counts .mg-stat-compact > p:not(.sr-only),
   .mg-inbound-summary-counts .mg-stat-compact > p:not(.sr-only) { margin-top: 0; }
+}
+
+/* Clear filters has nothing to do while no filter is applied and the search is empty. */
+#operator-filters:has(#filters_search:placeholder-shown) .mg-filters-clear-idle {
+  display: none;
 }
 
 /* Each records region scrolls its rows beneath a persistent header. */

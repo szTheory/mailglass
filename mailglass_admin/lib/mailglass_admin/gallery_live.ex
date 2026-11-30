@@ -367,10 +367,14 @@ defmodule MailglassAdmin.GalleryLive do
   defp render_specimen(%{component: :filters_form} = assigns) do
     ~H"""
     <FiltersForm.search_field form={@assigns_map[:form]} />
-    <FiltersForm.other_fields
+    <FiltersForm.window_field
+      form={@assigns_map[:form]}
+      window_options={@assigns_map[:window_options]}
+      errors={@assigns_map[:errors] || %{}}
+    />
+    <FiltersForm.more_fields
       form={@assigns_map[:form]}
       event_values={@assigns_map[:event_values]}
-      window_options={@assigns_map[:window_options]}
       errors={@assigns_map[:errors] || %{}}
     />
     """
