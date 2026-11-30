@@ -223,6 +223,8 @@ test("Phase174 delivery first, last, single, empty, and nil-position states rema
 test("Phase174 delivery retained variants preserve exact scenario facts and bounded theme captures", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/dev/storybook/areas/quick_views/delivery");
+  // The connected render replaces each preview iframe, so wait for it before reading frames.
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
   await expect(page.getByRole("heading", { name: /Delivery/i }).first()).toBeVisible();
 
   const normal = page.frameLocator('iframe[id*="northstar_normal"]');
