@@ -191,12 +191,16 @@ defmodule MailglassAdmin.Copy do
           next_step: String.t() | nil,
           next_link: %{label: String.t(), href: String.t()} | nil,
           cause: String.t() | nil,
-          notes: [String.t()]
+          notes: [String.t()],
+          unread?: boolean()
         }
 
   # Evidence the verdict may read beyond the list row. :not_loaded means the caller
-  # has no events or suppression state (the Quick view), :read_failed means the read
-  # failed. Neither may produce a cause or the no-reason fallback. For suppression,
+  # made no read of events or suppression state, :read_failed means the read failed.
+  # Neither may produce a cause or the no-reason fallback. A verdict that needed a read
+  # that failed is marked unread?, so a screen can offer to read again. A suppression
+  # entry kept from an earlier read after a failed refresh is marked stale?, and the
+  # verdict says it may be out of date. For suppression,
   # :no_entry means the read succeeded and no entry matches now (it expired or was
   # removed): that is the absence of an entry, not an entry that recorded no reason, so
   # it gets its own note and never the no-reason fallback.
@@ -275,6 +279,7 @@ defmodule MailglassAdmin.Copy do
   @events_unreadable "The event history could not be read, so no reason is shown."
   @suppression_unreadable "The suppression record could not be read, so no reason is shown."
   @no_suppression_entry "No current suppression entry matches this address."
+  @suppression_stale "The suppression record could not be refreshed, so this reason may be out of date."
 
   @doc """
   The sentence for one recorded reason: `{:reject_reason, r}` for a provider reason or
@@ -336,7 +341,8 @@ defmodule MailglassAdmin.Copy do
         next_step: nil,
         next_link: nil,
         cause: nil,
-        notes: []
+        notes: [],
+        unread?: false
       }
     end
   end
@@ -398,7 +404,8 @@ defmodule MailglassAdmin.Copy do
         "Check the address for a typo. See whether it is on the suppression list. " <>
           "Correct it in your app, then trigger the email again.",
       cause: cause,
-      notes: notes
+      notes: notes,
+      unread?: evidence.events == :read_failed
     })
     |> engagement_note(row, evidence)
   end
@@ -429,15 +436,17 @@ defmodule MailglassAdmin.Copy do
           "then trigger the email from your app again.",
       next_link: %{label: "Go to the suppression card", href: "#delivery-suppression"},
       cause: cause,
-      notes: notes
+      notes: notes,
+      unread?:
+        evidence.suppression == :read_failed or match?(%{stale?: true}, evidence.suppression)
     })
     |> engagement_note(row, evidence)
   end
 
   # The cause of a Failed row. Only a loaded timeline can answer: the latest failure
   # event in evidence order carries the provider's reason (or none). No loaded timeline
-  # (the Quick view) and an unreadable one both give no cause and no fallback, because
-  # "no reason was recorded" would be false when the history was simply not read.
+  # and an unreadable one both give no cause and no fallback, because "no reason was
+  # recorded" would be false when the history was simply not read.
   @failure_event_types [:bounced, :rejected, :failed]
 
   defp failure_cause(_row, :not_loaded), do: {nil, []}
@@ -471,11 +480,16 @@ defmodule MailglassAdmin.Copy do
   defp suppression_cause(:read_failed), do: {nil, [@suppression_unreadable]}
 
   defp suppression_cause(%{} = suppression) do
-    {reason_cause(
-       :suppression_reason,
-       @suppression_reason_sentences,
-       Map.get(suppression, :reason)
-     ), []}
+    cause =
+      reason_cause(
+        :suppression_reason,
+        @suppression_reason_sentences,
+        Map.get(suppression, :reason)
+      )
+
+    notes = if Map.get(suppression, :stale?), do: [@suppression_stale], else: []
+
+    {cause, notes}
   end
 
   # nil is the fixed fallback, a listed reason is its own sentence, and a value this
@@ -498,7 +512,8 @@ defmodule MailglassAdmin.Copy do
         next_step: nil,
         next_link: nil,
         cause: nil,
-        notes: []
+        notes: [],
+        unread?: false
       },
       fields
     )
@@ -530,7 +545,7 @@ defmodule MailglassAdmin.Copy do
     if queued?(row) do
       "Nothing to do yet. Check this page again later."
     else
-      "Check this address on the suppression list below. Then look up the email in " <>
+      "Check this address on the suppression list. Then look up the email in " <>
         provider_logs(provider) <>
         ", and ask the customer to check spam. " <>
         "Delivery reports reach mailglass only if the provider’s webhook is set up."

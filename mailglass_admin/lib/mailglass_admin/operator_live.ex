@@ -1150,6 +1150,10 @@ defmodule MailglassAdmin.OperatorLive do
                 focus_return_id={@quick_view_focus_return_id}
                 replay_targets={@replay_targets}
                 replay_command_feedback={@replay_command_feedback}
+                timeline_events={@timeline_events}
+                timeline_state={@timeline_state}
+                suppression_state={@suppression_state}
+                suppression_read_state={@suppression_read_state}
               />
 
               <%!-- Focus trap: phx-mounted moves focus into the modal on open; phx-remove returns focus to trigger on close --%>
@@ -1685,11 +1689,11 @@ defmodule MailglassAdmin.OperatorLive do
       end
   end
 
-  # Two-tier load: the Quick view (peek) renders purely from the list-row projection
-  # already in `deliveries`, so flipping records fires NO extra queries. The heavy
-  # evidence — event timeline, suppression state, replay targets/history — loads only
-  # in Full detail (`full?`). `support_summary` is loaded for Full detail and for a
-  # support-focus drill-down (both render SupportCards); the Quick view skips it.
+  # Two-tier load: a selected record always reads its event timeline and suppression
+  # match, through the same tenant-scoped readers in the Quick view and Full detail,
+  # because both screens say why from them. Replay history and the exemplar event load
+  # only in Full detail (`full?`). `support_summary` is loaded for Full detail and for
+  # a support-focus drill-down (both render SupportCards); the Quick view skips it.
   defp assign_delivery_state(socket, filter_params, selected_delivery_id, full?, support_focus?) do
     query_key = delivery_query_key(filter_params)
     prior_delivery = socket.assigns[:selected_delivery]
@@ -1753,9 +1757,7 @@ defmodule MailglassAdmin.OperatorLive do
         else: {[], :ready}
 
     {timeline, timeline_state} =
-      if full?,
-        do: load_timeline(filter_params, selected_delivery, socket.assigns[:operator_read_fault]),
-        else: {[], :ready}
+      load_timeline(filter_params, selected_delivery, socket.assigns[:operator_read_fault])
 
     selected_timeline_event =
       if full?,
@@ -1768,8 +1770,7 @@ defmodule MailglassAdmin.OperatorLive do
           ),
         else: nil
 
-    current_suppression_scope =
-      if full?, do: suppression_scope_key(filter_params, selected_delivery), else: nil
+    current_suppression_scope = suppression_scope_key(filter_params, selected_delivery)
 
     previous_suppression =
       if socket.assigns[:suppression_scope_key] == current_suppression_scope do
@@ -1777,23 +1778,19 @@ defmodule MailglassAdmin.OperatorLive do
       end
 
     {suppression, suppression_read_state} =
-      if full? do
-        case read_suppression(
-               filter_params,
-               selected_delivery,
-               socket.assigns[:operator_read_fault]
-             ) do
-          {:ok, state} ->
-            {state, :ready}
+      case read_suppression(
+             filter_params,
+             selected_delivery,
+             socket.assigns[:operator_read_fault]
+           ) do
+        {:ok, state} ->
+          {state, :ready}
 
-          {:error, :unavailable} ->
-            read_state =
-              if has_suppression_facts?(previous_suppression), do: :stale, else: :unavailable
+        {:error, :unavailable} ->
+          read_state =
+            if has_suppression_facts?(previous_suppression), do: :stale, else: :unavailable
 
-            {previous_suppression, read_state}
-        end
-      else
-        {nil, :ready}
+          {previous_suppression, read_state}
       end
 
     {support_summary, health_panel_states, suppression_count, health_observed_at, health_window} =

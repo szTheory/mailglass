@@ -1684,9 +1684,9 @@ defmodule MailglassAdmin.Components do
 
   The full form leads with the pane mark and the class word, then the sentence, the
   recorded cause when there is one, the rule line, the notes and the next step. The
-  line form (Quick view) is the mark, the word, the sentence and the rule line: it has
-  no event history, so it never shows a cause or a next step. A verdict with no class
-  shows only its sentence.
+  line form (Quick view) is the compact version of the same facts in the same order.
+  It leaves out the next-step link, which points at a card only Full detail shows. A
+  verdict with no class shows only its sentence.
   """
   @doc since: "2.8.0"
   def delivery_verdict(%{verdict: %{class: :undetermined}} = assigns) do
@@ -1705,7 +1705,7 @@ defmodule MailglassAdmin.Components do
       id={@id}
       data-testid="delivery-verdict-line"
       data-verdict-class={@verdict.class}
-      class="min-w-0 space-y-xs"
+      class="min-w-0 space-y-sm"
     >
       <p class="flex min-w-0 items-center gap-sm text-body font-bold text-base-content">
         <.status_mark class={@verdict.class} size={:row} /><span>{@verdict.word}</span>
@@ -1713,9 +1713,14 @@ defmodule MailglassAdmin.Components do
       <p class="text-body text-base-content [overflow-wrap:anywhere]">
         <.verdict_segment :for={segment <- @verdict.sentence} segment={segment} />
       </p>
+      <.verdict_cause cause={@verdict.cause} />
       <p :if={@verdict.rule} class="text-label text-secondary [overflow-wrap:anywhere]">
         {@verdict.rule}
       </p>
+      <p :for={note <- @verdict.notes} class="text-label text-secondary [overflow-wrap:anywhere]">
+        {note}
+      </p>
+      <.verdict_next_step step={@verdict.next_step} />
     </section>
     """
   end
@@ -1738,31 +1743,48 @@ defmodule MailglassAdmin.Components do
       <p class="text-body text-base-content [overflow-wrap:anywhere]">
         <.verdict_segment :for={segment <- @verdict.sentence} segment={segment} />
       </p>
-      <p
-        :if={@verdict.cause}
-        data-testid="delivery-verdict-cause"
-        class="text-body text-base-content [overflow-wrap:anywhere]"
-      >
-        {@verdict.cause}
-      </p>
+      <.verdict_cause cause={@verdict.cause} />
       <p :if={@verdict.rule} class="text-body font-bold text-base-content [overflow-wrap:anywhere]">
         {@verdict.rule}
       </p>
       <p :for={note <- @verdict.notes} class="text-body text-secondary [overflow-wrap:anywhere]">
         {note}
       </p>
-      <div :if={@verdict.next_step} class="min-w-0 space-y-xs">
-        <h4 class="text-label font-bold text-secondary">Next step</h4>
-        <p class="text-body text-base-content [overflow-wrap:anywhere]">{@verdict.next_step}</p>
-        <a
-          :if={@verdict.next_link}
-          href={@verdict.next_link.href}
-          class="mg-focus-ring inline-flex min-h-11 items-center text-body font-bold text-primary underline"
-        >
-          {@verdict.next_link.label}
-        </a>
-      </div>
+      <.verdict_next_step step={@verdict.next_step} link={@verdict.next_link} />
     </section>
+    """
+  end
+
+  attr(:cause, :string, required: true)
+
+  defp verdict_cause(assigns) do
+    ~H"""
+    <p
+      :if={@cause}
+      data-testid="delivery-verdict-cause"
+      class="text-body text-base-content [overflow-wrap:anywhere]"
+    >
+      {@cause}
+    </p>
+    """
+  end
+
+  attr(:step, :string, required: true)
+  attr(:link, :map, default: nil)
+
+  defp verdict_next_step(assigns) do
+    ~H"""
+    <div :if={@step} class="min-w-0 space-y-xs">
+      <h4 class="text-label font-bold text-secondary">Next step</h4>
+      <p class="text-body text-base-content [overflow-wrap:anywhere]">{@step}</p>
+      <a
+        :if={@link}
+        href={@link.href}
+        class="mg-focus-ring inline-flex min-h-11 items-center text-body font-bold text-primary underline"
+      >
+        {@link.label}
+      </a>
+    </div>
     """
   end
 
