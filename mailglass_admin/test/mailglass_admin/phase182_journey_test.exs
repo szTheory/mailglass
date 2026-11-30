@@ -477,6 +477,21 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       {timeline_at, _} = :binary.match(html, ~s(data-testid="operator-timeline"))
       assert verdict_at < timeline_at
 
+      # D-15: inside the header, the verdict comes before the subject and recipient block.
+      [header] =
+        html |> Floki.parse_document!() |> Floki.find("[data-testid=operator-detail-header]")
+
+      header_html = Floki.raw_html(header)
+
+      {verdict_in_header, _} = :binary.match(header_html, ~s(id="delivery-detail-verdict"))
+
+      for identity <- [">Subject<", "Reset your password", "pw-bounce-then-open@example.com"] do
+        assert {identity_at, _} = :binary.match(header_html, identity)
+
+        assert verdict_in_header < identity_at,
+               "the verdict must come before #{inspect(identity)} in the detail header"
+      end
+
       [verdict] =
         html |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
 
