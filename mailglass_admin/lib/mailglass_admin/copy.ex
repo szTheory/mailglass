@@ -170,6 +170,43 @@ defmodule MailglassAdmin.Copy do
   @spec class_labels() :: [map()]
   def class_labels, do: @class_labels
 
+  # -- delivery event descriptions -------------------------------------------------
+
+  # One sentence per outbound event, keyed on the event type alone: the badge help, the
+  # timeline help and the row explanation read them here. No sentence promises a reason or
+  # an error, because a screen may have neither. A :failed event is either a send-time
+  # failure or a provider-reported one (Mailgun "failed", SES "Rendering Failure"), so its
+  # sentence cannot say which.
+  @event_descriptions %{
+    queued: "This email is waiting to be sent to the provider.",
+    dispatched:
+      "This email was handed to the provider. Delivery to the recipient has not been confirmed.",
+    delivered:
+      "The provider reported that the recipient's mail server accepted this email. This does not confirm it reached the inbox or was read.",
+    opened:
+      "The provider recorded an open. Image loading, privacy features, or automated activity can trigger this signal.",
+    clicked:
+      "The provider recorded a link click. Security scanners or other automated activity can trigger this signal.",
+    failed: "The email did not get through: sending failed, or the provider reported a failure.",
+    bounced: "The provider reported that this email could not be delivered.",
+    rejected: "The provider rejected this email.",
+    deferred:
+      "The provider reported a temporary delivery delay. Delivery has not been confirmed.",
+    suppressed: "Sending to this recipient was blocked by a suppression rule.",
+    complained: "The provider reported a spam complaint for this email.",
+    unsubscribed: "The provider recorded an unsubscribe for this recipient.",
+    autoresponded:
+      "The provider reported an automatic reply, such as an out-of-office response. This does not confirm that a person read the email."
+  }
+
+  # An event with no sentence of its own still names an email, never a "message".
+  @event_description_fallback "Open the email to inspect its recorded history."
+
+  @doc "The help sentence for one outbound event type."
+  @spec event_description(atom()) :: String.t()
+  def event_description(event),
+    do: Map.get(@event_descriptions, event, @event_description_fallback)
+
   # -- delivery verdict ----------------------------------------------------------
 
   @undetermined_sentence "Status cannot be fully determined with this mailglass version."
@@ -344,6 +381,44 @@ defmodule MailglassAdmin.Copy do
         notes: [],
         unread?: false
       }
+    end
+  end
+
+  # -- delivery row explanation ----------------------------------------------------
+
+  # What one list row's Outcome cell means: the status word together with the latest
+  # recorded event. It says what the row's own fields establish and nothing more. It
+  # names no recorded reason (Quick view and Full detail show that) and never says
+  # whether or when a send is tried again.
+  @select_for_next_step "Select the row to see what was recorded and what to do next."
+  @select_for_record "Select the row to see what was recorded."
+  @engagement_rule "Open and click reports are not delivery reports."
+
+  @doc """
+  The explanation of one operator delivery row's Outcome cell. Pure, and total over
+  every status, latest event and lifecycle field the projection can carry. A row without
+  the `:bounced_at` key comes from a core that predates the lifecycle fields, so it gets
+  no class and the text says why.
+  """
+  @spec outcome_explanation(map()) :: String.t()
+  def outcome_explanation(row) when is_map(row) do
+    latest = Map.get(row, :last_event_type)
+
+    if Map.has_key?(row, :bounced_at) do
+      class = StatusMap.delivery_class(row)
+
+      join_sentences([
+        class_explanation(class, row, latest),
+        complaint_explanation(row, latest),
+        latest_explanation(class, row, latest),
+        @select_for_next_step
+      ])
+    else
+      join_sentences([
+        status_label(:unknown) <> ": " <> downcase_first(@undetermined_sentence),
+        latest && latest_recorded(latest),
+        @select_for_record
+      ])
     end
   end
 
@@ -559,11 +634,7 @@ defmodule MailglassAdmin.Copy do
   defp add_note(verdict, false, _note), do: verdict
 
   defp engagement_note(verdict, row, evidence) do
-    add_note(
-      verdict,
-      engagement?(row, evidence),
-      "Open and click reports are not delivery reports."
-    )
+    add_note(verdict, engagement?(row, evidence), @engagement_rule)
   end
 
   defp engagement?(row, %{events: events}) do
@@ -576,6 +647,127 @@ defmodule MailglassAdmin.Copy do
   end
 
   defp present?(row, key), do: Map.get(row, key) != nil
+
+  # The class sentence starts with the badge word, so the two always read together.
+  defp class_explanation(:sent, row, _latest) do
+    if queued?(row) do
+      status_label(:queued) <>
+        ": not handed to the provider yet. Queued is not sent, and sent is not delivered."
+    else
+      class_label(:sent) <>
+        ": handed to the provider, with no delivery report recorded. Sent is not delivered."
+    end
+  end
+
+  defp class_explanation(:delivered, _row, _latest) do
+    class_label(:delivered) <>
+      ": the receiving server accepted this email. " <>
+      "This does not confirm it reached the inbox or was read."
+  end
+
+  defp class_explanation(:delayed, _row, _latest),
+    do: class_label(:delayed) <> ": " <> downcase_first(event_description(:deferred))
+
+  defp class_explanation(:not_sent, _row, _latest),
+    do: class_label(:not_sent) <> ": " <> downcase_first(event_description(:suppressed))
+
+  defp class_explanation(:failed, row, latest),
+    do: class_label(:failed) <> ": " <> failure_explanation(failure_kind(row, latest))
+
+  # Which failure the row itself establishes. The latest event names it when it is a
+  # bounce or a rejection. A recorded bounce is more specific than a later bare failure.
+  # The handoff is said to have failed only while nothing after it says otherwise, and a
+  # terminal latch with none of these cannot say which failure it was.
+  defp failure_kind(row, latest) do
+    cond do
+      latest == :bounced -> :bounced
+      latest == :rejected -> :rejected
+      present?(row, :bounced_at) -> :bounced
+      Map.get(row, :status) == :failed and latest in [nil, :queued, :failed] -> :send_failed
+      latest == :failed -> :provider_failed
+      true -> :unspecified
+    end
+  end
+
+  defp failure_explanation(:bounced),
+    do: "it bounced. The provider reported it couldn't deliver this email."
+
+  defp failure_explanation(:rejected),
+    do: "it was rejected. " <> event_description(:rejected)
+
+  defp failure_explanation(:send_failed), do: downcase_first(@send_failure_cause)
+
+  defp failure_explanation(:provider_failed),
+    do: "the provider reported a failure. The email did not get through."
+
+  defp failure_explanation(:unspecified),
+    do: "the email did not get through. Sending failed, or the provider reported a failure."
+
+  # A complaint is durable: it is said even after a later event replaces it as latest.
+  defp complaint_explanation(row, latest) do
+    if latest == :complained or present?(row, :complained_at),
+      do: event_description(:complained)
+  end
+
+  # What the latest event adds to the class sentence. nil when the class sentence, or the
+  # complaint sentence, already says it.
+  defp latest_explanation(_class, _row, latest)
+       when latest in [nil, :bounced, :rejected, :failed, :suppressed, :complained],
+       do: nil
+
+  defp latest_explanation(_class, _row, latest) when latest in [:opened, :clicked] do
+    sentence =
+      if latest == :opened,
+        do: "The provider recorded an open.",
+        else: "The provider recorded a link click."
+
+    sentence <> " " <> @engagement_rule
+  end
+
+  defp latest_explanation(_class, _row, latest)
+       when latest in [:unsubscribed, :autoresponded],
+       do: event_description(latest)
+
+  defp latest_explanation(:delayed, _row, :deferred), do: nil
+
+  defp latest_explanation(_class, _row, :deferred),
+    do: "The latest report is a temporary delivery delay."
+
+  # Delivered is only listed beside another class when a recorded bounce keeps the row
+  # Failed, or a suppression keeps it Not sent.
+  defp latest_explanation(:delivered, _row, :delivered), do: nil
+
+  defp latest_explanation(:failed, _row, :delivered),
+    do: "A delivery was reported too, but the recorded bounce keeps this email Failed."
+
+  defp latest_explanation(_class, _row, :delivered), do: "A delivery was reported too."
+
+  defp latest_explanation(:sent, _row, handoff) when handoff in [:dispatched, :sent], do: nil
+
+  defp latest_explanation(_class, _row, handoff) when handoff in [:dispatched, :sent],
+    do: "The latest recorded event is the handoff to the provider."
+
+  defp latest_explanation(class, row, :queued) do
+    if class == :sent and queued?(row), do: nil, else: latest_recorded(:queued)
+  end
+
+  defp latest_explanation(_class, _row, :unknown),
+    do: "The latest event is one mailglass does not recognise."
+
+  defp latest_explanation(_class, _row, other), do: latest_recorded(other)
+
+  # :subscribed is the one event type with no badge, so it has no status word to name.
+  defp latest_recorded(:subscribed), do: "The latest recorded event is a subscribe."
+
+  defp latest_recorded(event),
+    do: "The latest recorded event is #{status_label_or_unknown(event)}."
+
+  defp join_sentences(sentences),
+    do: sentences |> Enum.filter(&is_binary/1) |> Enum.join(" ")
+
+  # Lowers only the first letter, so a sentence can follow "Word: ".
+  defp downcase_first(<<first::utf8, rest::binary>>),
+    do: String.downcase(<<first::utf8>>) <> rest
 
   defp field_or_unknown(status, field) do
     case Map.fetch(@statuses, status) do
