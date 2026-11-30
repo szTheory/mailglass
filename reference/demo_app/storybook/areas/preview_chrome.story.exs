@@ -1,4 +1,4 @@
-defmodule Storybook.PreviewChrome do
+defmodule Storybook.Areas.PreviewChrome do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

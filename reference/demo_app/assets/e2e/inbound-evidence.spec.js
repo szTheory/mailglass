@@ -26,7 +26,7 @@ test("Phase 176 retained Inbound evidence inventory and production composition",
   expect(new Set(scenarios.map(scenario => scenario.id)).size).toBe(11);
 
   for (const scenario of scenarios) {
-    expect(scenario.story_path).toBe("/dev/storybook/inbound_evidence");
+    expect(scenario.story_path).toBe("/dev/storybook/areas/inbound_evidence");
     expect(scenario.theme_owner).toBe("inbound-evidence-story");
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
@@ -43,7 +43,7 @@ test("Phase 176 retained Inbound evidence inventory and production composition",
     manifest.axe_selection.filter(entry => entry.scenario_id.startsWith("inbound-evidence-"))
   ).toEqual([]);
 
-  const response = await page.goto("/dev/storybook/inbound_evidence");
+  const response = await page.goto("/dev/storybook/areas/inbound_evidence");
   expect(response?.status(), "retained Inbound evidence story loads").toBe(200);
 
   for (const scenario of scenarios.filter(entry => entry.rendered)) {

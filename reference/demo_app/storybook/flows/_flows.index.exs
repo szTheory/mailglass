@@ -3,7 +3,7 @@
 #
 #   * A flow shows whole screens, navigation and layout included, rendered through
 #     the production screen so it cannot drift. Parts of a screen belong in
-#     component stories, outside this folder.
+#     Areas (`../areas/_areas.index.exs`), single components in Primitives.
 #   * Low ceremony: one plain sentence under the title (`doc/0`), and under each
 #     state a plain heading (`description`) with one line (`note`). No intro blocks,
 #     numbered steps or job-to-be-done framing. Use Storybook's own slots.
@@ -20,5 +20,7 @@ defmodule Storybook.Flows do
   use PhoenixStorybook.Index
 
   def folder_name, do: "Flows"
-  def folder_index, do: 2
+  def folder_index, do: 3
+
+  def entry("password_reset"), do: [name: "Password reset"]
 end

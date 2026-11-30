@@ -1,4 +1,4 @@
-defmodule Storybook.InboundEvidence do
+defmodule Storybook.Areas.InboundEvidence do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

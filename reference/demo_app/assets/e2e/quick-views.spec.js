@@ -81,7 +81,7 @@ test("Phase174 tracer opens a real Delivery and its retained production story", 
   await expect(page).toHaveURL(/\/dev\/storybook\/primitives\/theme_picker/);
   expect(page.url()).toContain("/dev/storybook/");
 
-  const story = await page.goto("/dev/storybook/quick_views/delivery");
+  const story = await page.goto("/dev/storybook/areas/quick_views/delivery");
   expect(story.status(), "retained Delivery story loads directly").toBe(200);
   const storyFrame = page.frameLocator('iframe[id*="northstar_normal"]');
   await expect(storyFrame.getByRole("dialog")).toBeVisible();
@@ -222,7 +222,7 @@ test("Phase174 delivery first, last, single, empty, and nil-position states rema
 
 test("Phase174 delivery retained variants preserve exact scenario facts and bounded theme captures", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/dev/storybook/quick_views/delivery");
+  await page.goto("/dev/storybook/areas/quick_views/delivery");
   await expect(page.getByRole("heading", { name: /Delivery/i }).first()).toBeVisible();
 
   const normal = page.frameLocator('iframe[id*="northstar_normal"]');
@@ -448,7 +448,7 @@ test("Phase174 inbound connected navigation preserves Account, filters, keyboard
 
 test("Phase174 inbound retained production variations cover normal, boundaries, Unicode, and unavailable", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const response = await page.goto("/dev/storybook/quick_views/inbound");
+  const response = await page.goto("/dev/storybook/areas/quick_views/inbound");
   expect(response?.status(), "retained Inbound story loads").toBe(200);
 
   const normal = page.frameLocator('iframe[id*="northstar_normal"]');

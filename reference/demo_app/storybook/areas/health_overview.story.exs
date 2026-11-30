@@ -1,4 +1,4 @@
-defmodule Storybook.HealthOverview do
+defmodule Storybook.Areas.HealthOverview do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

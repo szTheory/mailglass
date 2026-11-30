@@ -29,7 +29,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
   expect(new Set(scenarios.map(scenario => scenario.id)).size).toBe(9);
 
   for (const scenario of scenarios) {
-    expect(scenario.story_path).toBe("/dev/storybook/delivery_investigation");
+    expect(scenario.story_path).toBe("/dev/storybook/areas/delivery_investigation");
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
     expect(scenario.source.length).toBeGreaterThan(0);
@@ -44,7 +44,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
     .reduce((count, entry) => count + entry.themes.length, 0);
   expect(selectedAxeCases).toBe(8);
 
-  const response = await page.goto("/dev/storybook/delivery_investigation");
+  const response = await page.goto("/dev/storybook/areas/delivery_investigation");
   expect(response?.status(), "retained Delivery investigation story loads").toBe(200);
 
   for (const scenario of scenarios.filter(entry => entry.rendered)) {

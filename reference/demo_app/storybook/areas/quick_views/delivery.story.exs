@@ -1,4 +1,4 @@
-defmodule Storybook.QuickViews.Delivery do
+defmodule Storybook.Areas.QuickViews.Delivery do
   @moduledoc false
   # Retain the real operator quick-view implementation in Storybook. The iframe
   # gives the fixed overlay its own document so it can cover the story viewport.

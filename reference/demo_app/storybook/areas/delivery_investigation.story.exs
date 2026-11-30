@@ -1,4 +1,4 @@
-defmodule Storybook.DeliveryInvestigation do
+defmodule Storybook.Areas.DeliveryInvestigation do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

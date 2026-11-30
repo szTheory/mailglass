@@ -23,12 +23,12 @@ const VIEWPORT_WIDTHS = [320, 375, 768, 1280, 1440];
 const STORY_CASES = [
   {
     area: "delivery",
-    path: "/dev/storybook/quick_views/delivery?variation_id=northstar_normal",
+    path: "/dev/storybook/areas/quick_views/delivery?variation_id=northstar_normal",
     variant: "northstar_normal"
   },
   {
     area: "inbound",
-    path: "/dev/storybook/quick_views/inbound?variation_id=northstar_normal",
+    path: "/dev/storybook/areas/quick_views/inbound?variation_id=northstar_normal",
     variant: "northstar_normal"
   }
 ];
@@ -38,7 +38,7 @@ const PHASE175_FIDELITY_PATH = path.join(PHASE175_EVIDENCE_DIR, "fidelity.json")
 const PHASE175_SOURCE_FILES = [
   "reference/persona_spec/quick_view_scenarios.ex",
   "reference/persona_spec/quick_view_scenarios.json",
-  "reference/demo_app/storybook/delivery_investigation.story.exs",
+  "reference/demo_app/storybook/areas/delivery_investigation.story.exs",
   "reference/demo_app/assets/e2e/delivery-investigation.spec.js",
   "reference/demo_app/assets/e2e/storybook-fidelity.spec.js",
   "mailglass_admin/e2e/storybook-axe.spec.js",
@@ -717,7 +717,7 @@ test.describe("Phase174 widths", () => {
       for (const scenario of narrowCases) {
         await page.setViewportSize({ width: scenario.width, height: 900 });
         await page.emulateMedia({ colorScheme: scenario.theme });
-        const storyPath = `/dev/storybook/quick_views/${story.area}?variation_id=${scenario.variant}`;
+        const storyPath = `/dev/storybook/areas/quick_views/${story.area}?variation_id=${scenario.variant}`;
         await page.goto(new URL(storyPath, BASE_URL).href);
         await waitForConnectedStoryHost(page);
         const frame = page.frameLocator(`iframe[id*="${scenario.variant}"]`);
@@ -859,7 +859,7 @@ test.describe("Phase174 widths", () => {
 test("Phase 175 fidelity: current Delivery story, connected focus, assets, themes and actual zoom", async ({ browser }) => {
   test.setTimeout(90_000);
   const source = phase175SourceIdentity();
-  const storyPath = "/dev/storybook/delivery_investigation?variation_id=fjordline_long_unicode";
+  const storyPath = "/dev/storybook/areas/delivery_investigation?variation_id=fjordline_long_unicode";
   const storyUrl = new URL(storyPath, BASE_URL).href;
   const owner = '[data-theme-owner="delivery-investigation-story"]';
   const variant = "fjordline_long_unicode";

@@ -1,4 +1,4 @@
-defmodule Storybook.PreviewAuthoring do
+defmodule Storybook.Areas.PreviewAuthoring do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

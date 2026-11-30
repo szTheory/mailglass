@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "id": "qv-delivery-normal",
-      "story_path": "/dev/storybook/quick_views/delivery",
+      "story_path": "/dev/storybook/areas/quick_views/delivery",
       "variation_id": "northstar_normal",
       "role_job": "An operator checks the outcome and account context for one selected Delivery.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_outbound!/0"],
@@ -33,7 +33,7 @@
     },
     {
       "id": "qv-delivery-first",
-      "story_path": "/dev/storybook/quick_views/delivery",
+      "story_path": "/dev/storybook/areas/quick_views/delivery",
       "variation_id": "northstar_first",
       "role_job": "An operator starts at the first Delivery and can see the unavailable previous boundary.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_outbound!/0"],
@@ -63,7 +63,7 @@
     },
     {
       "id": "qv-delivery-last",
-      "story_path": "/dev/storybook/quick_views/delivery",
+      "story_path": "/dev/storybook/areas/quick_views/delivery",
       "variation_id": "northstar_last",
       "role_job": "An operator finishes at the last Delivery and can see the unavailable next boundary.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_outbound!/0"],
@@ -93,7 +93,7 @@
     },
     {
       "id": "qv-delivery-single-unicode",
-      "story_path": "/dev/storybook/quick_views/delivery",
+      "story_path": "/dev/storybook/areas/quick_views/delivery",
       "variation_id": "fjordline_single_unicode",
       "role_job": "An operator inspects the only Fjordline Delivery with exact long and Unicode facts.",
       "source": ["reference/persona_spec/personas.ex#spec/0"],
@@ -147,7 +147,7 @@
     },
     {
       "id": "delivery-investigation-northstar-normal",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "northstar_complete",
@@ -173,7 +173,7 @@
     },
     {
       "id": "delivery-investigation-fjordline-long-unicode",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "fjordline_long_unicode",
@@ -199,7 +199,7 @@
     },
     {
       "id": "delivery-investigation-suppression-stale",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "suppression_stale",
@@ -224,7 +224,7 @@
     },
     {
       "id": "delivery-investigation-suppression-unavailable",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "suppression_unavailable",
@@ -248,7 +248,7 @@
     },
     {
       "id": "delivery-investigation-unknown-expiry",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "unknown_expiry",
@@ -272,7 +272,7 @@
     },
     {
       "id": "delivery-investigation-replay-ambiguous",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_ambiguous",
@@ -298,7 +298,7 @@
     },
     {
       "id": "delivery-investigation-replay-unavailable",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_unavailable",
@@ -322,7 +322,7 @@
     },
     {
       "id": "delivery-investigation-replay-denied",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_denied",
@@ -350,7 +350,7 @@
     },
     {
       "id": "delivery-investigation-replay-failed",
-      "story_path": "/dev/storybook/delivery_investigation",
+      "story_path": "/dev/storybook/areas/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_failed",
@@ -378,7 +378,7 @@
     },
     {
       "id": "qv-inbound-normal",
-      "story_path": "/dev/storybook/quick_views/inbound",
+      "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "northstar_normal",
       "role_job": "An operator checks one selected Inbound message's outcome and account context.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_inbound!/0"],
@@ -417,7 +417,7 @@
     },
     {
       "id": "qv-inbound-first",
-      "story_path": "/dev/storybook/quick_views/inbound",
+      "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "northstar_first",
       "role_job": "An operator starts at the first Inbound message and sees that there is no previous result.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_inbound!/0"],
@@ -446,7 +446,7 @@
     },
     {
       "id": "qv-inbound-last",
-      "story_path": "/dev/storybook/quick_views/inbound",
+      "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "northstar_last",
       "role_job": "An operator finishes at the last Inbound message and sees that there is no next result.",
       "source": ["reference/demo_app/lib/mailglass_demo/demo_data.ex#seed_inbound!/0"],
@@ -475,7 +475,7 @@
     },
     {
       "id": "qv-inbound-single-unicode",
-      "story_path": "/dev/storybook/quick_views/inbound",
+      "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "fjordline_single_unicode",
       "role_job": "An operator checks a single Inbound message with exact long and Unicode facts.",
       "source": ["reference/persona_spec/personas.ex#spec/0"],
@@ -515,7 +515,7 @@
     },
     {
       "id": "qv-inbound-unavailable",
-      "story_path": "/dev/storybook/quick_views/inbound",
+      "story_path": "/dev/storybook/areas/quick_views/inbound",
       "variation_id": "selected_unavailable",
       "role_job": "An operator sees the truthful unavailable state for a selected Inbound record.",
       "source": ["mailglass_admin/lib/mailglass_admin/inbound/quick_view.ex#detail_error_copy/1"],
@@ -552,7 +552,7 @@
     },
     {
       "id": "inbound-evidence-normal-contacts",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "normal_contacts",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -618,7 +618,7 @@
     },
     {
       "id": "inbound-evidence-long-local-part",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "long_local_part",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -677,7 +677,7 @@
     },
     {
       "id": "inbound-evidence-unicode",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "unicode",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -734,7 +734,7 @@
     },
     {
       "id": "inbound-evidence-spoofed-display-name",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "spoofed_display_name",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -794,7 +794,7 @@
     },
     {
       "id": "inbound-evidence-many-recipients",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "many_recipients",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -878,7 +878,7 @@
     },
     {
       "id": "inbound-evidence-missing-headers",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "missing_headers",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -928,7 +928,7 @@
     },
     {
       "id": "inbound-evidence-unparseable",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "unparseable",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
@@ -985,7 +985,7 @@
     },
     {
       "id": "inbound-evidence-evidence-unknown",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "evidence_unknown",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
@@ -1038,7 +1038,7 @@
     },
     {
       "id": "inbound-evidence-evidence-empty-revealed",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "evidence_empty_revealed",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
@@ -1091,7 +1091,7 @@
     },
     {
       "id": "inbound-evidence-evidence-large-revealed",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "evidence_large_revealed",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
@@ -1149,7 +1149,7 @@
     },
     {
       "id": "inbound-evidence-evidence-denied",
-      "story_path": "/dev/storybook/inbound_evidence",
+      "story_path": "/dev/storybook/areas/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
       "variation_id": "evidence_denied",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
@@ -1207,7 +1207,7 @@
     },
     {
       "id": "health-overview-northstar-normal",
-      "story_path": "/dev/storybook/health_overview",
+      "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "northstar_normal",
       "role_job": "An operator confirms that an Account with recent mail and no recorded problems reads as healthy.",
@@ -1259,7 +1259,7 @@
     },
     {
       "id": "health-overview-helios-empty",
-      "story_path": "/dev/storybook/health_overview",
+      "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "helios_empty",
       "role_job": "An operator sees that an Account with no mail in the period is quiet, not healthy.",
@@ -1311,7 +1311,7 @@
     },
     {
       "id": "health-overview-stale",
-      "story_path": "/dev/storybook/health_overview",
+      "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "stale",
       "role_job": "An operator sees which results are older than the rest after a partial refresh failed.",
@@ -1392,7 +1392,7 @@
     },
     {
       "id": "health-overview-unavailable",
-      "story_path": "/dev/storybook/health_overview",
+      "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "unavailable",
       "role_job": "An operator is told the check is incomplete when panels could not be read, instead of seeing a false all-clear.",
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "health-overview-fjordline-long-unicode",
-      "story_path": "/dev/storybook/health_overview",
+      "story_path": "/dev/storybook/areas/health_overview",
       "theme_owner": "health-overview-story",
       "variation_id": "fjordline_long_unicode",
       "role_job": "An operator reads long, Unicode and HTML-looking issue text and very large counts without layout loss or injected markup.",
@@ -1513,7 +1513,7 @@
     },
     {
       "id": "account-scope-none",
-      "story_path": "/dev/storybook/account_scope",
+      "story_path": "/dev/storybook/areas/account_scope",
       "theme_owner": "account-scope-story",
       "variation_id": "none",
       "role_job": "An operator with no readable Account sees a plain statement instead of a picker.",
@@ -1549,7 +1549,7 @@
     },
     {
       "id": "account-scope-one",
-      "story_path": "/dev/storybook/account_scope",
+      "story_path": "/dev/storybook/areas/account_scope",
       "theme_owner": "account-scope-story",
       "variation_id": "one",
       "role_job": "An operator with exactly one Account sees its name, not a fake picker.",
@@ -1592,7 +1592,7 @@
     },
     {
       "id": "account-scope-many",
-      "story_path": "/dev/storybook/account_scope",
+      "story_path": "/dev/storybook/areas/account_scope",
       "theme_owner": "account-scope-story",
       "variation_id": "many",
       "role_job": "An operator with several Accounts sees a compact picker whose menu lists every option.",
@@ -1645,7 +1645,7 @@
     },
     {
       "id": "account-scope-long-label",
-      "story_path": "/dev/storybook/account_scope",
+      "story_path": "/dev/storybook/areas/account_scope",
       "theme_owner": "account-scope-story",
       "variation_id": "long_label",
       "role_job": "An operator reads a long Unicode, RTL, emoji and HTML-looking Account label without overflow or injected markup.",
@@ -1693,7 +1693,7 @@
     },
     {
       "id": "preview-chrome-valid-return",
-      "story_path": "/dev/storybook/preview_chrome",
+      "story_path": "/dev/storybook/areas/preview_chrome",
       "theme_owner": "preview-chrome-story",
       "variation_id": "valid_return",
       "role_job": "A maintainer opens Preview from Deliveries and sees a plain way back, with no Account identity shown.",
@@ -1727,7 +1727,7 @@
     },
     {
       "id": "preview-chrome-direct-entry",
-      "story_path": "/dev/storybook/preview_chrome",
+      "story_path": "/dev/storybook/areas/preview_chrome",
       "theme_owner": "preview-chrome-story",
       "variation_id": "direct_entry",
       "role_job": "A maintainer who opens Preview directly sees no Back link and no Account identity.",
@@ -1761,7 +1761,7 @@
     },
     {
       "id": "preview-authoring-typed-values",
-      "story_path": "/dev/storybook/preview_authoring",
+      "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "typed_values",
       "role_job": "A template author edits a scenario's typed values and sees every editable field, the read-only values and one note that explains them.",
@@ -1813,7 +1813,7 @@
     },
     {
       "id": "preview-authoring-no-editable",
-      "story_path": "/dev/storybook/preview_authoring",
+      "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "no_editable",
       "role_job": "A template author opens a scenario whose values are all read-only and is told plainly that there is nothing to edit here.",
@@ -1859,7 +1859,7 @@
     },
     {
       "id": "preview-authoring-field-error",
-      "story_path": "/dev/storybook/preview_authoring",
+      "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "field_error",
       "role_job": "A template author types 3.5 into a whole-number field and sees one specific error tied to that field.",
@@ -1909,7 +1909,7 @@
     },
     {
       "id": "preview-authoring-long-unicode",
-      "story_path": "/dev/storybook/preview_authoring",
+      "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "long_unicode",
       "role_job": "A template author selects a scenario with a long non-ASCII name and reads a humanized label above the exact technical identity, wrapped on one narrow screen.",
@@ -1953,7 +1953,7 @@
     },
     {
       "id": "preview-authoring-duplicate-label",
-      "story_path": "/dev/storybook/preview_authoring",
+      "story_path": "/dev/storybook/areas/preview_authoring",
       "theme_owner": "preview-authoring-story",
       "variation_id": "duplicate_label",
       "role_job": "A template author opens the menu and can tell two scenarios that humanize to the same label apart, and two Mailables that share a leaf name.",
@@ -2111,7 +2111,7 @@
       "owner_phase": "174",
       "scenario_ids": ["qv-delivery-normal", "qv-delivery-first", "qv-delivery-last", "qv-delivery-single-unicode", "qv-delivery-empty", "qv-inbound-normal", "qv-inbound-first", "qv-inbound-last", "qv-inbound-single-unicode", "qv-inbound-unavailable", "qv-inbound-empty"],
       "status": "resolved",
-      "disposition": "Enabled navigation uses unoutlined 44px ghost-arrow links with accessible names, visible hover and focus states, and readable position. At Delivery boundaries the unavailable control is a generic inert span with screen-reader text and no link/button semantics; Inbound keeps its native disabled button. The two adapters retain their intended, different boundary semantics. Connected evidence: reference/demo_app/assets/e2e/quick-views.spec.js and phase173-evidence.spec.js cover tracer, Delivery and Inbound cases; the 320/375/768/1280/1440 light/dark matrix and exact current Axe report are indexed in mailglass_admin/docs/phase174-review.md. Routes: /ops/mail?tenant_id=northstar&view=deliveries and /ops/mail/inbound?tenant_id=northstar&provider=postmark&window_hours=168. Retained production stories: /dev/storybook/quick_views/delivery and /dev/storybook/quick_views/inbound.",
+      "disposition": "Enabled navigation uses unoutlined 44px ghost-arrow links with accessible names, visible hover and focus states, and readable position. At Delivery boundaries the unavailable control is a generic inert span with screen-reader text and no link/button semantics; Inbound keeps its native disabled button. The two adapters retain their intended, different boundary semantics. Connected evidence: reference/demo_app/assets/e2e/quick-views.spec.js and phase173-evidence.spec.js cover tracer, Delivery and Inbound cases; the 320/375/768/1280/1440 light/dark matrix and exact current Axe report are indexed in mailglass_admin/docs/phase174-review.md. Routes: /ops/mail?tenant_id=northstar&view=deliveries and /ops/mail/inbound?tenant_id=northstar&provider=postmark&window_hours=168. Retained production stories: /dev/storybook/areas/quick_views/delivery and /dev/storybook/areas/quick_views/inbound.",
       "evidence_pointer": "mailglass_admin/docs/phase174-review.md#feedback-disposition",
       "projection_evidence": {
         "persisted_scenarios": ["qv-delivery-single-unicode", "qv-inbound-normal", "qv-inbound-single-unicode"],
@@ -2160,12 +2160,12 @@
       "id": "fb-storybook-fidelity",
       "label": "Storybook navigation, fonts/themes/hooks and stories beyond primitives",
       "source_path": ".planning/todos/2026-10-26-owner-review-health-preview-controls.md",
-      "current_sources": [{"path": "reference/demo_app/lib/mailglass_demo_web/router.ex", "symbol": "MailglassDemoWeb.StorybookRoutes"}, {"path": "reference/demo_app/dev/mailglass_demo_web/storybook.ex", "symbol": "MailglassDemoWeb.Storybook.js_body/0 (production hook registration and story-local Light/Dark/System adapter)"}, {"path": "reference/demo_app/storybook/quick_views/delivery.story.exs", "symbol": "Storybook.QuickViews.Delivery"}, {"path": "reference/demo_app/storybook/quick_views/inbound.story.exs", "symbol": "Storybook.QuickViews.Inbound"}, {"path": "mailglass_admin/lib/mailglass_admin/controllers/assets.ex", "symbol": "MailglassAdmin.Controllers.Assets.call/2"}, {"path": "mailglass_admin/lib/mailglass_admin/operator/quick_view.ex", "symbol": "MailglassAdmin.Operator.QuickView.quick_view/1"}, {"path": "mailglass_admin/lib/mailglass_admin/inbound/quick_view.ex", "symbol": "MailglassAdmin.Inbound.QuickView.quick_view/1"}, {"path": "reference/demo_app/storybook/primitives/stat_card.story.exs", "symbol": "Storybook.Primitives.StatCard"}],
+      "current_sources": [{"path": "reference/demo_app/lib/mailglass_demo_web/router.ex", "symbol": "MailglassDemoWeb.StorybookRoutes"}, {"path": "reference/demo_app/dev/mailglass_demo_web/storybook.ex", "symbol": "MailglassDemoWeb.Storybook.js_body/0 (production hook registration and story-local Light/Dark/System adapter)"}, {"path": "reference/demo_app/storybook/areas/quick_views/delivery.story.exs", "symbol": "Storybook.Areas.QuickViews.Delivery"}, {"path": "reference/demo_app/storybook/areas/quick_views/inbound.story.exs", "symbol": "Storybook.Areas.QuickViews.Inbound"}, {"path": "mailglass_admin/lib/mailglass_admin/controllers/assets.ex", "symbol": "MailglassAdmin.Controllers.Assets.call/2"}, {"path": "mailglass_admin/lib/mailglass_admin/operator/quick_view.ex", "symbol": "MailglassAdmin.Operator.QuickView.quick_view/1"}, {"path": "mailglass_admin/lib/mailglass_admin/inbound/quick_view.ex", "symbol": "MailglassAdmin.Inbound.QuickView.quick_view/1"}, {"path": "reference/demo_app/storybook/primitives/stat_card.story.exs", "symbol": "Storybook.Primitives.StatCard"}],
       "owner_requirements": ["STORY-03", "STORY-04", "STORY-05", "STORY-06", "STORY-07"],
       "owner_phase": "174",
       "scenario_ids": ["qv-delivery-normal", "qv-delivery-first", "qv-delivery-last", "qv-delivery-single-unicode", "qv-delivery-empty", "qv-inbound-normal", "qv-inbound-first", "qv-inbound-last", "qv-inbound-single-unicode", "qv-inbound-unavailable", "qv-inbound-empty"],
       "status": "automated",
-      "disposition": "The generated root, Theme Picker, sidebar, direct story, internal assets, and retained production Delivery/Inbound quick views work under /dev/storybook. Fresh cold/warm evidence covers exact production CSS and loaded font faces, story-owned Light/Dark/System behavior under live OS changes, real iframe hook registration/mount/remove/remount and route cycles, and the strict 18-case Admin Axe comparison. The scan has zero violations and zero untriaged findings; its 50 incomplete findings remain explicit and are not claimed as passes. Phase 178 closed the two remaining items. The serif StatCard feedback has a computed font-role receipt: the demo case 'Phase 178 StatCard story uses the production font roles' in reference/demo_app/assets/e2e/phase178-stories.spec.js compares the label, value and UI roles of the light and dark StatCard stories with the same component rendered by the production Admin gallery from the same CSS bytes, and asserts no serif fallback and loaded production faces. Real browser zoom is covered by the five Phase 178 real-zoom cases in mailglass_admin/e2e/phase178-real-zoom.spec.js (Delivery and Inbound quick views, Health, Account, and the Deliveries and Inbound filters at 320 CSS px under actual 200% tab zoom) and by the extended Phase 171 actual-zoom case for Preview Restore defaults and the technical identity line. The reproduction commands and receipts are in 178-AUTOMATION.md. Current stories: /dev/storybook, /dev/storybook/primitives/theme_picker, /dev/storybook/primitives/stat_card, /dev/storybook/quick_views/delivery, /dev/storybook/quick_views/inbound, /dev/storybook/assets.",
+      "disposition": "The generated root, Theme Picker, sidebar, direct story, internal assets, and retained production Delivery/Inbound quick views work under /dev/storybook. Fresh cold/warm evidence covers exact production CSS and loaded font faces, story-owned Light/Dark/System behavior under live OS changes, real iframe hook registration/mount/remove/remount and route cycles, and the strict 18-case Admin Axe comparison. The scan has zero violations and zero untriaged findings; its 50 incomplete findings remain explicit and are not claimed as passes. Phase 178 closed the two remaining items. The serif StatCard feedback has a computed font-role receipt: the demo case 'Phase 178 StatCard story uses the production font roles' in reference/demo_app/assets/e2e/phase178-stories.spec.js compares the label, value and UI roles of the light and dark StatCard stories with the same component rendered by the production Admin gallery from the same CSS bytes, and asserts no serif fallback and loaded production faces. Real browser zoom is covered by the five Phase 178 real-zoom cases in mailglass_admin/e2e/phase178-real-zoom.spec.js (Delivery and Inbound quick views, Health, Account, and the Deliveries and Inbound filters at 320 CSS px under actual 200% tab zoom) and by the extended Phase 171 actual-zoom case for Preview Restore defaults and the technical identity line. The reproduction commands and receipts are in 178-AUTOMATION.md. Current stories: /dev/storybook, /dev/storybook/primitives/theme_picker, /dev/storybook/primitives/stat_card, /dev/storybook/areas/quick_views/delivery, /dev/storybook/areas/quick_views/inbound, /dev/storybook/assets.",
       "evidence_pointer": ".planning/phases/178-preview-authoring-and-milestone-review/178-AUTOMATION.md#storybook-fidelity-and-real-zoom-uiq-06",
       "projection_evidence": {
         "persisted_scenarios": ["qv-delivery-single-unicode", "qv-inbound-normal", "qv-inbound-single-unicode"],

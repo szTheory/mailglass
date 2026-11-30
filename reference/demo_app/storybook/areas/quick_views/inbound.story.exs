@@ -1,4 +1,4 @@
-defmodule Storybook.QuickViews.Inbound do
+defmodule Storybook.Areas.QuickViews.Inbound do
   @moduledoc false
   # Keep the production overlay in an isolated document so its fixed panel
   # covers the full Storybook example viewport.

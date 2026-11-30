@@ -1,4 +1,4 @@
-defmodule Storybook.AccountScope do
+defmodule Storybook.Areas.AccountScope do
   @moduledoc false
   use PhoenixStorybook.Story, :component
   use Phoenix.Component

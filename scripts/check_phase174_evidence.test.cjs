@@ -132,8 +132,8 @@ function setStorybookDocumentOwnership(evidenceDir) {
     const hookPath = path.join(phaseDir, conditionName, "hooks.json");
     const receipt = JSON.parse(fs.readFileSync(hookPath, "utf8"));
     receipt.storybook.documents = [
-      { url: "/dev/storybook/quick_views/delivery", admin_bootstrap_present: false },
-      { url: "/dev/storybook/iframe/quick_views/delivery", admin_bootstrap_present: false }
+      { url: "/dev/storybook/areas/quick_views/delivery", admin_bootstrap_present: false },
+      { url: "/dev/storybook/iframe/areas/quick_views/delivery", admin_bootstrap_present: false }
     ];
     receipt.final_documents[0].admin_bootstrap_present = true;
     fs.writeFileSync(hookPath, JSON.stringify(receipt));
@@ -156,8 +156,8 @@ function hooksReceipt(runId, condition, identity) {
     storybook: {
       hook_asset_responses: [{ status: 200, hasStorybookRegistration: true, hasSocketConstructor: false }],
       documents: [
-        { url: "/dev/storybook/quick_views/delivery", admin_bootstrap_present: false },
-        { url: "/dev/storybook/iframe/quick_views/delivery", admin_bootstrap_present: false }
+        { url: "/dev/storybook/areas/quick_views/delivery", admin_bootstrap_present: false },
+        { url: "/dev/storybook/iframe/areas/quick_views/delivery", admin_bootstrap_present: false }
       ],
       preview: { mounted: true, removed: { iframe_detached: true, browsing_context_receipts: [{}] }, remounted_listener_count: 1 }
     },
@@ -594,8 +594,8 @@ test('source identity includes dirty route and .story.exs bytes at the same revi
     'reference/demo_app/lib/mailglass_demo_web/router.ex',
     'reference/demo_app/Dockerfile',
     'reference/demo_app/mix.exs',
-    'reference/demo_app/storybook/quick_views/delivery.story.exs',
-    'reference/demo_app/storybook/quick_views/inbound.story.exs',
+    'reference/demo_app/storybook/areas/quick_views/delivery.story.exs',
+    'reference/demo_app/storybook/areas/quick_views/inbound.story.exs',
     'reference/demo_app/storybook/primitives/theme_picker.story.exs',
     'mailglass_admin/lib/mailglass_admin/inbound_live.ex',
     'mailglass_admin/lib/mailglass_admin/inbound/records_list.ex'

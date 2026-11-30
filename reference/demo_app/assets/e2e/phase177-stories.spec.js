@@ -6,17 +6,17 @@ const SCENARIO_MANIFEST = path.resolve(__dirname, "../../../persona_spec/quick_v
 
 // path -> {owner, root testids that must render inside every variation}
 const STORIES = {
-  "/dev/storybook/health_overview": {
+  "/dev/storybook/areas/health_overview": {
     owner: "health-overview-story",
     story: "health-overview-story",
     roots: ["operator-health-layout", "operator-health-status"]
   },
-  "/dev/storybook/account_scope": {
+  "/dev/storybook/areas/account_scope": {
     owner: "account-scope-story",
     story: "account-scope-story",
     roots: ["operator-account-context", "surface-nav-scope-group"]
   },
-  "/dev/storybook/preview_chrome": {
+  "/dev/storybook/areas/preview_chrome": {
     owner: "preview-chrome-story",
     story: "preview-chrome-story",
     roots: ["surface-nav-sidebar", "preview-scope-label"]
@@ -81,7 +81,8 @@ test("Phase 177 retained Health and Account stories inventory and composition", 
       // Storybook re-renders iframe ids after hydration (a theme suffix is appended), so resolve
       // each frame by the stable `iframe-storybook_<story>-variation-<id>` prefix at use time.
       // `variation-one` cannot match `variation-none`, the prefix includes the full variation id.
-      const prefix = `iframe-storybook_${storyPath.split("/").pop()}-variation-${scenario.variation_id}`;
+      const frameName = storyPath.replace("/dev/storybook/", "").replaceAll("/", "_");
+      const prefix = `iframe-storybook_${frameName}-variation-${scenario.variation_id}`;
       const locator = page.locator(`iframe[id^="${prefix}"]`);
       await expect(locator, `${scenario.id} has exactly one story iframe`).toHaveCount(1);
 

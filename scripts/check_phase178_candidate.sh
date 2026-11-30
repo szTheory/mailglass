@@ -28,8 +28,8 @@ DEFAULT_ROUTES=(
   "/demo/login?return_to=%2Fops%2Fmail%3Ftenant_id%3Dnorthstar"
   "/dev/mail"
   "/dev/mail/MailglassDemoWeb.Mailers.AccountMailer/invite_admin"
-  "/dev/storybook/preview_authoring"
-  "/dev/storybook/preview_chrome"
+  "/dev/storybook/areas/preview_authoring"
+  "/dev/storybook/areas/preview_chrome"
   "/dev/storybook/primitives/stat_card"
 )
 
