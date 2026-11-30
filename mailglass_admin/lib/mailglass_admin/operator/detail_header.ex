@@ -37,14 +37,6 @@ defmodule MailglassAdmin.Operator.DetailHeader do
       data-group-card="operator-detail-header"
     >
       <div class="min-w-0 space-y-lg">
-        <Components.message_identity
-          subject={Map.get(@delivery, :subject)}
-          recipient={@delivery.recipient}
-          status={Components.delivery_display_status(@delivery)}
-          delivery_row={@delivery}
-          context={:delivery}
-          id={prefixed_id(@id_prefix, "delivery-detail-outcome")}
-        />
         <Components.delivery_verdict
           form={:full}
           id={prefixed_id(@id_prefix, "delivery-detail-verdict")}
@@ -59,6 +51,14 @@ defmodule MailglassAdmin.Operator.DetailHeader do
               )
             )
           }
+        />
+        <Components.message_identity
+          subject={Map.get(@delivery, :subject)}
+          recipient={@delivery.recipient}
+          status={Components.delivery_display_status(@delivery)}
+          delivery_row={@delivery}
+          context={:delivery}
+          id={prefixed_id(@id_prefix, "delivery-detail-outcome")}
         />
         <dl class="grid min-w-0 gap-md text-body text-secondary sm:grid-cols-2 lg:grid-cols-4 [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
           <%!-- The mailer is a fact a reader needs without opening anything: the plain name
