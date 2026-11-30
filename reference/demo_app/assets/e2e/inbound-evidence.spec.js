@@ -28,7 +28,6 @@ test("Phase 176 retained Inbound evidence inventory and production composition",
   for (const scenario of scenarios) {
     expect(scenario.story_path).toBe("/dev/storybook/inbound_evidence");
     expect(scenario.theme_owner).toBe("inbound-evidence-story");
-    expect(scenario.theme_picker_testid).toBe("inbound-evidence-review-theme");
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
     expect(scenario.source.length).toBeGreaterThan(0);

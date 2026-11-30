@@ -149,7 +149,6 @@
       "id": "delivery-investigation-northstar-normal",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "northstar_complete",
       "role_job": "An operator reads one Account-scoped Delivery, its current suppression evidence, and one exact stored webhook request.",
@@ -176,7 +175,6 @@
       "id": "delivery-investigation-fjordline-long-unicode",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "fjordline_long_unicode",
       "role_job": "An operator reads a long Delivery identity and exact request without losing Account or action context.",
@@ -203,7 +201,6 @@
       "id": "delivery-investigation-suppression-stale",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "suppression_stale",
       "role_job": "An operator sees that the last suppression match is retained but may be out of date after a failed refresh.",
@@ -229,7 +226,6 @@
       "id": "delivery-investigation-suppression-unavailable",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "suppression_unavailable",
       "role_job": "An operator sees that the scoped suppression read failed and no prior match is available to show.",
@@ -254,7 +250,6 @@
       "id": "delivery-investigation-unknown-expiry",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "unknown_expiry",
       "role_job": "An operator distinguishes an unrecorded suppression expiry from a permanent rule.",
@@ -279,7 +274,6 @@
       "id": "delivery-investigation-replay-ambiguous",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_ambiguous",
       "role_job": "An operator reviews an ambiguous exact target set and must choose one stored request deliberately.",
@@ -306,7 +300,6 @@
       "id": "delivery-investigation-replay-unavailable",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_unavailable",
       "role_job": "An operator sees why a Delivery without exact webhook linkage cannot be replayed.",
@@ -331,7 +324,6 @@
       "id": "delivery-investigation-replay-denied",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_denied",
       "role_job": "An operator reads a safe denied replay outcome while the exact request remains identifiable.",
@@ -360,7 +352,6 @@
       "id": "delivery-investigation-replay-failed",
       "story_path": "/dev/storybook/delivery_investigation",
       "theme_owner": "delivery-investigation-story",
-      "theme_picker_testid": "delivery-investigation-review-theme",
       "dialog_title": "Review webhook replay",
       "variation_id": "replay_failed",
       "role_job": "An operator reads a safe replay failure and fresh-review action before trying again.",
@@ -563,7 +554,6 @@
       "id": "inbound-evidence-normal-contacts",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "normal_contacts",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -630,7 +620,6 @@
       "id": "inbound-evidence-long-local-part",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "long_local_part",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -690,7 +679,6 @@
       "id": "inbound-evidence-unicode",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "unicode",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -748,7 +736,6 @@
       "id": "inbound-evidence-spoofed-display-name",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "spoofed_display_name",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -809,7 +796,6 @@
       "id": "inbound-evidence-many-recipients",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "many_recipients",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -894,7 +880,6 @@
       "id": "inbound-evidence-missing-headers",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "missing_headers",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -945,7 +930,6 @@
       "id": "inbound-evidence-unparseable",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "unparseable",
       "role_job": "An operator reads who sent one stored Inbound message and who it was delivered to.",
       "source": [
@@ -1003,7 +987,6 @@
       "id": "inbound-evidence-evidence-unknown",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "evidence_unknown",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
       "source": [
@@ -1057,7 +1040,6 @@
       "id": "inbound-evidence-evidence-empty-revealed",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "evidence_empty_revealed",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
       "source": [
@@ -1111,7 +1093,6 @@
       "id": "inbound-evidence-evidence-large-revealed",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "evidence_large_revealed",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
       "source": [
@@ -1170,7 +1151,6 @@
       "id": "inbound-evidence-evidence-denied",
       "story_path": "/dev/storybook/inbound_evidence",
       "theme_owner": "inbound-evidence-story",
-      "theme_picker_testid": "inbound-evidence-review-theme",
       "variation_id": "evidence_denied",
       "role_job": "An operator decides whether to reveal the raw provider source of one stored Inbound message.",
       "source": [
@@ -1229,7 +1209,6 @@
       "id": "health-overview-northstar-normal",
       "story_path": "/dev/storybook/health_overview",
       "theme_owner": "health-overview-story",
-      "theme_picker_testid": "health-overview-review-theme",
       "variation_id": "northstar_normal",
       "role_job": "An operator confirms that an Account with recent mail and no recorded problems reads as healthy.",
       "source": [
@@ -1282,7 +1261,6 @@
       "id": "health-overview-helios-empty",
       "story_path": "/dev/storybook/health_overview",
       "theme_owner": "health-overview-story",
-      "theme_picker_testid": "health-overview-review-theme",
       "variation_id": "helios_empty",
       "role_job": "An operator sees that an Account with no mail in the period is quiet, not healthy.",
       "source": [
@@ -1335,7 +1313,6 @@
       "id": "health-overview-stale",
       "story_path": "/dev/storybook/health_overview",
       "theme_owner": "health-overview-story",
-      "theme_picker_testid": "health-overview-review-theme",
       "variation_id": "stale",
       "role_job": "An operator sees which results are older than the rest after a partial refresh failed.",
       "source": [
@@ -1417,7 +1394,6 @@
       "id": "health-overview-unavailable",
       "story_path": "/dev/storybook/health_overview",
       "theme_owner": "health-overview-story",
-      "theme_picker_testid": "health-overview-review-theme",
       "variation_id": "unavailable",
       "role_job": "An operator is told the check is incomplete when panels could not be read, instead of seeing a false all-clear.",
       "source": [
@@ -1468,7 +1444,6 @@
       "id": "health-overview-fjordline-long-unicode",
       "story_path": "/dev/storybook/health_overview",
       "theme_owner": "health-overview-story",
-      "theme_picker_testid": "health-overview-review-theme",
       "variation_id": "fjordline_long_unicode",
       "role_job": "An operator reads long, Unicode and HTML-looking issue text and very large counts without layout loss or injected markup.",
       "source": [
@@ -1540,7 +1515,6 @@
       "id": "account-scope-none",
       "story_path": "/dev/storybook/account_scope",
       "theme_owner": "account-scope-story",
-      "theme_picker_testid": "account-scope-review-theme",
       "variation_id": "none",
       "role_job": "An operator with no readable Account sees a plain statement instead of a picker.",
       "source": [
@@ -1577,7 +1551,6 @@
       "id": "account-scope-one",
       "story_path": "/dev/storybook/account_scope",
       "theme_owner": "account-scope-story",
-      "theme_picker_testid": "account-scope-review-theme",
       "variation_id": "one",
       "role_job": "An operator with exactly one Account sees its name, not a fake picker.",
       "source": [
@@ -1621,7 +1594,6 @@
       "id": "account-scope-many",
       "story_path": "/dev/storybook/account_scope",
       "theme_owner": "account-scope-story",
-      "theme_picker_testid": "account-scope-review-theme",
       "variation_id": "many",
       "role_job": "An operator with several Accounts sees a compact picker whose menu lists every option.",
       "source": [
@@ -1675,7 +1647,6 @@
       "id": "account-scope-long-label",
       "story_path": "/dev/storybook/account_scope",
       "theme_owner": "account-scope-story",
-      "theme_picker_testid": "account-scope-review-theme",
       "variation_id": "long_label",
       "role_job": "An operator reads a long Unicode, RTL, emoji and HTML-looking Account label without overflow or injected markup.",
       "source": [
@@ -1724,7 +1695,6 @@
       "id": "preview-chrome-valid-return",
       "story_path": "/dev/storybook/preview_chrome",
       "theme_owner": "preview-chrome-story",
-      "theme_picker_testid": "preview-chrome-review-theme",
       "variation_id": "valid_return",
       "role_job": "A maintainer opens Preview from Deliveries and sees a plain way back, with no Account identity shown.",
       "source": [
@@ -1759,7 +1729,6 @@
       "id": "preview-chrome-direct-entry",
       "story_path": "/dev/storybook/preview_chrome",
       "theme_owner": "preview-chrome-story",
-      "theme_picker_testid": "preview-chrome-review-theme",
       "variation_id": "direct_entry",
       "role_job": "A maintainer who opens Preview directly sees no Back link and no Account identity.",
       "source": [
@@ -1794,7 +1763,6 @@
       "id": "preview-authoring-typed-values",
       "story_path": "/dev/storybook/preview_authoring",
       "theme_owner": "preview-authoring-story",
-      "theme_picker_testid": "preview-authoring-review-theme",
       "variation_id": "typed_values",
       "role_job": "A template author edits a scenario's typed values and sees every editable field, the read-only values and one note that explains them.",
       "source": [
@@ -1847,7 +1815,6 @@
       "id": "preview-authoring-no-editable",
       "story_path": "/dev/storybook/preview_authoring",
       "theme_owner": "preview-authoring-story",
-      "theme_picker_testid": "preview-authoring-review-theme",
       "variation_id": "no_editable",
       "role_job": "A template author opens a scenario whose values are all read-only and is told plainly that there is nothing to edit here.",
       "source": [
@@ -1894,7 +1861,6 @@
       "id": "preview-authoring-field-error",
       "story_path": "/dev/storybook/preview_authoring",
       "theme_owner": "preview-authoring-story",
-      "theme_picker_testid": "preview-authoring-review-theme",
       "variation_id": "field_error",
       "role_job": "A template author types 3.5 into a whole-number field and sees one specific error tied to that field.",
       "source": [
@@ -1945,7 +1911,6 @@
       "id": "preview-authoring-long-unicode",
       "story_path": "/dev/storybook/preview_authoring",
       "theme_owner": "preview-authoring-story",
-      "theme_picker_testid": "preview-authoring-review-theme",
       "variation_id": "long_unicode",
       "role_job": "A template author selects a scenario with a long non-ASCII name and reads a humanized label above the exact technical identity, wrapped on one narrow screen.",
       "source": [
@@ -1990,7 +1955,6 @@
       "id": "preview-authoring-duplicate-label",
       "story_path": "/dev/storybook/preview_authoring",
       "theme_owner": "preview-authoring-story",
-      "theme_picker_testid": "preview-authoring-review-theme",
       "variation_id": "duplicate_label",
       "role_job": "A template author opens the menu and can tell two scenarios that humanize to the same label apart, and two Mailables that share a leaf name.",
       "source": [

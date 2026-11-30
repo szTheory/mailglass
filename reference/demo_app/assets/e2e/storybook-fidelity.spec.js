@@ -188,6 +188,15 @@ test.beforeAll(() => {
   fs.rmSync(FIDELITY_PATH, { force: true });
 });
 
+// Stories carry no theme control of their own. This sends the preview the event
+// Storybook's header picker sends, without reloading the frame.
+async function chooseStoryTheme(root, mode) {
+  await root.evaluate((element, value) => {
+    const view = element.ownerDocument.defaultView;
+    view.dispatchEvent(new view.CustomEvent("psb:set-color-mode", { detail: { mode: value } }));
+  }, mode);
+}
+
 function quickViewFrame(page, variant) {
   return page.frameLocator(`iframe[id*="${variant}"]`);
 }
@@ -267,13 +276,7 @@ test.describe("Phase174 themes", () => {
 
       const frame = quickViewFrame(page, story.variant);
       const root = frame.locator(OWNER);
-      const light = frame.getByRole("radio", { name: "Light", exact: true });
-      const dark = frame.getByRole("radio", { name: "Dark", exact: true });
-      const system = frame.getByRole("radio", { name: "System", exact: true });
       await expect(root).toBeVisible();
-      await expect(light).toBeVisible();
-      await expect(dark).toBeVisible();
-      await expect(system).toBeVisible();
 
       const pageURL = page.url();
       const storyIframeUrl = await frame.locator("body").evaluate(body => body.ownerDocument.URL);
@@ -294,7 +297,6 @@ test.describe("Phase174 themes", () => {
       expect(await frame.locator("#psb-iframe-container").getAttribute("data-theme")).toBeNull();
       expect(await frame.locator("[data-theme]").count()).toBe(1);
 
-      await expect(system).toBeChecked();
       await page.emulateMedia({ colorScheme: "dark" });
       await expect.poll(async () => (await themeState(frame)).dataTheme).toBe("mailglass-dark");
       const systemDark = await themeState(frame);
@@ -309,8 +311,7 @@ test.describe("Phase174 themes", () => {
 
       await page.emulateMedia({ colorScheme: "light" });
       await expect.poll(async () => (await themeState(frame)).dataTheme).toBe("mailglass-light");
-      await light.check();
-      await expect(light).toBeChecked();
+      await chooseStoryTheme(root, "light");
       await page.emulateMedia({ colorScheme: "dark" });
       await expect.poll(async () => (await themeState(frame)).osPreference).toBe("dark");
       expect(await themeState(frame)).toMatchObject({
@@ -320,8 +321,7 @@ test.describe("Phase174 themes", () => {
         dataTheme: "mailglass-light"
       });
 
-      await dark.check();
-      await expect(dark).toBeChecked();
+      await chooseStoryTheme(root, "dark");
       await expect.poll(async () => (await themeState(frame)).dataTheme).toBe("mailglass-dark");
       await page.emulateMedia({ colorScheme: "light" });
       await expect.poll(async () => (await themeState(frame)).osPreference).toBe("light");
@@ -332,8 +332,7 @@ test.describe("Phase174 themes", () => {
         dataTheme: "mailglass-dark"
       });
 
-      await system.check();
-      await expect(system).toBeChecked();
+      await chooseStoryTheme(root, "system");
       await expect.poll(async () => (await themeState(frame)).dataTheme).toBe("mailglass-light");
       const systemLight = await themeState(frame);
       expect(systemLight).toMatchObject({
@@ -772,7 +771,6 @@ test.describe("Phase174 widths", () => {
           return {
             viewport: { width: view.innerWidth, height: view.innerHeight },
             panel: panelRect,
-            reviewTheme: bounds(panel.ownerDocument.querySelector('[data-testid="quick-view-review-theme"]')),
             position: bounds(position),
             close: bounds(close),
             targets,
@@ -788,9 +786,6 @@ test.describe("Phase174 widths", () => {
           };
         }, technicalSelector);
         expect(geometry.viewport.width).toBeGreaterThan(0);
-        expect(geometry.reviewTheme.bottom, "theme controls do not obscure the quick view").toBeLessThanOrEqual(geometry.panel.top);
-        expect(geometry.reviewTheme.left).toBeGreaterThanOrEqual(0);
-        expect(geometry.reviewTheme.right).toBeLessThanOrEqual(geometry.viewport.width);
         expect(geometry.panel.left).toBeGreaterThanOrEqual(0);
         expect(geometry.panel.right).toBeLessThanOrEqual(geometry.viewport.width);
         expect(geometry.close.left).toBeGreaterThanOrEqual(geometry.panel.left);
@@ -821,8 +816,7 @@ test.describe("Phase174 widths", () => {
           position: await position.innerText(),
           closeWithinPane: geometry.close.left >= geometry.panel.left && geometry.close.right <= geometry.panel.right,
           technicalWrapping: geometry.technical,
-          controls: geometry.targets,
-          reviewTheme: geometry.reviewTheme
+          controls: geometry.targets
         };
         receipts.push(receipt);
 
@@ -903,11 +897,8 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
     const frame = page.frameLocator(`iframe[id*="${variant}"]`);
     const root = frame.locator(owner);
     const main = frame.getByTestId("delivery-investigation-story");
-    const picker = frame.getByTestId("delivery-investigation-review-theme");
     await expect(main).toHaveAttribute("data-scenario-id", "delivery-investigation-fjordline-long-unicode");
     await expect(root).toBeVisible();
-    expect(await picker.evaluate(element => element.style.boxShadow)).toBe("var(--shadow-overlay)");
-    expect(await picker.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe("none");
     await expect(frame.getByTestId("operator-replay-reviewed-target")).toContainText(
       "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG"
     );
@@ -922,10 +913,7 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
     const storyIframeMode = storyIframeSource.srcdoc === null ? "url" : "srcdoc";
     receipt.executedCaseIds.push("story:delivery-investigation-fjordline-long-unicode");
 
-    const light = frame.getByRole("radio", { name: "Light", exact: true });
-    const dark = frame.getByRole("radio", { name: "Dark", exact: true });
-    const system = frame.getByRole("radio", { name: "System", exact: true });
-    await expect(system).toBeChecked();
+    await expect(root).toHaveAttribute("data-theme-preference", "system");
     await expect.poll(() => root.getAttribute("data-theme")).toBe("mailglass-light");
     await page.emulateMedia({ colorScheme: "dark" });
     await expect.poll(() => root.getAttribute("data-theme")).toBe("mailglass-dark");
@@ -936,15 +924,15 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
       dataTheme: element.dataset.theme
     }));
     expect(systemDark).toEqual({ preference: "system", resolved: "dark", os: "dark", dataTheme: "mailglass-dark" });
-    await light.click({ timeout: 5_000 });
-    await expect(light).toBeChecked();
+    await chooseStoryTheme(root, "light");
+    await expect(root).toHaveAttribute("data-theme-preference", "light");
     await page.emulateMedia({ colorScheme: "light" });
-    await dark.click({ timeout: 5_000 });
-    await expect(dark).toBeChecked();
+    await chooseStoryTheme(root, "dark");
+    await expect(root).toHaveAttribute("data-theme-preference", "dark");
     await page.emulateMedia({ colorScheme: "light" });
     await expect.poll(() => root.getAttribute("data-theme")).toBe("mailglass-dark");
-    await system.click({ timeout: 5_000 });
-    await expect(system).toBeChecked();
+    await chooseStoryTheme(root, "system");
+    await expect(root).toHaveAttribute("data-theme-preference", "system");
     await expect.poll(() => root.getAttribute("data-theme")).toBe("mailglass-light");
     await page.emulateMedia({ colorScheme: "dark" });
     await expect.poll(() => root.getAttribute("data-theme")).toBe("mailglass-dark");
@@ -963,7 +951,7 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
       const theme = index % 2 === 0 ? "dark" : "light";
       await setStoryFrameWidth(page, variant, width);
       await expect.poll(() => root.evaluate(element => element.ownerDocument.defaultView.innerWidth)).toBe(width);
-      await system.check();
+      await expect(root).toHaveAttribute("data-theme-preference", "system");
       await page.emulateMedia({ colorScheme: theme });
       await expect.poll(() => root.getAttribute("data-theme")).toBe(`mailglass-${theme}`);
       const geometry = await root.evaluate(element => {
@@ -972,7 +960,6 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
           return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
         };
         const document = element.ownerDocument;
-        const picker = element.querySelector('[data-testid="delivery-investigation-review-theme"]');
         const main = element.querySelector('[data-testid="delivery-investigation-story"]');
           const storyHeader = main?.querySelector("header");
         const dialog = element.querySelector('[role="dialog"]');
@@ -985,7 +972,7 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
           viewportHeight: document.defaultView.innerHeight,
           devicePixelRatio: document.defaultView.devicePixelRatio,
           documentWidth: document.documentElement.scrollWidth,
-          picker: bounds(picker), main: bounds(main), storyHeader: bounds(storyHeader), dialog: bounds(dialog),
+          main: bounds(main), storyHeader: bounds(storyHeader), dialog: bounds(dialog),
           technical: technical?.textContent.trim() || null,
           technicalWidth: technical?.clientWidth || 0,
           technicalScrollWidth: technical?.scrollWidth || 0,
@@ -993,26 +980,17 @@ test("Phase 175 fidelity: current Delivery story, connected focus, assets, theme
           targetIdWidth: targetId?.clientWidth || 0,
           targetIdScrollWidth: targetId?.scrollWidth || 0,
           technicalWrap: technical && document.defaultView.getComputedStyle(technical).overflowWrap,
-          technicalWordBreak: technical && document.defaultView.getComputedStyle(technical).wordBreak,
-          targets: [...picker.querySelectorAll("label")].map(bounds)
+          technicalWordBreak: technical && document.defaultView.getComputedStyle(technical).wordBreak
         };
       });
       expect(geometry.viewportWidth).toBe(width);
       expect(geometry.documentWidth, `Delivery investigation has no horizontal page overflow at ${width}px`).toBeLessThanOrEqual(width);
-      expect(geometry.picker.bottom, `theme picker does not overlap story content at ${width}px`).toBeLessThanOrEqual(geometry.storyHeader.top);
-      expect(geometry.picker.bottom, `theme picker does not overlap the dialog at ${width}px`).toBeLessThanOrEqual(geometry.dialog.top);
       expect(geometry.technical).toContain("provider_evt_fjordline_long_identifier_01JXW9ZQKB3V1N4P2RMT7FHCG");
       expect(geometry.technicalWidth).toBeGreaterThan(0);
       expect(geometry.technicalScrollWidth).toBeLessThanOrEqual(geometry.technicalWidth);
       expect(geometry.targetId).toBe("wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG");
       expect(geometry.targetIdWidth).toBeGreaterThan(0);
       expect(geometry.targetIdScrollWidth).toBeLessThanOrEqual(geometry.targetIdWidth);
-      for (const target of geometry.targets) {
-        expect(target.width).toBeGreaterThanOrEqual(44);
-        expect(target.height).toBeGreaterThanOrEqual(44);
-        expect(target.left).toBeGreaterThanOrEqual(geometry.picker.left);
-        expect(target.right).toBeLessThanOrEqual(geometry.picker.right);
-      }
       const item = {
         caseId: `fidelity:delivery-investigation:${width}:${theme}`,
         storyUrl: page.url(), iframeUrl: storyIframeUrl, viewportWidth: width,

@@ -8,7 +8,6 @@ const STORY = {
   path: "/dev/storybook/preview_authoring",
   leaf: "preview_authoring",
   owner: "preview-authoring-story",
-  picker: "preview-authoring-review-theme",
   story: "preview-authoring-story",
   // Production roots that must render inside every variation.
   roots: ["preview-assigns-form", "preview-email-menu-trigger"]
@@ -26,7 +25,6 @@ test("Phase 178 retained Preview authoring stories render through production com
   for (const scenario of scenarios) {
     expect(scenario.story_path).toBe(STORY.path);
     expect(scenario.theme_owner).toBe(STORY.owner);
-    expect(scenario.theme_picker_testid).toBe(STORY.picker);
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
     expect(scenario.source.length).toBeGreaterThan(0);
@@ -64,7 +62,7 @@ test("Phase 178 retained Preview authoring stories render through production com
     );
     await expect(root).toHaveAttribute("data-state", scenario.state);
     await expect(frame.locator(`[data-theme-owner="${STORY.owner}"]`)).toHaveCount(1);
-    await expect(frame.getByTestId(STORY.picker)).toBeVisible();
+    await expect(frame.locator('input[name$="-review-theme"]')).toHaveCount(0);
     for (const testid of STORY.roots) {
       await expect(root.getByTestId(testid).first(), `${scenario.id} renders ${testid}`).toBeVisible();
     }

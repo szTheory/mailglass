@@ -181,14 +181,6 @@ test("password reset flow stories load at their direct links", async ({ page }) 
     if (id !== "search_results") {
       await expect(flow.locator("[data-verdict-class]").first()).toBeVisible();
     }
-
-    if (id === "detail_typo_bounce") {
-      await page.getByTestId("delivery-investigation-review-theme")
-        .getByRole("radio", { name: "Dark", exact: true })
-        .check();
-      await expect(page.locator('[data-theme-owner="delivery-investigation-story"]'))
-        .toHaveAttribute("data-theme", "mailglass-dark");
-    }
   }
 
   await page.goto("/dev/storybook");
@@ -197,4 +189,27 @@ test("password reset flow stories load at their direct links", async ({ page }) 
   const sidebar = page.locator("#psb-sidebar");
   await expect(sidebar.getByText("Primitives", { exact: true })).toHaveCount(1);
   await expect(sidebar.getByText("Flows", { exact: true })).toHaveCount(1);
+
+  // The Storybook header picker themes the flow; the flow has no picker of its own.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/dev/storybook/flows/password_reset");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const preview = page.frameLocator('iframe[id*="detail_typo_bounce"]');
+  const wrapper = preview.locator('[data-theme-owner="password-reset-story"]');
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-light");
+  await expect(preview.locator('input[name$="-review-theme"]')).toHaveCount(0);
+  await page.locator("button:has(#psb-colormode-dropdown)").click();
+  await page.locator("#psb-colormode-dropdown").getByText("Dark", { exact: true }).click();
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-dark");
+
+  // Every state says what it shows, directly under its heading.
+  await expect(page.locator(".psb-variation-block .psb-doc")).toHaveCount(variationIds.length);
+
+  // The flow shows the whole screen: its navigation, and its own Appearance control.
+  await expect(preview.getByTestId("operator-shell")).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Activity" }).first()).toBeVisible();
+  const appearance = preview.getByRole("group", { name: "Appearance" });
+  await expect(appearance.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await appearance.getByRole("radio", { name: "Light" }).click();
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-light");
 });

@@ -1,5 +1,14 @@
 const { test, expect } = require("@playwright/test");
 
+// The less common filters sit behind "More filters" on Activity (and behind the
+// mobile toggle on Inbound). Open them before using one.
+async function openMoreFilters(page, toggle = "operator-filters-toggle") {
+  const button = page.getByTestId(toggle);
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+  }
+}
+
 async function loginTo(page, target) {
   await page.goto(`/demo/login?return_to=${encodeURIComponent(target)}`);
   await page.locator("[data-phx-main].phx-connected").waitFor();
@@ -16,6 +25,7 @@ test.describe("Phase 176 direct filters on the demo client", () => {
     await search.click();
     await search.pressSequentially("abc", { delay: 30 });
     await page.waitForURL(() => searchParam() === "abc");
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL((url) => new URL(url).searchParams.get("event") === "failed");
 
@@ -41,6 +51,7 @@ test.describe("Phase 176 direct filters on the demo client", () => {
     await search.click();
     await search.pressSequentially("abc", { delay: 30 });
     await page.waitForURL(() => searchParam() === "abc");
+    await openMoreFilters(page);
     await page.locator("#filters_event").selectOption("failed");
     await page.waitForURL((url) => new URL(url).searchParams.get("event") === "failed");
 
@@ -95,6 +106,7 @@ test.describe("Phase 176 connected on the demo client (LV 1.1.33)", () => {
       expect((await historyLength()) - before).toBe(1);
 
       // A select commit starts a new entry; the next Search edit starts another.
+      await openMoreFilters(page);
       await page.locator(c.select).selectOption(c.value);
       await page.waitForURL(url => new URL(url).searchParams.get(c.param) === c.value);
       expect((await historyLength()) - before).toBe(2);

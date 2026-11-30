@@ -4,33 +4,49 @@ defmodule Storybook.Flows.PasswordReset do
 
   alias MailglassDemo.PasswordResetScenarios
 
+  # Each state's heading, and the one line shown under it.
+  @states %{
+    search_results:
+      {"Search results",
+       "Search for their email address to find the delivery, and see at a glance whether " <>
+         "anything needs attention."},
+    quick_view_failed:
+      {"A quick look at the record",
+       "Select the row to open Quick view without leaving the list. It confirms the " <>
+         "failure; the reason is in Full detail."},
+    detail_typo_bounce:
+      {"Why it failed",
+       "Choose Open full detail to read the cause and the next step, with the event " <>
+         "timeline and suppression check."},
+    detail_sent_no_report:
+      {"Sent, but nothing says it arrived",
+       "Handed to the provider, with no delivery report recorded."},
+    detail_nil_reason_bounce:
+      {"Bounced without a reason", "The email failed, and no reason was recorded."}
+  }
+
+  defoverridable doc: 0
+
+  def doc do
+    %PhoenixStorybook.Stories.Doc{
+      header:
+        "<p>A customer says their password reset never arrived, " <>
+          "so you ask for their email address.</p>"
+    }
+  end
+
   def container, do: :iframe
 
   # One column: beside the source listing, the page centres a short state far down
   # an empty frame and shows every state at phone width.
   def layout, do: :one_column
 
-  # The theme owner is shared with the Delivery investigation story: the review
-  # script knows a closed list of owners. The sandbox centres its content, so the
-  # owner takes the full width; otherwise a narrow state or an overlay collapses it.
+  # Storybook's header picker themes this wrapper, so the flow needs no control of its
+  # own. The sandbox centres its content, so the wrapper takes the full width;
+  # otherwise a narrow state or an overlay collapses it.
   def template do
     """
-    <div data-theme-owner="delivery-investigation-story" data-theme-preference="system" data-theme-resolved="light" data-theme-os="light" data-theme="mailglass-light" style="min-height: 900px; width: 100%" class="mg-admin-root bg-base-100 p-md text-base-content">
-      <style>
-        [data-theme-owner="delivery-investigation-story"] .mg-overlay-scrim { inset-block-start: 96px; }
-        [data-theme-owner="delivery-investigation-story"] .mg-detail-panel {
-          inset-block-start: 96px;
-          height: calc(100% - 96px);
-          max-height: calc(100% - 96px);
-        }
-        [data-theme-owner="delivery-investigation-story"] [data-testid="password-reset-flow"] { padding-block-start: 104px; }
-      </style>
-      <fieldset aria-label="Review theme" data-testid="delivery-investigation-review-theme" style="position: fixed; top: 8px; left: 8px; z-index: 1000; display: flex; flex-wrap: wrap; max-width: calc(100% - 16px); gap: 4px; margin: 0; padding: 4px; border: 1px solid var(--color-base-300); border-radius: 8px; background: var(--color-base-100); color: var(--color-base-content); box-shadow: var(--shadow-overlay);">
-        <legend style="padding: 0 4px;">Review theme</legend>
-        <label style="display: flex; align-items: center; gap: 4px; min-width: 64px; min-height: 44px; padding: 0 6px; cursor: pointer;"><input type="radio" name="delivery-investigation-review-theme" value="light" style="width: 16px; height: 16px;">Light</label>
-        <label style="display: flex; align-items: center; gap: 4px; min-width: 64px; min-height: 44px; padding: 0 6px; cursor: pointer;"><input type="radio" name="delivery-investigation-review-theme" value="dark" style="width: 16px; height: 16px;">Dark</label>
-        <label style="display: flex; align-items: center; gap: 4px; min-width: 64px; min-height: 44px; padding: 0 6px; cursor: pointer;"><input type="radio" name="delivery-investigation-review-theme" value="system" checked style="width: 16px; height: 16px;">System</label>
-      </fieldset>
+    <div data-theme-owner="password-reset-story" style="min-height: 900px; width: 100%" class="mg-admin-root bg-base-100 text-base-content">
       <.psb-variation/>
     </div>
     """
@@ -38,7 +54,14 @@ defmodule Storybook.Flows.PasswordReset do
 
   def variations do
     for id <- PasswordResetScenarios.variation_ids() do
-      %Variation{id: id, attributes: PasswordResetScenarios.flow(id)}
+      {heading, note} = Map.fetch!(@states, id)
+
+      %Variation{
+        id: id,
+        description: heading,
+        note: note,
+        attributes: PasswordResetScenarios.flow(id)
+      }
     end
   end
 

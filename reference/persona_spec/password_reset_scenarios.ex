@@ -5,9 +5,9 @@ defmodule MailglassDemo.PasswordResetScenarios do
   admin test build.
 
   Histories mirror `MailglassDemo.JourneySeed`, so the story and the running demo
-  tell the same facts. `screen/1` composes the production search, summary, list,
-  Quick view and Full detail components in the order the operator screen renders
-  them; every verdict, status and next-step word comes from those components.
+  tell the same facts. `screen/1` renders the production operator screen itself,
+  navigation and layout included, with these fixtures as its state. Nothing here
+  re-composes the screen, so a flow cannot drift from the app.
   """
 
   # The admin test build compiles this shared fixture source with the boundary
@@ -21,20 +21,16 @@ defmodule MailglassDemo.PasswordResetScenarios do
   # this module is a story composition, not an admin screen.
   import Phoenix.Component, only: [sigil_H: 2]
 
-  alias MailglassAdmin.Components
-  alias MailglassAdmin.Operator.DeliveriesList
-  alias MailglassAdmin.Operator.DetailHeader
-  alias MailglassAdmin.Operator.FiltersForm
-  alias MailglassAdmin.Operator.QuickView
-  alias MailglassAdmin.Operator.SuppressionCard
-  alias MailglassAdmin.Operator.Timeline
   alias MailglassAdmin.OperatorLive
 
   @now ~U[2026-11-25 12:00:00Z]
   @tenant "northstar"
   @mailable "MailglassDemoWeb.Mailers.AccountMailer.password_reset"
   @subject "Reset your password"
-  @list_path "/ops/mail?tenant_id=northstar&view=deliveries&window_hours=168"
+  @base_path "/ops/mail"
+  # What `Mailglass.Operator.ReplayTargets` answers for these histories: provider
+  # events with no stored webhook row to replay.
+  @replay_targets %{status: :unavailable, reason: :missing_replay_linkage, candidates: []}
 
   @variation_ids [
     :search_results,
@@ -55,29 +51,7 @@ defmodule MailglassDemo.PasswordResetScenarios do
       variation: :search_results,
       delivery: delivery,
       search: delivery.recipient,
-      # The page shape `Mailglass.Operator.Deliveries.list_recent_deliveries_page/2`
-      # returns for a search that matches this one row.
-      page_meta: %{
-        entries: [delivery],
-        total_count: 1,
-        page: 1,
-        per_page: 20,
-        total_pages: 1,
-        has_previous?: false,
-        has_next?: false,
-        outcome_groups: [
-          %{
-            status: :sent,
-            last_event_type: :bounced,
-            delivery_confirmed: false,
-            bounced_at: true,
-            terminal: true,
-            complained_at: nil,
-            suppressed_at: nil,
-            count: 1
-          }
-        ]
-      },
+      page_meta: page_meta(delivery),
       account_labels: MailglassDemo.Personas.account_labels()
     }
   end
@@ -88,12 +62,7 @@ defmodule MailglassDemo.PasswordResetScenarios do
     %{
       variation: :quick_view_failed,
       delivery: delivery,
-      full_path: @list_path <> "&delivery_id=#{delivery.id}&full=1",
-      close_path: @list_path,
-      position: %{index: 1, total: 1},
-      # What `Mailglass.Operator.ReplayTargets` answers for this history: provider
-      # events with no stored webhook row to replay.
-      replay_targets: %{status: :unavailable, reason: :missing_replay_linkage, candidates: []},
+      replay_targets: @replay_targets,
       account_labels: MailglassDemo.Personas.account_labels()
     }
   end
@@ -105,120 +74,108 @@ defmodule MailglassDemo.PasswordResetScenarios do
   def flow(id) when is_atom(id),
     do: raise(ArgumentError, "unknown password reset flow variation #{id}")
 
-  @doc "Renders one flow variation through the production operator components."
-  def screen(%{variation: :search_results} = assigns) do
-    assigns =
-      Phoenix.Component.assign(
-        assigns,
-        :filter_form,
-        Phoenix.Component.to_form(%{"search" => assigns.search}, as: :filters)
-      )
-
-    ~H"""
-    <div data-testid="password-reset-flow" data-variation={@variation}>
-      <main class="min-w-0 px-md py-lg md:px-lg md:py-xl">
-        <div class="mx-auto min-w-0 max-w-7xl">
-          <section data-testid="operator-filters" class="border-b border-base-300 pb-md">
-            <Phoenix.Component.form for={@filter_form} id="operator-filters" class="grid gap-md">
-              <FiltersForm.search_field form={@filter_form} committed_search={@search} />
-            </Phoenix.Component.form>
-          </section>
-
-          <section
-            data-testid="operator-delivery-summary"
-            class="mt-md border-b border-base-300 pb-md"
-          >
-            <%= case OperatorLive.delivery_summary(@page_meta) do %>
-              <% {:undetermined, sentence} -> %>
-                <p
-                  data-testid="operator-delivery-summary-undetermined"
-                  class="text-body text-secondary"
-                >
-                  {sentence}
-                </p>
-              <% cards -> %>
-                <div class="mg-delivery-summary-counts">
-                  <Components.stat_card
-                    :for={{key, label, count, help} <- cards}
-                    id={"delivery-summary-#{key}"}
-                    label={label}
-                    value={count}
-                    severity={if key == :attention and count > 0, do: :warning, else: :neutral}
-                    severity_label={
-                      if key == :attention and count > 0, do: "Needs attention", else: "Tracked"
-                    }
-                    compact
-                  >
-                    <:label_help>
-                      <Components.field_help
-                        id={"delivery-summary-#{key}-help"}
-                        label={label}
-                        text={help}
-                      />
-                    </:label_help>
-                  </Components.stat_card>
-                </div>
-            <% end %>
-          </section>
-
-          <section data-testid="operator-master-detail" class="mt-6">
-            <aside data-testid="operator-deliveries-list-card" class="min-w-0">
-              <DeliveriesList.deliveries_list
-                deliveries={@page_meta.entries}
-                page_meta={@page_meta}
-                account_labels={@account_labels}
-                show_account?={false}
-                data_state={:ready}
-                filters_active?={true}
-              />
-            </aside>
-          </section>
-        </div>
-      </main>
-    </div>
-    """
-  end
-
-  def screen(%{variation: :quick_view_failed} = assigns) do
-    ~H"""
-    <div data-testid="password-reset-flow" data-variation={@variation}>
-      <QuickView.quick_view
-        delivery={@delivery}
-        account_labels={@account_labels}
-        full_path={@full_path}
-        close_path={@close_path}
-        position={@position}
-        replay_targets={@replay_targets}
-        keyboard?={false}
-      />
-    </div>
-    """
-  end
-
+  @doc "Renders one flow variation as the whole production operator screen."
   def screen(assigns) do
+    assigns = Phoenix.Component.assign(assigns, :operator, operator_assigns(Map.new(assigns)))
+
     ~H"""
     <div data-testid="password-reset-flow" data-variation={@variation}>
-      <main class="min-w-0 px-md py-lg md:px-lg md:py-xl">
-        <div class="mx-auto min-w-0 max-w-7xl">
-          <div id={"delivery-detail-#{@delivery.id}"} data-region class="motion-reveal space-y-4">
-            <DetailHeader.detail_header
-              delivery={@delivery}
-              account_labels={@account_labels}
-              timeline_events={@timeline_events}
-              timeline_state={:ready}
-              suppression_state={@suppression_state}
-              suppression_read_state={@suppression_read_state}
-            />
-            <Timeline.timeline timeline_events={@timeline_events} />
-            <SuppressionCard.suppression_card
-              suppression_state={@suppression_state}
-              read_state={@suppression_read_state}
-            />
-          </div>
-        </div>
-      </main>
+      {OperatorLive.render(@operator)}
     </div>
     """
+  end
+
+  # The screen's own mount defaults, so a new assign never has to be repeated here,
+  # with this flow's state laid over them.
+  defp operator_assigns(%{variation: variation, delivery: delivery} = flow) do
+    {:ok, socket} = OperatorLive.mount(%{}, %{}, %Phoenix.LiveView.Socket{})
+    defaults = socket.assigns
+
+    filter_params =
+      Map.merge(defaults.filter_params, %{
+        "tenant_id" => @tenant,
+        "search" => delivery.recipient
+      })
+
+    accounts =
+      for {id, label} <- Enum.sort(flow.account_labels), do: %{id: id, label: label}
+
+    defaults
+    |> Map.merge(%{
+      __changed__: nil,
+      flash: %{},
+      view: :deliveries,
+      base_path: @base_path,
+      page_uri: @base_path <> "?tenant_id=#{@tenant}&view=deliveries",
+      preview_path: "/dev/mail",
+      selected_tenant_id: @tenant,
+      tenant_state: :selected,
+      tenant_options: accounts,
+      account_labels: flow.account_labels,
+      provider_options: [delivery.provider],
+      filter_params: filter_params,
+      filter_form: Phoenix.Component.to_form(filter_params, as: :filters),
+      deliveries: [delivery],
+      deliveries_page_meta: page_meta(delivery),
+      deliveries_loaded_at: @now
+    })
+    |> Map.merge(record_state(variation, flow))
+  end
+
+  # The list alone, with no record open.
+  defp record_state(:search_results, _flow), do: %{}
+
+  defp record_state(:quick_view_failed, flow) do
+    %{selected_delivery: flow.delivery, replay_targets: flow.replay_targets}
+  end
+
+  # Full detail.
+  defp record_state(_variation, flow) do
+    %{
+      full_detail?: true,
+      selected_delivery: flow.delivery,
+      timeline_events: flow.timeline_events,
+      suppression_state: flow.suppression_state,
+      suppression_read_state: flow.suppression_read_state,
+      replay_targets: @replay_targets,
+      support_summary: quiet_support_summary()
+    }
+  end
+
+  # The page shape `Mailglass.Operator.Deliveries.list_recent_deliveries_page/2`
+  # returns for a search that matches this one row.
+  defp page_meta(delivery) do
+    %{
+      entries: [delivery],
+      total_count: 1,
+      page: 1,
+      per_page: 20,
+      total_pages: 1,
+      has_previous?: false,
+      has_next?: false,
+      outcome_groups: [
+        %{
+          status: delivery.status,
+          last_event_type: delivery.last_event_type,
+          delivery_confirmed: delivery.delivery_confirmed,
+          bounced_at: if(delivery.bounced_at, do: true),
+          terminal: if(delivery.terminal, do: true),
+          complained_at: nil,
+          suppressed_at: nil,
+          count: 1
+        }
+      ]
+    }
+  end
+
+  # An Account with no failed ingest, unmatched report or replay in the window.
+  defp quiet_support_summary do
+    %{
+      failed_ingest: %{count: 0, latest: nil},
+      orphan_backlog: %{count: 0, oldest: nil, oldest_age_seconds: nil},
+      replay_outcomes: %{counts: %{failed: 0, noop: 0, replayed: 0}, latest: nil},
+      reconcile_facts: %{reconciled_count: 0, still_unmatched_count: 0, latest_reconciled: nil}
+    }
   end
 
   # The read succeeded and no suppression entry matches the address.
