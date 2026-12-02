@@ -1,0 +1,45 @@
+{
+  "scenario_id": "deliveries__northstar__reset-search__1440__light",
+  "judge": "e",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated column of the single row"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "button \"Failed. Latest: Bounced\"",
+      "screenshot_region": "Outcome column of the row, showing the red mark with the word Failed"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next.",
+      "screenshot_region": "Outcome cell text for the row"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "Page heading and sidebar navigation"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "searchbox \"Email address\": pw-typo-bounce@northstar.example",
+      "screenshot_region": "Search field above the Activity list, then the one result row"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Failed: it bounced. The provider reported it couldn't deliver this email.",
+      "screenshot_region": "Outcome cell in the row"
+    }
+  ],
+  "reasons": "The row for the searched address shows a Failed mark with its word, and the Latest: Bounced line is an event name, which is allowed. The update time ends in UTC. The search sits above the list, the wording uses Activity and Account, and the page promises no retry and invents no cause."
+}

@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-bounce-then-open__default__375__light",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:47 AM UTC",
+      "screenshot_region": "Updated field and the three event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "verdict block at the top and the Failed badge beside the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading, Account selector and Mailer/Provider labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "heading \"Failed\" [level=3]",
+      "screenshot_region": "top of the page at 375 px, above the subject and the event timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: Open and click reports are not delivery reports.",
+      "screenshot_region": "verdict block under the Failed heading, and the Opened card in the timeline"
+    }
+  ],
+  "reasons": "The page leads with a Failed verdict that has a drawn mark, the word, one sentence and a next step. It stays Failed even though an open was recorded, and it says open reports are not delivery reports. Every time ends in UTC, the product words are correct, and no retry is promised."
+}

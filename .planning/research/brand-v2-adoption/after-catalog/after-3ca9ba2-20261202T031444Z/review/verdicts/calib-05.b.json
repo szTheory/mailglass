@@ -1,0 +1,33 @@
+{
+  "scenario_id": "calib-05",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Nov 15, 2026, 2:04 AM",
+      "screenshot_region": "Updated field in the header card, and the timeline event times"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "button \"Bounced\"",
+      "screenshot_region": "red status badge next to the subject heading"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": false,
+      "evidence_quote": "heading \"Deliveries\" [level=1]",
+      "screenshot_region": "page heading and sidebar navigation"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": false,
+      "evidence_quote": "Open the delivery to inspect the bounce reason.",
+      "screenshot_region": "verdict text under the subject heading"
+    }
+  ],
+  "reasons": "The times (\"Nov 15, 2026, 2:04 AM\") have no time zone shown. The status badge says \"Bounced\", which isn't one of the five status words (Sent, Delivered, Delayed, Failed, Not sent), and it stands in for the delivery status. The page is titled \"Deliveries\" and uses \"Mailable\", where the brand book says Activity and Mailer. The only next step is to \"inspect the bounce reason\", which sends the reader to the same page and gives no plain action. The page also has no real verdict block above the evidence."
+}

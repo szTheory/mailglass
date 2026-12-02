@@ -1,0 +1,27 @@
+{
+  "scenario_id": "deliveries__northstar__empty-search__375__light",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "paragraph: Change or clear a filter to see more.",
+      "screenshot_region": "empty-state card under the Activity (0) heading"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and the Account selector at the top"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "searchbox \"Email address\": nobody@northstar.example",
+      "screenshot_region": "search field above the empty-state card"
+    }
+  ],
+  "reasons": "The empty state is calm and plain. It names the problem, \"No activity matches the current filters\", and gives a next step: change or clear a filter, with a Clear filters button. The screen uses the product's words (Activity, Account), and the search field sits above the list. At 375 px the whole screen fits with nothing cut off, and no times or statuses appear, so the time and status rules do not apply."
+}

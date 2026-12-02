@@ -1,0 +1,27 @@
+{
+  "scenario_id": "calib-04",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Nov 15, 2026, 2:16 AM",
+      "screenshot_region": "first row, 'Updated' line under the ID and provider"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "button \"Dispatched\"",
+      "screenshot_region": "status badges on the rows for finance@northstar.example and unknown@northstar.example, plus the Suppressed, Bounced and Deferred badges"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": false,
+      "evidence_quote": "heading \"Deliveries\" [level=1]",
+      "screenshot_region": "page heading and the Deliveries tab in the nav"
+    }
+  ],
+  "reasons": "Every row shows a time with no zone, for example \"Nov 15, 2026, 2:16 AM\". The zone appears only in the hidden copy-button label, not in the visible text. Status badges use words outside the five allowed ones: Dispatched, Suppressed, Bounced, Deferred, Rejected and others. The page calls the main screen \"Deliveries\" instead of \"Activity\", and uses \"tenant\" in link URLs."
+}

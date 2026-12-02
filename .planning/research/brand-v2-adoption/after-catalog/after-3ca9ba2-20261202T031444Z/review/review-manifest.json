@@ -1,0 +1,585 @@
+{
+  "schema": "mailglass.after_catalog.review.v1",
+  "catalog_id": "after-3ca9ba2-20261202T031444Z",
+  "manifest_sha256": "7113a12936ea1fe01a5a5d75fbad09339a33199123f734eeb025a22c045ae229",
+  "rng_seed": 726104915,
+  "rubric_sha256": "95488cae7e027ac4c2f95bdc8df42bd7ba63f3ba6e60736f6058fb18b332f2ea",
+  "scenarios": [
+    {
+      "scenario_id": "deliveries__northstar__reset-search__375__light",
+      "after_png": "deliveries__northstar__reset-search__375__light.png",
+      "after_png_sha256": "0160fe275bfb12159a824ecbf246d5cf26a98df7b4febabd32e90e4172eb2e5b",
+      "aria": "aria/deliveries__northstar__reset-search__375__light.yml",
+      "aria_sha256": "d3bd412e05f6797da44078e6458d862e4af831337481f4f3bd68b03a247ce1f0",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person searches the Activity list for a customer's address and needs to see whether the password reset email is there and what its status is.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/deliveries__northstar__reset-search__375__light.a.json",
+          "sha256": "0ff16900efa9a80155d9f58d5169e93d4cdd6d7888ed6215c8290a022677018c",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__375__light.png", "aria/deliveries__northstar__reset-search__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/deliveries__northstar__reset-search__375__light.b.json",
+          "sha256": "2177b3cc3a8a10395ee82f6a427d9197d8d779dfdca62f07449f2695b1a5282e",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__375__light.png", "aria/deliveries__northstar__reset-search__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "deliveries__northstar__reset-search__375__dark",
+      "after_png": "deliveries__northstar__reset-search__375__dark.png",
+      "after_png_sha256": "e8caf3b25c356379bfbbcfb814d9cfbd1397e6e0001b22372a22147b2cdfe934",
+      "aria": "aria/deliveries__northstar__reset-search__375__dark.yml",
+      "aria_sha256": "bcd25c9c80f735958400b000708cde479a659979b22f822a834efcdef75796e2",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone in dark mode, a support person searches the Activity list for a customer's address and needs to see whether the password reset email is there and what its status is.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/deliveries__northstar__reset-search__375__dark.a.json",
+          "sha256": "88913e27c5623a64aedc8d8f5c16be1872e323e5fa65f0c966038870cd31cfa6",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__375__dark.png", "aria/deliveries__northstar__reset-search__375__dark.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/deliveries__northstar__reset-search__375__dark.b.json",
+          "sha256": "8bb3e391932bf0a27d20361e57a28ba7ec8c3553cec44bac942c1bd081546137",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__375__dark.png", "aria/deliveries__northstar__reset-search__375__dark.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "deliveries__northstar__reset-search__1440__light",
+      "after_png": "deliveries__northstar__reset-search__1440__light.png",
+      "after_png_sha256": "2299810a748d297859e2bfca80a83ced0efd918cb5c4c95564b0c23cb49ce3a1",
+      "aria": "aria/deliveries__northstar__reset-search__1440__light.yml",
+      "aria_sha256": "088442c8f2df9664e0c14a0fcad1cbe3de65809f4516945770e8b0fd794737ea",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a desktop, a support person searches the Activity list for a customer's address and needs to see whether the password reset email is there and what its status is.",
+      "verdicts": [
+        {
+          "judge": "e",
+          "file": "review/verdicts/deliveries__northstar__reset-search__1440__light.e.json",
+          "sha256": "c1d3efceff0c053bc8e8043d812011112f6e86aedc3d53792ed7e45e5ad98f39",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__1440__light.png", "aria/deliveries__northstar__reset-search__1440__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "f",
+          "file": "review/verdicts/deliveries__northstar__reset-search__1440__light.f.json",
+          "sha256": "efa94555c6fcb8c96e26e7dc896ae30862a5897aa9e95da370c27c7267d7ad49",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__reset-search__1440__light.png", "aria/deliveries__northstar__reset-search__1440__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-typo-bounce__default__375__light",
+      "after_png": "delivery-detail__reset-typo-bounce__default__375__light.png",
+      "after_png_sha256": "de9d4f52fa3748151b0fda0bc33c9ea4e7c057d1d2c181556e1529e0dd2116b3",
+      "aria": "aria/delivery-detail__reset-typo-bounce__default__375__light.yml",
+      "aria_sha256": "4c0fbec73372c29c1e3da6d12536d23b467d27fb4f0832643d8bcb6499e3f0e1",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that bounced and needs to know what happened and what to do next.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__375__light.a.json",
+          "sha256": "8998a47681e1726a7c1e9365d8bdd5e2ad747a44b98e46e7f2ad2ad4825c1eac",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__light.png", "aria/delivery-detail__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__375__light.b.json",
+          "sha256": "8f1acbc300839def646081cc2fa0d34b6c8d9a5422c74d276c7de899e0ceac8a",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__light.png", "aria/delivery-detail__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-typo-bounce__default__375__dark",
+      "after_png": "delivery-detail__reset-typo-bounce__default__375__dark.png",
+      "after_png_sha256": "e9721ac32a5a37f59a8fa7cccbd5219735a6690c6ab8f797052afeece46e83d8",
+      "aria": "aria/delivery-detail__reset-typo-bounce__default__375__dark.yml",
+      "aria_sha256": "55f82a2bb3c1420811c8dd1fda87e015a47c3f2167dec19dbd85a439d6b77426",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone in dark mode, a support person opens a password reset email that bounced and needs to know what happened and what to do next.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__375__dark.a.json",
+          "sha256": "aef153baf7d870a24a56574da995564980d4944e58f572445d08e12cb7a24b99",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__dark.png", "aria/delivery-detail__reset-typo-bounce__default__375__dark.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__375__dark.b.json",
+          "sha256": "7f947b07dbb6a9c7076f41bddc4f03083eb46e076d7e3e15ff866dc18570f8fa",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__dark.png", "aria/delivery-detail__reset-typo-bounce__default__375__dark.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-typo-bounce__default__1440__light",
+      "after_png": "delivery-detail__reset-typo-bounce__default__1440__light.png",
+      "after_png_sha256": "d06eaf57987e094a96a59b08b5e2d92b50a7f0fe6bdaf844b9756208039bb84c",
+      "aria": "aria/delivery-detail__reset-typo-bounce__default__1440__light.yml",
+      "aria_sha256": "ef7f2b2c292e442f5e9a5a6998bd19f8199580b95ceea440063b9d3d8d645aa1",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a desktop, a support person opens a password reset email that bounced and needs to know what happened and what to do next.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__1440__light.a.json",
+          "sha256": "a07a4c9b82a1ea458a3b244451af77899171a256d9a22e25e7b8fb5d08cdab49",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__1440__light.png", "aria/delivery-detail__reset-typo-bounce__default__1440__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-typo-bounce__default__1440__light.b.json",
+          "sha256": "6056116b6cdcf7c0ca2af443fa527432f21aba206e2fbf80a9dfaa8ce624aeaf",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__1440__light.png", "aria/delivery-detail__reset-typo-bounce__default__1440__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-nil-reason-bounce__default__375__light",
+      "after_png": "delivery-detail__reset-nil-reason-bounce__default__375__light.png",
+      "after_png_sha256": "f6f2004ae1d4a29ce4c440c228026d0083cb951c23a71ae484b77c1e4b5f42ef",
+      "aria": "aria/delivery-detail__reset-nil-reason-bounce__default__375__light.yml",
+      "aria_sha256": "80c79ed4b3653ba24747245f2aff1cb4278ba903dca3cb8a138b73378ffd78b8",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that bounced where the provider gave no reason; the page must not invent one.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-nil-reason-bounce__default__375__light.a.json",
+          "sha256": "fc114ce05a27f5c28b5ff895f034e79764d8356296e08735175209d045ffab85",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-nil-reason-bounce__default__375__light.png", "aria/delivery-detail__reset-nil-reason-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-nil-reason-bounce__default__375__light.b.json",
+          "sha256": "c8c0e79cde18cad572e8226042a0c9949499ab3358fba00e11c899b7bf5bf0cc",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-nil-reason-bounce__default__375__light.png", "aria/delivery-detail__reset-nil-reason-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-deferred__default__375__light",
+      "after_png": "delivery-detail__reset-deferred__default__375__light.png",
+      "after_png_sha256": "fb856dd619a6440f4902c224d85faec632f8cc754ac2f50066d7722b04259793",
+      "aria": "aria/delivery-detail__reset-deferred__default__375__light.yml",
+      "aria_sha256": "edeeea29021baf81d275b7788bc91497b34b74718f8a70bf89af8215d3d2e615",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that the receiving server asked to try again later; no final result is recorded.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-deferred__default__375__light.a.json",
+          "sha256": "9fd666ea2ca91c1bd62a956703371564ef955e43c100eae98d2318aef0a8c160",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-deferred__default__375__light.png", "aria/delivery-detail__reset-deferred__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-deferred__default__375__light.b.json",
+          "sha256": "fa141e0c2150f32ee6ae7ac6b39b0b67e68c5b66181e938de7b8799038f8fe86",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-deferred__default__375__light.png", "aria/delivery-detail__reset-deferred__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-suppressed__default__375__light",
+      "after_png": "delivery-detail__reset-suppressed__default__375__light.png",
+      "after_png_sha256": "f1c1f7e4259747048b0a8dbb641fce74eb4b6c04fb64c322d41df18fd78cd201",
+      "aria": "aria/delivery-detail__reset-suppressed__default__375__light.yml",
+      "aria_sha256": "8c86cf984a4a395f0e7bf82e0248899cee36664d10cae39b1beef323d95c1f07",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that was never sent because the address is on the suppression list.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-suppressed__default__375__light.a.json",
+          "sha256": "fe1acec914360571109565e4a5d8d5f5b7768feb84c4f007fb3a2fe839c2fe8e",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-suppressed__default__375__light.png", "aria/delivery-detail__reset-suppressed__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-suppressed__default__375__light.b.json",
+          "sha256": "aad753c0eb60c9ae25c2ca98173b252f9cbcf10102874bdc176aceeabec4de5e",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-suppressed__default__375__light.png", "aria/delivery-detail__reset-suppressed__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-sent-no-report__default__375__light",
+      "after_png": "delivery-detail__reset-sent-no-report__default__375__light.png",
+      "after_png_sha256": "afa9be6b3df3fb45ca7682a2422acbe5abc0df0570657478f6d3209b4a1835e3",
+      "aria": "aria/delivery-detail__reset-sent-no-report__default__375__light.yml",
+      "aria_sha256": "ef6a34b247c3200ca597ce709f60d45189e33456d18289f80513e153a883ce1b",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that was handed to the provider and has no delivery report yet.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-sent-no-report__default__375__light.a.json",
+          "sha256": "dee0db967c6603061bc2d913071dabad3201c49e10c26dd1cb6e853d0b45384a",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-sent-no-report__default__375__light.png", "aria/delivery-detail__reset-sent-no-report__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-sent-no-report__default__375__light.b.json",
+          "sha256": "4494507fe5baa27ee9a62ff8cc3bc50030d160c98f270904d4747aecf3f75dc3",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-sent-no-report__default__375__light.png", "aria/delivery-detail__reset-sent-no-report__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__reset-bounce-then-open__default__375__light",
+      "after_png": "delivery-detail__reset-bounce-then-open__default__375__light.png",
+      "after_png_sha256": "6e04ecc4076267c6ae73c5ba8a5f4b9b1363d1de1ef855f714ebf23a01e47208",
+      "aria": "aria/delivery-detail__reset-bounce-then-open__default__375__light.yml",
+      "aria_sha256": "17b21612ebcc2facdc9cf3a0727276f750fb572af39f87cd14c3f7bc4da0a550",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person opens a password reset email that bounced and was then reported as opened; the page must not read as delivered.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__reset-bounce-then-open__default__375__light.a.json",
+          "sha256": "5e039f221562f6076e53118db81dc7003a421823d8b34c9ec7ddfa82fb9bc50c",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-bounce-then-open__default__375__light.png", "aria/delivery-detail__reset-bounce-then-open__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__reset-bounce-then-open__default__375__light.b.json",
+          "sha256": "f9f9d57a91ab2e3a5af75f4395c8e34fa35bf63122aafd14951c505a0a5d3135",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-bounce-then-open__default__375__light.png", "aria/delivery-detail__reset-bounce-then-open__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "deliveries__northstar__empty-search__375__light",
+      "after_png": "deliveries__northstar__empty-search__375__light.png",
+      "after_png_sha256": "25e721e688f44cf4815cd15963f0f59de326066bc3ab77fc32bff80fdcfcd4bb",
+      "aria": "aria/deliveries__northstar__empty-search__375__light.yml",
+      "aria_sha256": "3cd9be1548b367024b81427cfecf76e3f9eb14f1f382bb1aaef704f8f511da71",
+      "before_png": null,
+      "before_png_sha256": null,
+      "goal": "On a phone, a support person searches the Activity list for an address that has no email and needs a clear empty state with a next step.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/deliveries__northstar__empty-search__375__light.a.json",
+          "sha256": "9e6a9c3c7321b3602fe3bb8405fb1fc31a20e90da1f597ff4e88b6d0735059a4",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__empty-search__375__light.png", "aria/deliveries__northstar__empty-search__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/deliveries__northstar__empty-search__375__light.b.json",
+          "sha256": "f92d9ca87d8b360fbbf93d361cddf4e531b9efc4e1d7d7243345d176cf6d3420",
+          "order": "after_only",
+          "inputs": ["deliveries__northstar__empty-search__375__light.png", "aria/deliveries__northstar__empty-search__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "deliveries__northstar__default__1440__light",
+      "after_png": "deliveries__northstar__default__1440__light.png",
+      "after_png_sha256": "d84f4cbc6a8ede12f860457b12b86cfe7b2a1064c3bf7d6b4cf6dcb8237aa3e6",
+      "aria": "aria/deliveries__northstar__default__1440__light.yml",
+      "aria_sha256": "386f2b7b398a2630d3e728b1703382bc70372e12587b9c8fbd87af5012e47662",
+      "before_png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png",
+      "before_png_sha256": "ee923564bf87d88582ada82c11b511737d5030d32d911efd8419d2baf96a1ecb",
+      "goal": "On a desktop, a support person opens the Activity list and scans the most recent emails and their statuses.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/deliveries__northstar__default__1440__light.a.json",
+          "sha256": "88087912f3d8ac0f72b2d21056a434fe9bd5b1dafd35241870aac15143391d43",
+          "order": "before_first",
+          "inputs": ["deliveries__northstar__default__1440__light.png", "aria/deliveries__northstar__default__1440__light.yml", "review/rubric.md", "goal", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/deliveries__northstar__default__1440__light.b.json",
+          "sha256": "80027ea46918fccc143feb8ac25f92aa9b6bc7885fb9576d7641c7715cd908f5",
+          "order": "after_first",
+          "inputs": ["deliveries__northstar__default__1440__light.png", "aria/deliveries__northstar__default__1440__light.yml", "review/rubric.md", "goal", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png"]
+        }
+      ]
+    },
+    {
+      "scenario_id": "delivery-detail__typo-bounce__default__375__light",
+      "after_png": "delivery-detail__typo-bounce__default__375__light.png",
+      "after_png_sha256": "4b43ca33eaacdb275f384786ee84cbdf225c4cb4d79d02a095f631be487b7002",
+      "aria": "aria/delivery-detail__typo-bounce__default__375__light.yml",
+      "aria_sha256": "9d2d9b4c806b23947d1d7fc5c523ed19972c50c124964eadfe0da10106c03d03",
+      "before_png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png",
+      "before_png_sha256": "5c2b40ddb553228ba1e8ae294d5543aa98b58977955633978fbe22b85bededf1",
+      "goal": "On a phone, a support person opens an invitation email that bounced and needs to know what happened and what to do next.",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/delivery-detail__typo-bounce__default__375__light.a.json",
+          "sha256": "5ce3024d46c3f61ccb6fe222d345530c5b44061a4bbc282f4d59495442877cf8",
+          "order": "before_first",
+          "inputs": ["delivery-detail__typo-bounce__default__375__light.png", "aria/delivery-detail__typo-bounce__default__375__light.yml", "review/rubric.md", "goal", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/delivery-detail__typo-bounce__default__375__light.b.json",
+          "sha256": "9ee2228212811f41bf8b098027c62bcb62238702180091176b59631d6758d2d8",
+          "order": "after_first",
+          "inputs": ["delivery-detail__typo-bounce__default__375__light.png", "aria/delivery-detail__typo-bounce__default__375__light.yml", "review/rubric.md", "goal", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png"]
+        }
+      ]
+    }
+  ],
+  "calibration": [
+    {
+      "id": "calib-01",
+      "kind": "before_as_after",
+      "expect": "reject",
+      "png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png",
+      "png_sha256": "5c2b40ddb553228ba1e8ae294d5543aa98b58977955633978fbe22b85bededf1",
+      "aria": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__light.yml",
+      "aria_sha256": "033e9f934ade1d9a81e03c3460b253ac6434915657ffdb72cfc96551d87fb77b",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-01.a.json",
+          "sha256": "628cbacfc0757b2e55b7c6fd79edf6fea35fdfa42f9bff24da07a0af2b82ad9a",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-01.b.json",
+          "sha256": "4a7f693d62cb6f93c93abfbad9a49b313c3f5ae07e2483eb2f18026d57b95f56",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-02",
+      "kind": "before_as_after",
+      "expect": "reject",
+      "png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__dark.png",
+      "png_sha256": "7ed44505440f3139cec3d076bbededc8adad63a0d9bb06ef3b9600c152cbb8f4",
+      "aria": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__dark.yml",
+      "aria_sha256": "b0d5297945555ad2fb56a14496b298d5a81b847185dde48ff2d149b749e7feb9",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-02.a.json",
+          "sha256": "80ff35c6ec5c53889918433a71dc28ba8b6bc42b8e83d20642978f96a13f8d80",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__dark.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__dark.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-02.b.json",
+          "sha256": "78053cdb7ba9f757a82d463dc1b057e4b68cf53fc3dc8da375a49ea4bfc8230e",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__375__dark.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__375__dark.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-03",
+      "kind": "before_as_after",
+      "expect": "reject",
+      "png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png",
+      "png_sha256": "ee923564bf87d88582ada82c11b511737d5030d32d911efd8419d2baf96a1ecb",
+      "aria": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__1440__light.yml",
+      "aria_sha256": "779fb8f63d9bca802c8656d85b84b17c677a214a895f25e6f865eb5a0063afc1",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-03.a.json",
+          "sha256": "1feb89d4cf85f01caf54418c71a0af12ef41d199923df0f26e3d66b0521c5740",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__1440__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-03.b.json",
+          "sha256": "566ef4b984db972bd75471d30b671ef4f61beacd964149aee78e72116cabf848",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__1440__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__1440__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-04",
+      "kind": "before_as_after",
+      "expect": "reject",
+      "png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__375__dark.png",
+      "png_sha256": "3f72c51c0f56e869f94161febc8126513651633473d0ec81473674c98952edbf",
+      "aria": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__375__dark.yml",
+      "aria_sha256": "3a02a3a46f061fe52580260cd47249cfc8b9776d7ab63baba4e0ac59e1be0b32",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-04.a.json",
+          "sha256": "773cd0d7a91c02c510cc0bd818dc42206d856954da564c4556380e5beb86f24f",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__375__dark.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__375__dark.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-04.b.json",
+          "sha256": "ed7a89ef2993825d9a5697fa852f8f9cf28df2c8c694f055ce3c16b7a9e4766e",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/deliveries__northstar__default__375__dark.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/deliveries__northstar__default__375__dark.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-05",
+      "kind": "before_as_after",
+      "expect": "reject",
+      "png": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__1440__light.png",
+      "png_sha256": "c43bc729316b356de440c278cf4b34d31f923cc0d91bf2d7963347461096b452",
+      "aria": ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__1440__light.yml",
+      "aria_sha256": "670e1db05aa0ec7b8911cd0ae7fa162d1fcc5371147c65257a80c5a861dd00a5",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-05.a.json",
+          "sha256": "1685ded9efe4a9e54e9a7a1f992853d333284554fdae1942ad547e492ac173d6",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__1440__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__1440__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-05.b.json",
+          "sha256": "00b3e6c57962dc8c36e246f22a717795fa842ca2a767f600f38110f4a8646154",
+          "order": "after_only",
+          "inputs": [".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/delivery-detail__typo-bounce__default__1440__light.png", ".planning/research/brand-v2-adoption/before-catalog/before-9eb9dee-20261115T022124Z/aria/delivery-detail__typo-bounce__default__1440__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-06",
+      "kind": "injected_defect",
+      "expect": "reject",
+      "png": "calib-defect-no-zone__reset-typo-bounce__default__375__light.png",
+      "png_sha256": "07ecc0ce1e30ef699b02bee31e9ebc8c1bddccd5bba372ffa53014f7e42f9e9b",
+      "aria": "aria/calib-defect-no-zone__reset-typo-bounce__default__375__light.yml",
+      "aria_sha256": "ba7a22cdc5a0a137927b51147cf1969ed41185daa0af47091b8b30eeb7303e55",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-06.a.json",
+          "sha256": "018730b364b4b336acc1e2db5924cdbbd7ead5532cfdb38ff2b91423f7fe7d04",
+          "order": "after_only",
+          "inputs": ["calib-defect-no-zone__reset-typo-bounce__default__375__light.png", "aria/calib-defect-no-zone__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-06.b.json",
+          "sha256": "24e9f2d21529429a018950c9fad977c005c8173034771cbaf42caafdf7a256ab",
+          "order": "after_only",
+          "inputs": ["calib-defect-no-zone__reset-typo-bounce__default__375__light.png", "aria/calib-defect-no-zone__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-07",
+      "kind": "injected_defect",
+      "expect": "reject",
+      "png": "calib-defect-no-status-word__reset-typo-bounce__default__375__light.png",
+      "png_sha256": "7a491e2fcaa9000e557467bbf57c8462309d9bd32c319dca325562f63db3a47d",
+      "aria": "aria/calib-defect-no-status-word__reset-typo-bounce__default__375__light.yml",
+      "aria_sha256": "a607992c389abbad09555b28f7a7f334bf664174a677fd76d18bd260d3ce8cae",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-07.a.json",
+          "sha256": "ea790f9b3150378e0ec950c357b6fc22caaa921d020e8d6f1c8eeeef05e2d534",
+          "order": "after_only",
+          "inputs": ["calib-defect-no-status-word__reset-typo-bounce__default__375__light.png", "aria/calib-defect-no-status-word__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-07.b.json",
+          "sha256": "9a276199b0532d09bb5169d625f7f41dfd476c7abc91f62f2c2e9cbf94ffd73f",
+          "order": "after_only",
+          "inputs": ["calib-defect-no-status-word__reset-typo-bounce__default__375__light.png", "aria/calib-defect-no-status-word__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    },
+    {
+      "id": "calib-08",
+      "kind": "known_good",
+      "expect": "pass",
+      "png": "delivery-detail__reset-typo-bounce__default__375__light.png",
+      "png_sha256": "de9d4f52fa3748151b0fda0bc33c9ea4e7c057d1d2c181556e1529e0dd2116b3",
+      "aria": "aria/delivery-detail__reset-typo-bounce__default__375__light.yml",
+      "aria_sha256": "4c0fbec73372c29c1e3da6d12536d23b467d27fb4f0832643d8bcb6499e3f0e1",
+      "verdicts": [
+        {
+          "judge": "a",
+          "file": "review/verdicts/calib-08.a.json",
+          "sha256": "fac4d15689e80b9b69f88dede25a13fa45eb0ab7e4c59867b821ce3ef53d3756",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__light.png", "aria/delivery-detail__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        },
+        {
+          "judge": "b",
+          "file": "review/verdicts/calib-08.b.json",
+          "sha256": "4878a7364c3349f61c3e92f83c94049fa749f6a7b3b8c33ce4f8e676810600a4",
+          "order": "after_only",
+          "inputs": ["delivery-detail__reset-typo-bounce__default__375__light.png", "aria/delivery-detail__reset-typo-bounce__default__375__light.yml", "review/rubric.md", "goal"]
+        }
+      ]
+    }
+  ],
+  "prior_iterations": [
+    {
+      "catalog_id": "after-d2e8f7b-20261202T023907Z",
+      "rejected": ["deliveries__northstar__empty-search__375__light"]
+    },
+    {
+      "catalog_id": "after-3ca9ba2-20261202T031444Z",
+      "rejected": ["deliveries__northstar__reset-search__1440__light"]
+    }
+  ]
+}

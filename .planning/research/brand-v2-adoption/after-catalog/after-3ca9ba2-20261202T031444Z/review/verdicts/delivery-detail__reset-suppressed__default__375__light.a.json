@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-suppressed__default__375__light",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 3:03 AM UTC",
+      "screenshot_region": "Updated value and event timeline card timestamp"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "region \"Not sent\":",
+      "screenshot_region": "verdict block at top, and the small badge under the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Remove this address from the suppression list if it should receive email, then trigger the email from your app again.",
+      "screenshot_region": "Next step in verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: Every email your app sent, one row per delivery.",
+      "screenshot_region": "page heading area and Account/Provider/Mailer labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Not sent: nothing was sent. This address is on your suppression list.\"",
+      "screenshot_region": "top of the page, verdict card directly under the heading"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Reason: hard bounce.\"",
+      "screenshot_region": "verdict block reason line and Current suppression card"
+    }
+  ],
+  "reasons": "The Not sent verdict, with a mark, the word, one sentence and a next step, sits at the top of the phone view, above the evidence and the timeline. Every time shown ends in UTC. The wording is calm and plain. The stated cause, hard bounce, matches the recorded suppression reason, and the page makes no retry promise."
+}

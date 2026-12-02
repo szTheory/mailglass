@@ -1,0 +1,33 @@
+{
+  "scenario_id": "calib-01",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Nov 15, 2026, 2:04 AM",
+      "screenshot_region": "Updated field and the two timeline card timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "button \"Bounced\"",
+      "screenshot_region": "red status badge under the subject heading"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": false,
+      "evidence_quote": "heading \"Deliveries\" [level=1]",
+      "screenshot_region": "page heading, plus the Mailable label in the details list"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": false,
+      "evidence_quote": "Open the delivery to inspect the bounce reason.",
+      "screenshot_region": "summary text under the status badge, and the timeline Bounced card"
+    }
+  ],
+  "reasons": "The status badge says \"Bounced\", which is not one of the five allowed status words. Every time is shown with no time zone, for example \"Nov 15, 2026, 2:04 AM\". The page uses \"Deliveries\" and \"Mailable\" instead of Activity and Mailer. It also gives no clear next step: the text sends the reader to open the delivery they are already viewing, and \"Reason: Invalid\" is unexplained, so a support person can't tell what to do about the bounce."
+}

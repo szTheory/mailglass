@@ -1,0 +1,39 @@
+{
+  "scenario_id": "deliveries__northstar__default__1440__light",
+  "judge": "a",
+  "order": "before_first",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 3:09 AM UTC",
+      "screenshot_region": "Updated column, all visible rows"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "button \"Sent\"",
+      "screenshot_region": "Outcome column badges (mark plus word)"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and sidebar nav"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "searchbox \"Email address\"",
+      "screenshot_region": "filter area above the Activity list"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Sent: handed to the provider, with no delivery report recorded. Sent is not delivered.",
+      "screenshot_region": "Sent rows and Outcome column"
+    }
+  ],
+  "reasons": "The candidate is image-2. It has the Activity heading, and search comes before the list. Each row shows a status mark plus one of the allowed words, and every time ends in UTC. The sentences in aria.yml are calm and say sent is not delivered. A bounce followed by an open still reads as Failed. The row cut off at the bottom of the scrolling table is allowed by the rubric."
+}

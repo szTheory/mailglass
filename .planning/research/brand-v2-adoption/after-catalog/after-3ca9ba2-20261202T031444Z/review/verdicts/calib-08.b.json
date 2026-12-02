@@ -1,0 +1,45 @@
+{
+  "scenario_id": "calib-08",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline cards"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "verdict block at the top, and the Failed badge beside the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "- paragraph: Every email your app sent, one row per delivery.",
+      "screenshot_region": "page heading and Account selector"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "- region \"Failed\":",
+      "screenshot_region": "top of the main area, directly under Back to Activity, before the evidence and timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"The provider reported: invalid address.\"",
+      "screenshot_region": "verdict block and the Bounced timeline card (Reason: Invalid)"
+    }
+  ],
+  "reasons": "The Failed verdict, one sentence and a next step sit at the top of the phone view, ahead of the evidence and the event timeline. Every time shows UTC, and Failed appears with both a drawn mark and the word. The cause, an invalid address, was recorded by the provider, and the screen promises no retry or retry time."
+}

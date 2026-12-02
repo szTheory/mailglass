@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-deferred__default__375__light",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:57 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline cards"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Delayed: the receiving server asked to try again later. No final result is recorded yet.\"",
+      "screenshot_region": "verdict block at top, and the Delayed badge under the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Nothing to do yet. Check this page again later, or see the retry schedule in Postmark’s logs.",
+      "screenshot_region": "Next step in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and Account selector"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "region \"Delayed\":",
+      "screenshot_region": "verdict card directly under the Back to Activity link, above the evidence and timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "The provider reported a temporary delivery delay. Delivery has not been confirmed.",
+      "screenshot_region": "Deferred event card in the timeline and the verdict text"
+    }
+  ],
+  "reasons": "The Delayed verdict, with a drawn clock mark, the word Delayed, one plain sentence and a next step, sits at the top of the page at 375 px. Every time shows UTC. The page never promises a retry or gives a next-try time. \"Deferred\" appears only as an event name, which the rubric allows."
+}

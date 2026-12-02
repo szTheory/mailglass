@@ -1,0 +1,33 @@
+{
+  "scenario_id": "calib-05",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Nov 15, 2026, 2:04 AM",
+      "screenshot_region": "Updated field and event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "button \"Bounced\"",
+      "screenshot_region": "red badge beside the subject heading"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": false,
+      "evidence_quote": "heading \"Deliveries\" [level=1]",
+      "screenshot_region": "page heading and sidebar navigation"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": false,
+      "evidence_quote": "The provider reported that this message could not be delivered. Open the delivery to inspect the bounce reason.",
+      "screenshot_region": "verdict area under the subject"
+    }
+  ],
+  "reasons": "The visible times (for example Nov 15, 2026, 2:04 AM) show no time zone. The status badge reads \"Bounced\", which is not one of the five status words. The page calls the list \"Deliveries\" and the module \"Mailable\" instead of Activity and Mailer. The verdict tells the reader to open the delivery they are already viewing, and it gives no clear next step."
+}

@@ -1,0 +1,39 @@
+{
+  "scenario_id": "deliveries__northstar__reset-search__375__dark",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated line in the row card, bottom of the page"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "'button \"Failed. Latest: Bounced\"': \"Failed Latest: Bounced\"",
+      "screenshot_region": "Status badge in the row, with a drawn mark and the word Failed"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "searchbox \"Email address\": pw-typo-bounce@northstar.example",
+      "screenshot_region": "Search field above the Activity list, then the single row below it"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "Page heading and the Account selector"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Failed: it bounced. The provider reported it couldn't deliver this email.",
+      "screenshot_region": "Failed row, with the status badge and the Latest: Bounced line"
+    }
+  ],
+  "reasons": "The search field comes before the list. The one matching row shows a drawn Failed mark with the word, and the cause (a bounce) is a recorded event. The time ends in UTC, the page uses the product words (Activity, Account, provider), and it makes no retry promise or other unsupported claim."
+}

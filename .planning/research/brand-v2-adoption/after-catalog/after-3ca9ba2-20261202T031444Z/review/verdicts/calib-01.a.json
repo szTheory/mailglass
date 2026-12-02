@@ -1,0 +1,33 @@
+{
+  "scenario_id": "calib-01",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Nov 15, 2026, 2:04 AM",
+      "screenshot_region": "Updated field in the summary card, and the timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "button \"Bounced\"",
+      "screenshot_region": "red status badge under the subject heading"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": false,
+      "evidence_quote": "heading \"Deliveries\" [level=1]",
+      "screenshot_region": "page heading, the Deliveries tab, and the Mailable label"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": false,
+      "evidence_quote": "Open the delivery to inspect the bounce reason.",
+      "screenshot_region": "text under the Bounced badge"
+    }
+  ],
+  "reasons": "The status badge reads \"Bounced\", which is not one of the five status words (Sent, Delivered, Delayed, Failed, Not sent). Every time, such as \"Nov 15, 2026, 2:04 AM\", is missing a time zone. The screen also uses \"Deliveries\" and \"Mailable\" instead of Activity and Mailer. The only next step tells the reader to open the delivery they are already viewing, so it gives no real action for a support person."
+}

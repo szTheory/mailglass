@@ -1,0 +1,258 @@
+- banner:
+  - img "mailglass"
+  - group "Appearance":
+    - radio "System"
+    - text: System
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
+- complementary:
+  - navigation "mailglass sections":
+    - group "Account":
+      - group: Account Northstar Logistics
+      - text: northstar
+      - link "Health":
+        - /url: /ops/mail?tenant_id=northstar
+      - link "Activity":
+        - /url: /ops/mail?tenant_id=northstar&view=deliveries
+      - link "Inbound":
+        - /url: /ops/mail/inbound?tenant_id=northstar
+      - text: Applies to Health, Activity and Inbound.
+    - link "Preview":
+      - /url: /dev/mail?return_surface=deliveries&return_tenant_id=northstar
+    - paragraph: Not tied to an Account
+- main:
+  - heading "Activity" [level=1]
+  - paragraph: Every email your app sent, one row per delivery.
+  - status: 26 emails match
+  - text: Email address
+  - button "Help for Email address"
+  - text: Also matches subjects.
+  - searchbox "Email address"
+  - text: Time window
+  - button "Help for Time window"
+  - text: Show emails with activity during this period.
+  - combobox "Time window":
+    - option "Last 24 hours"
+    - option "Last 7 days" [selected]
+    - option "Last 30 days"
+  - button "More filters"
+  - paragraph: 12 emails need attention
+  - button "Help for Needs attention"
+  - text: Emails that failed, were delayed, or were not sent because the address is suppressed. Open a delivery to see what was recorded. Counts include all matching results.
+  - complementary:
+    - heading "Activity 26 emails" [level=2]: Activity (26)
+    - region "Delivery records":
+      - table:
+        - rowgroup:
+          - row "Recipient / Subject Outcome Provider Updated":
+            - columnheader "Recipient / Subject"
+            - columnheader "Outcome"
+            - columnheader "Provider"
+            - columnheader "Updated"
+        - rowgroup:
+          - 'row "Open delivery for ops@northstar.example Not sent. Latest: Suppressed Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next. SENDGRID Copy Dec 2, 2026, 3:09 AM UTC (copies the exact UTC value 2026-12-02 03:09:59.000000 UTC)"':
+            - cell "Open delivery for ops@northstar.example":
+              - button "Open delivery for ops@northstar.example": ops@northstar.example INC-4421 is monitoring Incident update
+            - 'cell "Not sent. Latest: Suppressed Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next."':
+              - 'button "Not sent. Latest: Suppressed"': "Not sent Latest: Suppressed"
+              - text: "Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next."
+            - cell "SENDGRID"
+            - cell "Copy Dec 2, 2026, 3:09 AM UTC (copies the exact UTC value 2026-12-02 03:09:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 3:09 AM UTC (copies the exact UTC value 2026-12-02 03:09:59.000000 UTC)":
+                - time: Dec 2, 2026, 3:09 AM UTC
+          - 'row "Open delivery for ops@northstar.example Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next. SENDGRID Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:59.000000 UTC)"':
+            - cell "Open delivery for ops@northstar.example":
+              - button "Open delivery for ops@northstar.example": ops@northstar.example Northstar Logistics email usage reached 85% Usage alert
+            - 'cell "Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next."
+            - cell "SENDGRID"
+            - cell "Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:59.000000 UTC)":
+                - time: Dec 2, 2026, 3:06 AM UTC
+          - 'row "Open delivery for finance@northstar.example Sent Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:00.000000 UTC)"':
+            - cell "Open delivery for finance@northstar.example":
+              - button "Open delivery for finance@northstar.example": finance@northstar.example Northstar Logistics onboarding checklist Receipt paid
+            - 'cell "Sent Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next."':
+              - button "Sent"
+              - text: "Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 3:06 AM UTC (copies the exact UTC value 2026-12-02 03:06:00.000000 UTC)":
+                - time: Dec 2, 2026, 3:06 AM UTC
+          - 'row "Open delivery for pw-suppressed@northstar.example Not sent. Latest: Suppressed Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next. UNKNOWN Copy Dec 2, 2026, 3:03 AM UTC (copies the exact UTC value 2026-12-02 03:03:00.000000 UTC)"':
+            - cell "Open delivery for pw-suppressed@northstar.example":
+              - button "Open delivery for pw-suppressed@northstar.example": pw-suppressed@northstar.example Reset your password Password reset
+            - 'cell "Not sent. Latest: Suppressed Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next."':
+              - 'button "Not sent. Latest: Suppressed"': "Not sent Latest: Suppressed"
+              - text: "Not sent: sending to this recipient was blocked by a suppression rule. Select the row to see what was recorded and what to do next."
+            - cell "UNKNOWN"
+            - cell "Copy Dec 2, 2026, 3:03 AM UTC (copies the exact UTC value 2026-12-02 03:03:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 3:03 AM UTC (copies the exact UTC value 2026-12-02 03:03:00.000000 UTC)":
+                - time: Dec 2, 2026, 3:03 AM UTC
+          - 'row "Open delivery for dispatch@northstar.example Failed Failed: sending failed before a successful handoff to the provider. Select the row to see what was recorded and what to do next. UNKNOWN Copy Dec 2, 2026, 3:01 AM UTC (copies the exact UTC value 2026-12-02 03:01:00.000000 UTC)"':
+            - cell "Open delivery for dispatch@northstar.example":
+              - button "Open delivery for dispatch@northstar.example": dispatch@northstar.example Northstar Logistics weekly shipment digest Usage alert
+            - 'cell "Failed Failed: sending failed before a successful handoff to the provider. Select the row to see what was recorded and what to do next."':
+              - button "Failed"
+              - text: "Failed: sending failed before a successful handoff to the provider. Select the row to see what was recorded and what to do next."
+            - cell "UNKNOWN"
+            - cell "Copy Dec 2, 2026, 3:01 AM UTC (copies the exact UTC value 2026-12-02 03:01:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 3:01 AM UTC (copies the exact UTC value 2026-12-02 03:01:00.000000 UTC)":
+                - time: Dec 2, 2026, 3:01 AM UTC
+          - 'row "Open delivery for alex.rivera@northstar.example Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:59.000000 UTC)"':
+            - cell "Open delivery for alex.rivera@northstar.example":
+              - button "Open delivery for alex.rivera@northstar.example": alex.rivera@northstar.example Your Northstar Logistics sign-in link Magic link
+            - 'cell "Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."':
+              - button "Delivered"
+              - text: "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:59.000000 UTC)":
+                - time: Dec 2, 2026, 2:58 AM UTC
+          - 'row "Open delivery for maya.okafor@northstr.example Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:00.000000 UTC)"':
+            - cell "Open delivery for maya.okafor@northstr.example":
+              - button "Open delivery for maya.okafor@northstr.example": maya.okafor@northstr.example Welcome to Northstar Logistics, Maya Invite admin
+            - 'cell "Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:58 AM UTC (copies the exact UTC value 2026-12-02 02:58:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:58 AM UTC
+          - 'row "Open delivery for pw-deferred@northstar.example Delayed. Latest: Deferred Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:57 AM UTC (copies the exact UTC value 2026-12-02 02:57:00.000000 UTC)"':
+            - cell "Open delivery for pw-deferred@northstar.example":
+              - button "Open delivery for pw-deferred@northstar.example": pw-deferred@northstar.example Reset your password Password reset
+            - 'cell "Delayed. Latest: Deferred Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next."':
+              - 'button "Delayed. Latest: Deferred"': "Delayed Latest: Deferred"
+              - text: "Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:57 AM UTC (copies the exact UTC value 2026-12-02 02:57:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:57 AM UTC (copies the exact UTC value 2026-12-02 02:57:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:57 AM UTC
+          - 'row "Open delivery for mira.chen@northstar.example Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:56 AM UTC (copies the exact UTC value 2026-12-02 02:56:59.000000 UTC)"':
+            - cell "Open delivery for mira.chen@northstar.example":
+              - button "Open delivery for mira.chen@northstar.example": mira.chen@northstar.example Sam Rivera invited you to Northstar Logistics Invite admin
+            - 'cell "Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."':
+              - button "Delivered"
+              - text: "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:56 AM UTC (copies the exact UTC value 2026-12-02 02:56:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:56 AM UTC (copies the exact UTC value 2026-12-02 02:56:59.000000 UTC)":
+                - time: Dec 2, 2026, 2:56 AM UTC
+          - 'row "Open delivery for billing@northstar.example Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:54 AM UTC (copies the exact UTC value 2026-12-02 02:54:59.000000 UTC)"':
+            - cell "Open delivery for billing@northstar.example":
+              - button "Open delivery for billing@northstar.example": billing@northstar.example Payment action needed for Northstar Logistics Payment failed
+            - 'cell "Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:54 AM UTC (copies the exact UTC value 2026-12-02 02:54:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:54 AM UTC (copies the exact UTC value 2026-12-02 02:54:59.000000 UTC)":
+                - time: Dec 2, 2026, 2:54 AM UTC
+          - 'row "Open delivery for pw-nil-reason-bounce@northstar.example Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:51 AM UTC (copies the exact UTC value 2026-12-02 02:51:00.000000 UTC)"':
+            - cell "Open delivery for pw-nil-reason-bounce@northstar.example":
+              - button "Open delivery for pw-nil-reason-bounce@northstar.example": pw-nil-reason-bounce@northstar.example Reset your password Password reset
+            - 'cell "Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:51 AM UTC (copies the exact UTC value 2026-12-02 02:51:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:51 AM UTC (copies the exact UTC value 2026-12-02 02:51:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:51 AM UTC
+          - 'row "Open delivery for pw-bounce-then-open@northstar.example Failed. Latest: Opened Failed: it bounced. The provider reported it couldn''t deliver this email. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:47 AM UTC (copies the exact UTC value 2026-12-02 02:47:00.000000 UTC)"':
+            - cell "Open delivery for pw-bounce-then-open@northstar.example":
+              - button "Open delivery for pw-bounce-then-open@northstar.example": pw-bounce-then-open@northstar.example Reset your password Password reset
+            - 'cell "Failed. Latest: Opened Failed: it bounced. The provider reported it couldn''t deliver this email. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Opened"': "Failed Latest: Opened"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:47 AM UTC (copies the exact UTC value 2026-12-02 02:47:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:47 AM UTC (copies the exact UTC value 2026-12-02 02:47:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:47 AM UTC
+          - 'row "Open delivery for zoë.müller@northstar.example Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:45 AM UTC (copies the exact UTC value 2026-12-02 02:45:00.000000 UTC)"':
+            - cell "Open delivery for zoë.müller@northstar.example":
+              - button "Open delivery for zoë.müller@northstar.example": zoë.müller@northstar.example Your Northstar Logistics workspace is ready Invite admin
+            - 'cell "Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."':
+              - button "Delivered"
+              - text: "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:45 AM UTC (copies the exact UTC value 2026-12-02 02:45:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:45 AM UTC (copies the exact UTC value 2026-12-02 02:45:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:45 AM UTC
+          - 'row "Open delivery for pw-typo-bounce@northstar.example Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:40 AM UTC (copies the exact UTC value 2026-12-02 02:40:00.000000 UTC)"':
+            - cell "Open delivery for pw-typo-bounce@northstar.example":
+              - button "Open delivery for pw-typo-bounce@northstar.example": pw-typo-bounce@northstar.example Reset your password Password reset
+            - 'cell "Failed. Latest: Bounced Failed: it bounced. The provider reported it couldn''t deliver this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+              - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:40 AM UTC (copies the exact UTC value 2026-12-02 02:40:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:40 AM UTC (copies the exact UTC value 2026-12-02 02:40:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:40 AM UTC
+          - 'row "Open delivery for pw-sent-no-report@northstar.example Sent Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:33 AM UTC (copies the exact UTC value 2026-12-02 02:33:00.000000 UTC)"':
+            - cell "Open delivery for pw-sent-no-report@northstar.example":
+              - button "Open delivery for pw-sent-no-report@northstar.example": pw-sent-no-report@northstar.example Reset your password Password reset
+            - 'cell "Sent Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next."':
+              - button "Sent"
+              - text: "Sent: handed to the provider, with no delivery report recorded. Sent is not delivered. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:33 AM UTC (copies the exact UTC value 2026-12-02 02:33:00.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:33 AM UTC (copies the exact UTC value 2026-12-02 02:33:00.000000 UTC)":
+                - time: Dec 2, 2026, 2:33 AM UTC
+          - 'row "Open delivery for billing@northstar.example Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 2:30 AM UTC (copies the exact UTC value 2026-12-02 02:30:59.000000 UTC)"':
+            - cell "Open delivery for billing@northstar.example":
+              - button "Open delivery for billing@northstar.example": billing@northstar.example Receipt INV-2026-0601 for Northstar Logistics Receipt paid
+            - 'cell "Delivered Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."':
+              - button "Delivered"
+              - text: "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 2:30 AM UTC (copies the exact UTC value 2026-12-02 02:30:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 2:30 AM UTC (copies the exact UTC value 2026-12-02 02:30:59.000000 UTC)":
+                - time: Dec 2, 2026, 2:30 AM UTC
+          - 'row "Open delivery for queued@northstar.example Queued Queued: not handed to the provider yet. Queued is not sent, and sent is not delivered. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 1:01 AM UTC (copies the exact UTC value 2026-12-02 01:01:59.000000 UTC)"':
+            - cell "Open delivery for queued@northstar.example":
+              - button "Open delivery for queued@northstar.example": queued@northstar.example Sam Rivera invited you to Northstar Logistics Invite admin
+            - 'cell "Queued Queued: not handed to the provider yet. Queued is not sent, and sent is not delivered. Select the row to see what was recorded and what to do next."':
+              - button "Queued"
+              - text: "Queued: not handed to the provider yet. Queued is not sent, and sent is not delivered. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 1:01 AM UTC (copies the exact UTC value 2026-12-02 01:01:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 1:01 AM UTC (copies the exact UTC value 2026-12-02 01:01:59.000000 UTC)":
+                - time: Dec 2, 2026, 1:01 AM UTC
+          - 'row "Open delivery for rejected@northstar.example Failed. Latest: Rejected Failed: it was rejected. The provider rejected this email. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 1:00 AM UTC (copies the exact UTC value 2026-12-02 01:00:59.000000 UTC)"':
+            - cell "Open delivery for rejected@northstar.example":
+              - button "Open delivery for rejected@northstar.example": rejected@northstar.example Sam Rivera invited you to Northstar Logistics Invite admin
+            - 'cell "Failed. Latest: Rejected Failed: it was rejected. The provider rejected this email. Select the row to see what was recorded and what to do next."':
+              - 'button "Failed. Latest: Rejected"': "Failed Latest: Rejected"
+              - text: "Failed: it was rejected. The provider rejected this email. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 1:00 AM UTC (copies the exact UTC value 2026-12-02 01:00:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 1:00 AM UTC (copies the exact UTC value 2026-12-02 01:00:59.000000 UTC)":
+                - time: Dec 2, 2026, 1:00 AM UTC
+          - 'row "Open delivery for deferred@northstar.example Delayed. Latest: Deferred Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next. SENDGRID Copy Dec 2, 2026, 12:58 AM UTC (copies the exact UTC value 2026-12-02 00:58:59.000000 UTC)"':
+            - cell "Open delivery for deferred@northstar.example":
+              - button "Open delivery for deferred@northstar.example": deferred@northstar.example Sam Rivera invited you to Northstar Logistics Invite admin
+            - 'cell "Delayed. Latest: Deferred Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next."':
+              - 'button "Delayed. Latest: Deferred"': "Delayed Latest: Deferred"
+              - text: "Delayed: the provider reported a temporary delivery delay. Delivery has not been confirmed. Select the row to see what was recorded and what to do next."
+            - cell "SENDGRID"
+            - cell "Copy Dec 2, 2026, 12:58 AM UTC (copies the exact UTC value 2026-12-02 00:58:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 12:58 AM UTC (copies the exact UTC value 2026-12-02 00:58:59.000000 UTC)":
+                - time: Dec 2, 2026, 12:58 AM UTC
+          - 'row "Open delivery for opened@northstar.example Delivered. Latest: Opened Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next. POSTMARK Copy Dec 2, 2026, 12:56 AM UTC (copies the exact UTC value 2026-12-02 00:56:59.000000 UTC)"':
+            - cell "Open delivery for opened@northstar.example":
+              - button "Open delivery for opened@northstar.example": opened@northstar.example Receipt INV-2026-0601 for Northstar Logistics Receipt paid
+            - 'cell "Delivered. Latest: Opened Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next."':
+              - 'button "Delivered. Latest: Opened"': "Delivered Latest: Opened"
+              - text: "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read. The provider recorded an open. Open and click reports are not delivery reports. Select the row to see what was recorded and what to do next."
+            - cell "POSTMARK"
+            - cell "Copy Dec 2, 2026, 12:56 AM UTC (copies the exact UTC value 2026-12-02 00:56:59.000000 UTC)":
+              - button "Copy Dec 2, 2026, 12:56 AM UTC (copies the exact UTC value 2026-12-02 00:56:59.000000 UTC)":
+                - time: Dec 2, 2026, 12:56 AM UTC
+    - navigation "Activity pagination":
+      - text: Previous Page 1 of 2
+      - link "Next":
+        - /url: /ops/mail?page=2&tenant_id=northstar&view=deliveries&window_hours=168

@@ -1,0 +1,27 @@
+{
+  "scenario_id": "calib-06",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "Dec 2, 2026, 2:40 AM",
+      "screenshot_region": "Updated field and the two event timeline cards"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "Failed: the email did not get through.",
+      "screenshot_region": "Verdict block at top and the Failed badge beside the subject"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "The provider reported: invalid address.",
+      "screenshot_region": "Top of the page, the verdict card under the Activity heading"
+    }
+  ],
+  "reasons": "The Updated field and both timeline entries show times such as \"Dec 2, 2026, 2:40 AM\" with no time zone. That breaks R-TIME-1. The verdict (a Failed mark and word, a plain sentence and a next step) sits at the top, and the status wording is correct. The time zone breach is enough to reject."
+}

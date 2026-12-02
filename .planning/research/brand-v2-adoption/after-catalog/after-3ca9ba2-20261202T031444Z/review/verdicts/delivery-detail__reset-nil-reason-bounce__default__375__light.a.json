@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-nil-reason-bounce__default__375__light",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:51 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "verdict card at top: red Failed mark with the word, plus the Failed badge beside the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step block in the verdict card"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and Account selector"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "region \"Failed\":",
+      "screenshot_region": "verdict card directly under the page heading, above the details and the event timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: No reason was recorded for this email.",
+      "screenshot_region": "verdict card, line under the Failed sentence"
+    }
+  ],
+  "reasons": "The Failed verdict sits at the top of the phone view with a mark and the word, then the exact sentence \"No reason was recorded for this email.\" and a next step. It invents no cause and promises no retry. Every time shows UTC, and the page uses the product's words (Activity, Account, Mailer, provider)."
+}

@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-sent-no-report__default__375__light",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:33 AM UTC",
+      "screenshot_region": "Updated field and event timeline card timestamp"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "region \"Sent\":",
+      "screenshot_region": "verdict block at top, and the Sent badge beside the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check this address on the suppression list. Then look up the email in Postmark’s logs, and ask the customer to check spam.",
+      "screenshot_region": "Next step paragraph in verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and Account/Provider/Mailer labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "paragraph: Sent with Postmark. mailglass has recorded no delivery report for this email.",
+      "screenshot_region": "verdict card near top of the page, above the evidence and event timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Sent is not delivered: your app handed the email to the provider, and the receiving server has not reported accepting it.",
+      "screenshot_region": "bold sentence in verdict block"
+    }
+  ],
+  "reasons": "The verdict (Sent mark and word, one sentence, a next step) sits at the top of the page at 375 px, above the evidence and the event timeline. Every time is written with UTC. The page says plainly that sent is not delivered, makes no retry promise, and uses the product's words (Activity, Account, Mailer, provider)."
+}

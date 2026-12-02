@@ -1,0 +1,42 @@
+- banner:
+  - img "mailglass"
+  - group "Appearance":
+    - radio "System"
+    - radio "Light" [checked]
+    - radio "Dark"
+- navigation "mailglass sections":
+  - group "Account":
+    - group: Account Northstar Logistics
+    - text: northstar
+    - link "Health":
+      - /url: /ops/mail?tenant_id=northstar
+    - link "Activity":
+      - /url: /ops/mail?tenant_id=northstar&view=deliveries
+    - link "Inbound":
+      - /url: /ops/mail/inbound?tenant_id=northstar
+    - text: Applies to Health, Activity and Inbound.
+  - link "Preview":
+    - /url: /dev/mail?return_surface=deliveries&return_tenant_id=northstar
+  - paragraph: Not tied to an Account
+- main:
+  - heading "Activity" [level=1]
+  - paragraph: Every email your app sent, one row per delivery.
+  - status: No emails match the current filters
+  - text: Email address
+  - button "Help for Email address"
+  - text: Also matches subjects.
+  - searchbox "Email address": nobody@northstar.example
+  - text: Time window
+  - button "Help for Time window"
+  - text: Show emails with activity during this period.
+  - combobox "Time window":
+    - option "Last 24 hours"
+    - option "Last 7 days" [selected]
+    - option "Last 30 days"
+  - button "More filters"
+  - button "Clear filters"
+  - complementary:
+    - heading "Activity 0 emails" [level=2]: Activity (0)
+    - heading "No activity matches the current filters" [level=3]
+    - paragraph: Change or clear a filter to see more.
+    - button "Clear filters"
