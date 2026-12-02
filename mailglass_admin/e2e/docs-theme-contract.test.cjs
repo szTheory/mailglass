@@ -63,8 +63,8 @@ test("core README uses one lowercase heading, immutable theme lockups, and a sep
 
   assert.deepEqual(headings, ["# mailglass"]);
   assert.deepEqual(imageUrls, [
-    "https://raw.githubusercontent.com/szTheory/mailglass/7781b4b1ceeca940e5f892530b1cf05430b54d7c/brandbook/v2/mailglass-lockup-light.svg#gh-light-mode-only",
-    "https://raw.githubusercontent.com/szTheory/mailglass/7781b4b1ceeca940e5f892530b1cf05430b54d7c/brandbook/v2/mailglass-lockup-dark.svg#gh-dark-mode-only",
+    "https://raw.githubusercontent.com/szTheory/mailglass/969f0ee0cf34657f9aaa5076e1ea387ffc36cba0/brandbook/v2/mailglass-lockup-light.svg#gh-light-mode-only",
+    "https://raw.githubusercontent.com/szTheory/mailglass/969f0ee0cf34657f9aaa5076e1ea387ffc36cba0/brandbook/v2/mailglass-lockup-dark.svg#gh-dark-mode-only",
   ]);
   assert.match(header, /alt=["']mailglass["']/);
   assert.match(header, /See your email before it ships\. Trace it after\./);
