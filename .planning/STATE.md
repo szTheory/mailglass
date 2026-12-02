@@ -1,21 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.11
-milestone_name: Brand v2.0 Adoption
-current_phase: 182
-current_phase_name: Admin Words and Layout, One Job First
-status: in_progress
-stopped_at: null
-last_updated: "2026-11-20T04:23:18Z"
-last_activity: 2026-11-20
-last_activity_desc: Phase 182-08 stopped before cache prefetch because its controller resolved the approved patch from the wrong phase directory; no candidate was allocated
-state_head: 5ae96395792dfc8800806f20eba1d088df5a671d
+status: Awaiting next milestone
+stopped_at: "Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete"
+last_updated: "2026-12-02T05:06:45.584Z"
+last_activity: 2026-12-02
+state_head: 94b9e057eae56658fe7cdac1e81d4bdc5869a7f7
 progress:
   total_phases: 6
-  completed_phases: 3
-  total_plans: 35
-  completed_plans: 26
-  percent: 50
+  completed_phases: 6
+  total_plans: 28
+  completed_plans: 27
+milestone_name: Brand v2.0 Adoption
+current_phase: null
+current_phase_name: null
+last_activity_desc: Milestone v2.11 completed and archived
 ---
 
 # Project State
@@ -25,27 +24,25 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-17)
 
 **Core value:** Email you can see, audit, and trust before it ships.
-**Current focus:** BRADM-01, BRADM-07 and BRDOC-02 remain open. Plan 182-08's candidate-free fixtures passed, but its single cache-preflight attempt stopped before reading the cache because the controller resolved the approved patch from the wrong phase directory. No candidate was allocated; preserve the terminal receipt and do not retry. D-30 authorizes up to two additional fresh gap-closure plans (three total), with at most one fresh route per plan and no retries. Preserve Phase 182-07's old routes and favicon stop, #325, owner WIP and demo services. No merge, release, deployment, publication, or tag. Archive only after every phase and integration gate passes.
+**Current focus:** None. v2.11 is archived; next is `$gsd-new-milestone` with an owner-approved scope.
 
 > The accumulated v2.7-era context below is historical. The v2.10 audit found no blockers; its non-blocking tech debt and nine newly acknowledged deferred records remain disclosed in this state file.
 
 ## Current Position
 
-Phase: 182 (Admin Words and Layout, One Job First) — IN PROGRESS
-Plan: 182-08 is terminally blocked before cache inspection because the controller looked for the approved patch under Phase 182 instead of Phase 184; preserve the attempt and do not retry it.
-Status: Candidate-free checksum fixtures and terminal replay passed. The real offline prefetch did not run; candidate and scratch roots are absent, and no Docker or GitHub effects occurred. D-30 permits up to two additional fresh gap plans; any new route requires a new plan, controller, namespace and one-shot receipt. BRADM-01, BRADM-07 and BRDOC-02 remain open; preserve #325, Phase 182-07's old routes, favicon, owner WIP and owner-demo services.
-Last activity: 2026-11-20 — Phase 182-08 stopped at its first patch-path check; see [182-08 summary](phases/182-admin-words-and-layout-one-job-first/182-08-SUMMARY.md)
+Phase: Milestone v2.11 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-02
 
-Progress: [█████░░░░░] 50%
-
-## v2.11 Roadmap Shape
+## v2.11 Roadmap Shape (historical; shipped and archived 2026-12-02)
 
 - **Goal:** the repo's identity (words, colors, type, logo, docs assets, admin screens) matches the owner-approved brand v2.0.1 archive (zip sha256 `3bd4369e0668f89c48bc0755ec3e06be2f1aacf07446dc568b2a248d4c9d0a56`), and every identity claim is true or tested.
-- **Phases:** 179 Policy/status map/pin (BRPOL-01..05, 5 plans) → 180 Reproducible bundle + before-catalog (BRPIPE-01..03, 4) → 181 Tokens, fonts, logo (BRTOK-01..06, 4) → 182 Admin words and layout, one job first (BRADM-01..07, 7) → 183 Docs, packaging, launch prep (BRDOC-01..06, 4) → 184 bounded Admin/docs evidence closure (plans 184-01/02/04/05/06/07/08/09 blocked or consumed; 184-03 verifier-only; 184-10 is the final authorized plan and stopped before route allocation).
+- **Phases:** 179 Policy/status map/pin (BRPOL-01..05, 5 plans) → 180 Reproducible bundle + before-catalog (BRPIPE-01..03, 4) → 181 Tokens, fonts, logo (BRTOK-01..06, 4) → 182 Admin words and layout, one job first (BRADM-01..07, 8) → 183 Docs, packaging, launch prep (BRDOC-01..06, 4) → 184 bounded Admin/docs evidence closure (recovery plans 1–49 and 51–55; Plan50 is the completed independent audit).
 - **Stop line:** no new data capture or backend features. Next-retry time, provider reason text and per-mailer rollups are INSIGHT-01..03 for a later milestone. Never render "next try at…", "will retry", or cause text with a nil reason.
 - **Compatibility:** gloss, don't rename. `Mailglass.Operator.*`, `mailglass_operator_routes`, `:operator_access`, `tenant_id`, `:orphan_backlog`, telemetry names, the `Delivery.status` enum and `deliveries_path` stay. Core email defaults (`config.ex`, `theme.ex`, button colors, VML goldens) stay unchanged.
-- **Cap and WIP:** D-30 authorizes up to three fresh gap-closure plans across Phases 182–184, raising the cap to 37. Each route is one-shot; preserve #325 and the previously consumed candidate routes. Keep owner WIP; do not stage, stash, reset, format, or overwrite it.
-- **Audit status:** Phases 179–181 pass; Phases 182–184 remain `gaps_found`. #325's latest CI run is red on stale lock resolution and the idna security advisory. Plan 184-08 stopped before Docker after formatter and read-only Leex compilation gates; its route was cleaned. Plan 184-09 stopped at Core's offline resolver because the controller copied registry schema 3; its route was cleaned and not retried. Plan 184-10 stopped at `inner checksum mismatch bandit@1.15.0` before prefetch/allocation; the retained receipt cannot distinguish a validator encoding issue from a cache-record mismatch, and exact offline cache usability remains unverified.
+- **Outcome:** Phases 179-183 and 185 complete; Phase 184 (the bounded evidence-closure loop, 54 live plans) was stopped and retired 2026-11-25 and closed no requirement. 27/27 requirements; audit `passed_with_debt` at `main` 94b9e057. Merged via #331, #335, #337, #338. Nothing published; the open release proposal pre-dates #337 and #338 (see ROADMAP). Named debt: `.planning/milestones/v2.11-MILESTONE-AUDIT.md` and ROADMAP "Carried into the next milestone".
+- **Phase 184 record:** receipts and modified tracked files are uncommitted owner state in the maintainer checkout (hidden by `.git/info/exclude`); its tracked files stay at their `main` versions in `.planning/phases/184-*`. Do not resume any 184 route.
 - **Verification:** D-52 zero human UAT. Owner hand-off only for ship/no-ship, vetoing a recommended default, the trademark/counsel call before any announcement or ™ claim, and CLAUDE.md/PRODUCT.md sign-off.
 - **Commit kinds:** admin `lib`/`priv/static` changes are `feat(admin):`; docs, README, brand files and `.planning` are `docs:`/`chore:`.
 
@@ -392,6 +389,8 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 | Phase 182 P06 | 49 min | 3 tasks | 12 files |
 | Phase 183 P01 | 83m | 3 tasks | 98 files |
 | Phase 183 P03 | 28min | 2 tasks | 7 files |
+| Phase 184 P26 | unknown | 1 tasks | 18 files |
+| Phase 185 P01 | 14 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -404,6 +403,8 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 - Phase 165 added: Reconcile terminal proof and milestone archive ordering
 - Phase 167.1 inserted after Phase 167: Close gap: CTRL-02/CTRL-03 — proposal control cannot produce evidence when should_run=false (URGENT)
 - Phase 173.1 inserted after Phase 173: Address tech debt: demo auth + browser evidence (from v2.9-MILESTONE-AUDIT.md) (URGENT)
+- Phase 184 removed: Stopped and retired 2026-11-25; receipts stay local and uncommitted
+- Phase 185 added after Phase 183: Password-reset investigation in Storybook and mounted admin
 
 ### Decisions
 
@@ -793,6 +794,12 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 - [Phase 183]: Keep real generated-output checks outside default root discovery and require an explicit output root.
 - [Phase 183]: Build each package once in the existing required docs job and reuse outputs for validation.
 - [Phase 183]: Preserve the Chromium launch failure as unverified behavior; no download or second attempt.
+- [Phase 184]: A fresh plan must verify the pinned candidate commit and expected tree as local Git objects; current checkout HEAD/tree need not equal that historical base.
+- [Phase 184]: Phase 184 is stopped and retired without closing a requirement; Plans 184-56 and 182-07 are status superseded. Older Plan 56, D-66 and Cap-and-WIP text in this file is historical. — Owner agreed on 2026-11-25 that the recovery-route loop was spinning its wheels
+- [Phase 183]: BRDOC-02 keeps one browser run: a local verify_brand_docs.sh --browser pass on a clean commit; exact-candidate and same-output custody wording is dropped; it is not a CI gate — The browser sentence was added during Phase 184 scoping; one run is cheap and keeps the check
+- [Phase 185]: BRADM-01 and BRADM-07 close in Phase 185 (at most 5 plans); the other 11 open requirements close through ordinary commits and CI — Course correction: one operator job end to end, owner reviews running screens
+- [Phase 185]: 185-01: the password-reset Flow story reuses the Delivery investigation theme owner, so the pinned Storybook review-JS hash is unchanged
+- [Phase 185]: 185-01: no product screen changed; at 375x812 the verdict top measured 585.6px on both histories, so the order checkpoint was not raised
 
 ## Quick Tasks Completed
 
@@ -853,11 +860,14 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 
 ## Session Continuity
 
-Last session: 2026-11-20T04:23:18Z
+Last session: 2026-12-02T04:08:00.482Z
+Stopped at: Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete
+Resume file: None
 
-Current checkpoint: Phase 182 plan 182-08 is terminally blocked before cache inspection. Its controller referenced the approved patch at the wrong relative path; the cache prefetch never ran. A fresh D-30 plan may correct this only with a new route namespace and no reuse of 182-08 receipts or effects. Old routes remain consumed; #325, the favicon stop, owner WIP and owner-demo services remain protected.
-Stopped at: Phase 182-08 preallocation gate
-Resume file: `.planning/phases/182-admin-words-and-layout-one-job-first/182-08-SUMMARY.md`
+Previous stop: Phase 184 recovery loop, stopped by the owner-approved course correction (see .planning/V2.11-BACK-ON-TRACK.md). Older Plan 56, D-66 and Plan50-audit-status text in this file is historical.
+Current work: v2.11 re-baselined on 2026-11-25. Phase 184 is stopped and retired. #331 and #335 are merged. 14/27 requirements are complete; the other 13 are sorted in REQUIREMENTS.md.
+
+Next actor: Run /gsd-plan-phase 185. Do not run any Phase 184 route, Plan 184-56, or /gsd-execute-phase 182 or 184.
 
 ## Historical operator next steps — superseded 2026-11-02
 
@@ -884,5 +894,8 @@ Resume file: `.planning/phases/182-admin-words-and-layout-one-job-first/182-08-S
 - The unchanged default root mix test finished with 7 failures out of 2,448; baseline attribution is unknown, and it was not rerun after the owner chose preserve-and-continue. First-failure details are in `183-03-SUMMARY.md`.
 
 ### Blockers
+None
 
-- Phase 184-07 final integrated `verify_brand_docs.sh --browser` exited 134 without a final receipt. Its one-shot diagnostic was not retried. No candidate commit, hosted CI, preview, or review occurred; the 31-plan cap and route allowance are consumed. A new scoped plan/route needs owner authorization.
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

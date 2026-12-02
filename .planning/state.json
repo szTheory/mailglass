@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.11 — Brand v2.0 Adoption",
+  "milestone": "v2.11 \u2014 Brand v2.0 Adoption",
   "phases": [
     {
       "number": "179",
@@ -21,23 +21,28 @@
     {
       "number": "182",
       "name": "Admin Words and Layout, One Job First",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "183",
       "name": "Docs, Packaging and Launch Prep",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "184",
       "name": "Close Admin and docs browser evidence gaps",
       "status": "pending"
+    },
+    {
+      "number": "185",
+      "name": "Password-reset investigation, reviewed live",
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "$gsd-plan-phase 182 --gaps",
-    "label": "Plan fresh Phase 182 gap route",
-    "reason": "182-08 stopped before cache inspection on a wrong patch path. Preserve it; D-30 permits up to two additional fresh plans, each with a new one-shot route."
+    "command": "/gsd-new-milestone",
+    "label": "Start the next milestone",
+    "reason": "v2.11 is complete and archived"
   },
-  "updated_at": "2026-11-20T04:23:18Z"
+  "updated_at": "2026-12-02T05:10:00.000Z"
 }

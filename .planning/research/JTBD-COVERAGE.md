@@ -276,6 +276,10 @@ Past that point, additional work mostly serves small, non-overlapping slices:
 **Verdict:** after completed v1.2 inbound plus a golden example app, further
 JTBD expansion is mostly diminishing returns. Slow down and wait for pull.
 
+**Owner seed, not yet assessed against this map** (2026-11-25, unscheduled):
+agent-facing CLI and authenticated API for LLM agents, following these jobs and
+personas ([SEED-261125-3n1](../seeds/SEED-261125-3n1-agent-facing-cli-and-authenticated-api.md)).
+
 ---
 
 ## 6. Refresh log

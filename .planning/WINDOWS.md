@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 8
+open_count: 12
 waived_count: 9
 fixed_count: 31
-total_count: 48
-last_updated: 2026-10-09T13:38:40.425Z
+total_count: 52
+last_updated: 2026-11-22T17:59:19.384Z
 ---
 
 # Broken Windows Ledger
@@ -62,7 +62,11 @@ last_updated: 2026-10-09T13:38:40.425Z
 | 45 | 169 | deviation | mailglass_admin/lib/mailglass_admin/operator/replay_modal.ex | 141 | Changed the replay panel to an explicit 42rem max width with bounded internal scrolling after the 320px browser check found max-w-2xl rendered at 48px. | open |  | 2026-10-08T02:02:40.851Z |  |
 | 46 | 169 | deviation | mailglass_admin/e2e/flows.spec.js | 1115 | Updated replay browser expectations for the contracted close label and the next enabled focus target after a consumed review. | open |  | 2026-10-08T02:02:40.936Z |  |
 | 47 | 168 | deviation | mailglass_admin/e2e/flows.spec.js | 614 | Rendered spacing probe uses the deterministic Inbound quick-view error icon instead of the deliveries orientation icon; both validate the in-scope mt-xs utility. | waived | Accepted test-target adjustment: the Inbound quick-view icon is a deterministic rendered in-scope mt-xs sample for the operator-side computed margin criterion. | 2026-10-08T23:31:45.710Z | 2026-10-08T23:31:52.647Z |
-| 48 | 171 | skipped-test | mailglass_admin/test/mailglass_admin/voice_test.exs | 104 | Pre-existing LiveReload subscription log test remains tagged skip until persistent_term-gated logging lands. | open |  | 2026-10-09T13:38:40.425Z |  |
+| 48 | 171 | skipped-test | mailglass_admin/test/mailglass_admin/voice_test.exs | 128 | Pre-existing LiveReload subscription log test remains tagged skip until persistent_term-gated logging lands. | open |  | 2026-10-09T13:38:40.425Z |  |
+| 49 | 184 | unrun-verify | .planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-35-PLAN.md |  | Plan184-35 Task 2 frozen offline admission was withheld because Task 1 halted after the two-cycle cap; no reservation was claimed. | open |  | 2026-11-22T16:56:36.034Z |  |
+| 50 | 184 | unrun-verify | .planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-35-PLAN.md |  | Plan184-35 Task 3 candidate route was withheld because fresh candidate-free offline admission was never reached. | open |  | 2026-11-22T16:56:36.151Z |  |
+| 51 | 184 | unrun-verify | .planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-36-PLAN.md |  | Plan184-36 frozen cheap checks, independent source review, seal, offline suite, and candidate-free admission were withheld after the reservation worker stopped at asdf-current-nodejs. | open |  | 2026-11-22T17:59:15.437Z |  |
+| 52 | 184 | unrun-verify | .planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-36-PLAN.md |  | Plan184-36 candidate Admin/docs browser evidence, external concurrent-render check, hosted CI, and isolated preview were withheld because fresh candidate-free admission was not reached. | open |  | 2026-11-22T17:59:19.384Z |  |
 
 ````json
 [
@@ -646,13 +650,65 @@ last_updated: 2026-10-09T13:38:40.425Z
     "kind": "skipped-test",
     "phase": "171",
     "file": "mailglass_admin/test/mailglass_admin/voice_test.exs",
-    "line": 113,
+    "line": 128,
     "description": "Pre-existing LiveReload subscription log test remains tagged skip until persistent_term-gated logging lands.",
     "status": "open",
     "reason": "",
     "recorded_at": "2026-10-09T13:38:40.425Z",
     "resolved_at": null,
     "milestone": "v2.9"
+  },
+  {
+    "id": 49,
+    "kind": "unrun-verify",
+    "phase": "184",
+    "file": ".planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-35-PLAN.md",
+    "line": null,
+    "description": "Plan184-35 Task 2 frozen offline admission was withheld because Task 1 halted after the two-cycle cap; no reservation was claimed.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-22T16:56:36.034Z",
+    "resolved_at": null,
+    "milestone": "v2.11"
+  },
+  {
+    "id": 50,
+    "kind": "unrun-verify",
+    "phase": "184",
+    "file": ".planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-35-PLAN.md",
+    "line": null,
+    "description": "Plan184-35 Task 3 candidate route was withheld because fresh candidate-free offline admission was never reached.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-22T16:56:36.151Z",
+    "resolved_at": null,
+    "milestone": "v2.11"
+  },
+  {
+    "id": 51,
+    "kind": "unrun-verify",
+    "phase": "184",
+    "file": ".planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-36-PLAN.md",
+    "line": null,
+    "description": "Plan184-36 frozen cheap checks, independent source review, seal, offline suite, and candidate-free admission were withheld after the reservation worker stopped at asdf-current-nodejs.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-22T17:59:15.437Z",
+    "resolved_at": null,
+    "milestone": "v2.11"
+  },
+  {
+    "id": 52,
+    "kind": "unrun-verify",
+    "phase": "184",
+    "file": ".planning/phases/184-close-admin-and-docs-browser-evidence-gaps/184-36-PLAN.md",
+    "line": null,
+    "description": "Plan184-36 candidate Admin/docs browser evidence, external concurrent-render check, hosted CI, and isolated preview were withheld because fresh candidate-free admission was not reached.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-11-22T17:59:19.384Z",
+    "resolved_at": null,
+    "milestone": "v2.11"
   }
 ]
 ````

@@ -1,5 +1,42 @@
 # Milestones
 
+## v2.11 Brand v2.0 Adoption (Shipped: 2026-12-02)
+
+**Phases completed:** 6 phases (179, 180, 181, 182, 183, 185), 28 plans (27 with summaries; Plan 182-07 superseded). Phase 184 was stopped and retired 2026-11-25 and is not counted. GSD's generated figure (7 phases, 81 plans, 90 tasks) counted every Phase 184 recovery plan and was corrected by hand against the audit's phase list. Task counts are not recorded.
+
+**Requirements:** 27/27 complete (audit `passed_with_debt`, 2026-12-02, against `main` at `94b9e057`). Closeout type: override_closeout (open debt below disclosed, not acknowledged through the CLI; Phase 184's verification gap and debug session are retired work, not milestone scope).
+
+**Delivery:** [#331](https://github.com/szTheory/mailglass/pull/331) (`969f0ee0`), [#335](https://github.com/szTheory/mailglass/pull/335) (`224903c0`), [#337](https://github.com/szTheory/mailglass/pull/337) (`2d2ade4c`), [#338](https://github.com/szTheory/mailglass/pull/338) (`94b9e057`). Nothing was published to Hex by this milestone and no `v2.11` tag exists. Release proposal #325 pre-dates #337 and #338.
+
+**Key accomplishments:**
+- One tested atom-to-class table (26 atoms, six classes, no catch-all) and one label table that `status_badge` and `outcome_badge` now read from, bound by a source-derived universe test, a three-layer copy contract with a recorded five-step mutation run, and a DB-backed proof that "Not sent" is a pre-send block that persists nothing.
+- Brand book v2.0 pinned by full commit and zip sha256 with a four-asset manifest, proven by an offline hermetic tamper suite that names each failure cause, an advisory TLS-verified online check, and a reviewed expected-hash update procedure.
+- Honest trademark and name search record (caution, registers not checked) behind a pure fail-closed announcement gate with evidence invariants, a clock-free 30-test suite proven by eight mutations, and a 15-minute owner runbook with checked URLs.
+- BRPOL-04 now consistently identifies the owner-approved v2.0.1 archive, with a fresh offline pin/tamper result and unchanged historical records.
+- `mix mailglass_admin.assets.build --check` rebuilds the admin bundle with the pinned Tailwind 4.1.12 into a temp file and byte-compares it to the committed `priv/static/app.css`; it is the first step of the required `verify.support_contract.admin` lane, backed by a 26-case mutation-proven contract test, after a one-line `@source not inline("prose")` directive cleared the 2,260-byte drift Phase 179 copy text had introduced.
+- `<html>` is now the only element that carries the admin theme attribute: five nested owners (shell, two shell callers, the Preview html/text tab panels, two gallery specimen wrappers) were deleted, the Preview frame toggle became a `color-scheme` + `Canvas` wrapper, and a 23-case required-lane contract test counts the attribute in every dead-render document (1 for light or dark, 0 for system) and statically scans `mailglass_admin/lib` for nested owners and token re-declarations.
+- A 37-case Playwright spec now shows in a real browser that `<html>` alone owns the admin theme on five surfaces for every cookie x OS combination (computed tokens and color-scheme on the shell, pane, quick-view dialog, gallery specimen and toast equal `<html>`'s), the Preview frame backdrop paints rgb(255,255,255) or rgb(18,18,18) independent of the admin theme, and every structural, flow, gallery and persona spec that pinned a nested theme attribute was reworked to the root-owner contract; the full operator browser suite is 353 passed with one unrelated axe-cell timeout recorded, not edited.
+- An 80-capture "before" catalog (8.88 MB of PNG, aria sidecars, `manifest.json` carrying the source commit and content identities) of every current admin route and overlay on the Northstar, Fjordline and Helios fixtures plus ten delivery cases, produced by a re-runnable driver that refuses a dirty tree and a stale server, and validated in the required lane by a 48-test, mutation-proven manifest test that binds it to the repository through working-tree bytes only.
+- Brand v2.0 colours in the admin through a hand-maintained 41-role token map (39 colour + 2 logo roles) proven in all three compiled CSS blocks, plus a dependency-free WCAG 2.2 contrast contract with coverage guards and the three book `never` rules
+- Six brand v2 woff2 and three OFL texts enter the admin only through a new idempotent `brand_pin.exs extend` verb, are embedded at compile time behind a closed allow-list, drive Funnel Display / Atkinson Hyperlegible Next / Atkinson Hyperlegible Mono with `font-bold` at 600, and are proven local, listed and pinned by a static required-lane contract
+- The four rendered arrows become drawn heroicons or plain words, every rendered middle dot becomes a bullet, one AST scan proves admin lib text stays inside the 170-code-point subset of the six pinned woff2 (bound to their sha256 values), and every opacity-modified colour utility is now a contrast-checked composite or a reasoned exemption
+- The admin draws the pinned brand v2 typemark inline so it follows the page theme, ships the pinned logo and favicon byte for byte, fixes the one contrast regression the colour swap caused (daisyUI's 60% label text), proves host email defaults did not move, and regenerates the axe baseline once with no `color-contrast` rule
+- Additive core projection (bounced_at, terminal, delivered_at, complained_at, suppressed_at) so a bounce followed by an open is Failed and counted under Needs attention, plus the five brand pane marks pinned from the book zip and rendered by an attribute-only `Components.status_mark/1`.
+- Three adopter packages now ship pinned theme-aware README and ExDoc identity, enforce lowercase prose, and verify real package payloads without changing public APIs or email defaults.
+- The caution gate remains fail-closed, the v2 design handoff is ready for owner review, and the corrected favicon passes independent three-engine raster validation.
+- Three-package ExDoc verification now builds into an owned temporary root and runs behind the existing required Docs Warnings as Errors check.
+- A typo bounce now reads Failed with its recorded cause in a new Storybook Flow and in the mounted admin in a real browser (light, dark, 375px), and no retained delivery story reads as undetermined.
+
+**Known gaps and debt carried forward** (full list: `.planning/milestones/v2.11-MILESTONE-AUDIT.md`):
+- Password-reset dark and 375 px browser checks run only in the advisory Operator Browser Gate; moving them to a merge-blocking lane is the owner-chosen follow-up (Phase 185 deferred item 8).
+- Flaky Storybook theme test in Demo Browser Evidence (item 7); Full detail heading order (item 6); owner-review findings no comment asked to change (item 5); local-only issues (items 1 to 4).
+- Favicon in real Safari tab chrome unobserved; live hex.pm/HexDocs rendering of an unpublished candidate unobserved.
+- Trademark: announcement and any TM symbol stay blocked until the owner records the USPTO/TMview/WIPO register pass (record expires 2027-05-12). The social-preview upload is an owner action (`SOCIAL-UPLOAD-CHECKLIST.md`).
+- Phase 184 retired: its receipts, `.git/info/exclude` entries and modified tracked files are uncommitted owner state; its tracked files stay at their `main` versions in `.planning/phases/184-*`.
+- Pre-close `audit-open` listed 11 open items (1 debug session, 1 verification gap and 8 deferred items from Phases 184 and 185, 1 seed). None was acknowledged through the CLI, so they will resurface at the next close.
+
+---
+
 ## v2.10 UI Repairs & Faithful Storybook (Shipped: 2026-11-02)
 
 **Phases completed:** 5 phases, 76 plans, 117 tasks

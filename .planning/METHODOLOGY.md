@@ -16,7 +16,26 @@
 
 **Cheap checks before long runs:** Run the fastest relevant formatting, syntax, pin/manifest, and focused contract checks before a long suite, build, or browser process. Use their output to catch version, mount, endpoint, fixture, and port mismatches early. After a failure, inspect the failing case and its owned processes, fix the cause, then choose the narrowest retest that supplies useful evidence; do not rerun a full suite just to profile it.
 
+**Budgeted candidate preflight:** Before spending a one-shot candidate or hosted allowance, preflight the exact full checkout and exercise the real production selector/entrypoint with cheap deterministic checks. Passing synthetic fixtures does not prove the production recipe or acquisition path is runnable. Preserve the owner's exact attempt, retry, cost and plan limits; this lesson grants no extra route. The [2026-11-18 handoff cross-check](research/brand-v2-adoption/SCRYPATH-HANDOFF-VERIFICATION-20261118.md) records the v2.11 evidence, token/UI coverage, Storybook boundary and open dependency follow-up.
+
 **Judgment-tier prohibitions are not an owner hand-off (2026-10-27, Phase 175):** The GSD verifier routes every `verification: judgment` must-NOT prohibition to `human_needed` with "unverified-prohibition — human review recommended". This was the one remaining path that produced owner UAT after D-52, with eight rows in Phase 175. Copy, framing, and control prohibitions (no resend or receipt claims, no blame or policy-bypass wording, no all-clear or permanence claims, no retry pressure, no invented controls) reduce to forbidden wording or controls over a closed set of copy branches and rendered states. Author them as `verification: test` at spec/plan time. If judgment rows still appear, write a contract test that enumerates every branch and refutes each violation. Include a detector self-test against known-bad strings, and prove each prohibition red with a source mutation, then restore the source. The mutation step is required: in Phase 175 it caught a state the first pass never rendered. Template: `mailglass_admin/test/mailglass_admin/phase175_prohibition_contract_test.exs`. Then close the rows `source: automated`, run `phase uat-passed --uat-only`, and set VERIFICATION `status: passed`. Keep `judgment` only for a truly non-mechanizable constraint, and say why.
+
+## Verification Stays Smaller Than the Product
+
+**Diagnoses:** Milestones where checking scripts, receipts and recovery plans grow while user-visible work stops. v2.11 Phase 184 reached plan 56; an agent classed 41 of 49 stops as defects in the checking machinery. Sibling projects accrue, scrypath and threadline hit the same loop. Evidence, sources and how well each claim was checked: UI and brand lessons (`research/cross-project/UI-BRAND-LESSONS.md`, kept in the maintainer checkout until the owner reviews the quotes).
+
+**Owner direction (2026-11-25):** The owner agreed Phase 184 was spinning its wheels and approved the recommended course correction.
+
+**Recommends:**
+- A second consecutive plan that changes only verification code or evidence stops the work: bring the owner a plain-language choice. No "proof of the proof" without a failing user-visible defect. (scrypath `BRAND-ADOPTION-PLAYBOOK.md` S22; adopted in its v1.46 GATE-02.)
+- Use ordinary commits, one branch, one pull request and ordinary CI. No one-use routes, copied plan namespaces or immutable receipts as a precondition for retrying. After fixing a cause, retry. Owner approval is still required for publishing, merging and other outward or irreversible actions.
+- One full gate per commit; at most two fix cycles per check, then narrow it or drop it. (playbook S23, from playstead.) Each new required check states when it will be deleted. (S26.)
+- Verify only what is committed, from a clean checkout. "Preserve unrelated workspace edits" means never destroy them; it never means leaving wanted fixes outside what is verified. (threadline `RETROSPECTIVE.md:1027-1038`; playbook S25.)
+- Slice UI work by one operator job, end to end: production renderer, an ordinary state and one meaningful failure or unknown, a mounted journey, then the owner reviews the running screens and one fix pass follows. Review steers design; behaviour stays automated (D-52).
+- Stories call production components. Levels are Primitives, Patterns, Areas, Screens, Flows. A catalog row or story ID is not rendered evidence.
+- Do not start with a coverage manifest or state grid, hash-bound screenshots, a width-by-theme matrix, a second gallery or an LLM scorer.
+
+**Apply when:** Planning, executing, verifying or recovering any phase, and whenever a recovery plan is proposed.
 
 ## Decisive-By-Default Research Posture
 
