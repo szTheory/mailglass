@@ -21,11 +21,9 @@ defmodule Mailglass.BrandNameLint do
   @gettext_field ~r/^\s*(?:msgid_plural|msgid|msgstr(?:\[[^]]+\])?)\s+"((?:\\.|[^"\\])*)"\s*$/u
   @gettext_quoted_continuation ~r/^\s*"((?:\\.|[^"\\])*)"\s*$/u
 
-  # These path-specific exceptions preserve historical release text and the pending
-  # owner-approved product definition. Each exception is required to match at least one
+  # These path-specific exceptions preserve historical release text. Each exception is required to match at least one
   # current finding, so it cannot silently outlive its reason.
   @exceptions [
-    %{path: "PRODUCT.md", reason: "Canonical product brief awaits owner sign-off (BRDOC-03)."},
     %{path: "CHANGELOG.md", reason: "Release history is immutable and release-please-owned."},
     %{path: "mailglass_admin/CHANGELOG.md", reason: "Release history is immutable and release-please-owned."}
   ]

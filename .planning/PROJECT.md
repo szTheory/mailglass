@@ -10,11 +10,13 @@ It is shipped as three sibling Hex packages: `mailglass` (core), `mailglass_admi
 
 ## Current State
 
-**v2.11 Brand v2.0 Adoption completed all five phases on 2026-11-17 and is ready for milestone audit and archive.** Phase 183 passed goal-backward verification 20/20 and closed both UAT rows with automated evidence. The earlier root suite's seven failures remain recorded with baseline attribution unknown; the suite was not rerun. Phase 183 did not dispatch hosted CI or publish a package or announcement. The current trademark caution record continues to block public claims. See `.planning/STATE.md` and the v2.11 phase artifacts for the remaining evidence and boundaries.
+**v2.11 Brand v2.0 Adoption shipped and archived 2026-12-02** on `main` (through #331, #335, #337 and #338; audit `passed_with_debt`, 27/27 requirements). Nothing from v2.11 is published to Hex; the release proposal (#325) pre-dates the last two merges and publishing needs the release steps and the `hex-publish` approval. No milestone is active. The trademark caution record still blocks any announcement or TM claim until the owner records the register pass. See `.planning/STATE.md` and `.planning/milestones/v2.11-MILESTONE-AUDIT.md` for the named debt.
 
-The core value remains **email you can see, audit, and trust before it ships**. v2.11 aligned the repository's identity and adopter-facing surfaces with the pinned brand book without changing Mailglass's transactional-email focus. Next: `$gsd-complete-milestone v2.11` for the separate audit and archive; milestone completion does not authorize publication or announcement.
+The core value remains **email you can see, audit, and trust before it ships**. v2.11 aligned the repository's identity and adopter-facing surfaces with the pinned brand book without changing Mailglass's transactional-email focus. Next: `$gsd-new-milestone` with an owner-approved scope.
 
-## Current Milestone: v2.11 Brand v2.0 Adoption — all phases complete; closeout pending
+## Completed Milestone: v2.11 Brand v2.0 Adoption
+
+**Shipped and archived 2026-12-02.** Six phases (179-183 and 185; Phase 184 stopped and retired 2026-11-25) and 28 plans. 27/27 requirements validated; audit `passed_with_debt` ([v2.11-MILESTONE-AUDIT.md](milestones/v2.11-MILESTONE-AUDIT.md), [v2.11-REQUIREMENTS.md](milestones/v2.11-REQUIREMENTS.md), [v2.11-ROADMAP.md](milestones/v2.11-ROADMAP.md)). The book pin is the owner-approved v2.0.1 archive (zip sha256 `3bd4369e0668f89c48bc0755ec3e06be2f1aacf07446dc568b2a248d4c9d0a56`), which supersedes the v2.0 digest in the target list below.
 
 **Goal:** The repo's identity (words, colors, type, logo, docs assets, admin screens) matches brand book v2.0, and every identity claim is true or tested.
 
@@ -25,7 +27,9 @@ The core value remains **email you can see, audit, and trust before it ships**. 
 - Admin words and layout proven end to end on one job ("a customer says the password reset never arrived"), then rolled out, with a separate-agent design review gate.
 - README, ExDoc, Hex packaging and launch-prep docs aligned with the book; announcement and any trademark claim gated on the search result.
 
-**Stop line:** no new data capture or backend features. Needs the product cannot truthfully show today (next-retry time, provider reason text, per-mailer rollups) are filed for a later insight milestone. Cap: 5 phases, 20 plans or fewer, one open PR at a time.
+**Stop line:** no new data capture or backend features. Needs the product cannot truthfully show today (next-retry time, provider reason text, per-mailer rollups) are filed for a later insight milestone.
+
+**Carried debt:** see the ROADMAP section "Carried into the next milestone" (browser proof lane, Phase 185 deferred items, owner actions on the social preview and trademark registers, release proposal #325).
 
 **Scope source:** `.planning/research/brand-v2-adoption/MILESTONE-PROPOSAL.md` (approved by owner 2026-11-13, recommended defaults accepted).
 
@@ -257,6 +261,14 @@ Reconciliation and Closeout; and Reconcile terminal proof and milestone archive 
 - Close with a clean working state, accurate docs, no unexplained red automation, and an explicit disposition
   for every audited item.
 
+## Validated Requirements: v2.11 (SHIPPED 2026-12-02)
+
+- ✓ BRPOL-01..05, BRPIPE-01..03, BRTOK-01..06 — compatibility policy, status map, brand pin and trademark record; reproducible admin bundle; brand v2 tokens, fonts and logo — Phases 179-181.
+- ✓ BRADM-01..07 — admin words and layout, one job first; the password-reset investigation in Storybook and the mounted admin, with a separate-agent review gate — Phases 182 and 185.
+- ✓ BRDOC-01..06 — README, ExDoc, Hex packaging, design-system docs, favicon and launch prep; announcement and any TM claim stay gated on the register search — Phase 183 and #338.
+
+All 27 v2.11 requirements are validated in the archived [requirements record](milestones/v2.11-REQUIREMENTS.md). BRDOC-03's CLAUDE.md and PRODUCT.md updates were owner sign-off items, applied separately.
+
 ## Validated Requirements: v2.10 (SHIPPED 2026-11-02)
 
 - ✓ UXF-11, STORY-03–06, UIQ-05 — quiet quick-view navigation, faithful Storybook foundations, and fresh accessibility evidence — Phase 174.
@@ -269,7 +281,7 @@ All 31 v2.10 requirements are validated in the archived [requirements record](mi
 
 ## Next Milestone Goals
 
-v2.11 Brand v2.0 Adoption is the active milestone (see Current Milestone above). After it, the queue in `.planning/ROLLING-ROADMAP.md` applies: delivery-absence signal (SEED-008), then Fractal Storybook depth (SEED-009). Preserve the convergence posture: broader feature work needs concrete adopter pull or a contract gap.
+No milestone is active; v2.11 shipped 2026-12-02. The queue in `.planning/ROLLING-ROADMAP.md` applies: delivery-absence signal (SEED-008), then Fractal Storybook depth (SEED-009). Preserve the convergence posture: broader feature work needs concrete adopter pull or a contract gap.
 
 ## Validated Requirements: v2.9 (SHIPPED 2026-10-26)
 
@@ -1237,7 +1249,8 @@ This document evolves at phase transitions and milestone boundaries.
 **Release-cadence rule (added 2026-05-06 — see ROADMAP.md):** Each milestone closes with a release ceremony to Hex.pm before the next milestone implementation starts. Convention: a `Phase X.5` numbered between the last feature phase of milestone N and the first feature phase of milestone N+1 (e.g. Phase 44.5 between v1.1 and v1.2). The 4-milestone-deep gap that accumulated between `v0.3.2` and `1.0.0` (v0.5 + v0.6 + v1.0 + v1.1 all unreleased on Hex while milestone planning labels marched forward) is the failure mode this rule prevents. Milestone "shipped" status now requires both planning-archive completion AND Hex publish — not just one.
 
 ---
-*Last updated: 2026-11-17 after Phase 183 completion.*
+*Last updated: 2026-12-02 after the v2.11 milestone archive.*
+<!-- prior footer: 2026-11-17 after Phase 183 completion. -->
 <!-- prior footer: 2026-11-02 after the v2.10 milestone closeout review. -->
 <!-- prior footer: 2026-10-09 UTC after Phase 172 verification. -->
 <!-- prior footer: 2026-09-15 after Phase 165. -->

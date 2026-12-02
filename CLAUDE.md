@@ -14,7 +14,7 @@ Three sibling Hex packages, MIT, no Node toolchain anywhere:
 
 **Marketing email and multi-channel notifications are permanently out of scope.** See `.planning/PROJECT.md` Out of Scope for the full list with reasoning.
 
-**Current state (as of 2026-09-17):** v0.1 → v2.7 shipped. Current published versions `mailglass` 2.6.0 / `mailglass_admin` 2.6.0 / `mailglass_inbound` 2.3.0, published 2026-09-17 (core+admin linked; inbound on its own version line). No active milestone — v2.7 "Repository Stewardship & Operational Hygiene" shipped and archived 2026-09-15. `.planning/STATE.md` is the live source of truth for milestone/phase status — read it rather than trusting any milestone number hardcoded in this file.
+**Current state (as of 2026-12-02):** v0.1 → v2.11 shipped. Latest published versions on Hex (read from the Hex API): `mailglass` 2.7.0 / `mailglass_admin` 2.7.0 / `mailglass_inbound` 2.4.0, published 2026-10-26 (core+admin linked; inbound on its own version line). No active milestone: v2.11 "Brand v2.0 Adoption" is on `main` and archived 2026-12-02, and none of it is published to Hex yet (publishing needs the release steps and the `hex-publish` approval). `.planning/STATE.md` is the live source of truth for milestone/phase status — read it rather than trusting any milestone number hardcoded in this file.
 
 Release mechanics worth knowing before you touch them:
 
@@ -24,7 +24,7 @@ Release mechanics worth knowing before you touch them:
 - Sibling pins are **no longer exact**. Since v1.15 Phase 125 the packages carry `~>` and the Release Please linked-versions plugin locks the minor at release time, so a core bump no longer drags a paired inbound release. Any doc describing a `{:mailglass, "== <core>"}` re-pin dance is stale.
 - The old 1.5.1 recovery playbook (bot-merged release SHA gets no `ci.yml` run, so `gate-ci-green` blocks) is **obsolete** — `publish-hex.yml`'s `ensure-live-ci-runs` job handles it upstream.
 
-Brand: Phase 91 of v1.10 adopted the maintainer-approved sealed-flap brand as canonical `brandbook/` (light+dark token system, self-contained HTML book); binding brand constraints live in `.planning/milestones/v1.9-phases/87-logo-tournament/87-decision-record.md`.
+Brand: Brand v2.0 is the current identity. Its pinned source is `brandbook/v2/brand.json`, with resolved values in `brandbook/tokens.json` and `brandbook/tokens.css`; compact tooling guidance lives in `DESIGN.md`. The old HTML book and sealed-flap references are historical v1 material.
 
 ## Where to Look
 
@@ -65,15 +65,19 @@ mailglass is **clear, exact, confident (not cocky), warm (not cute), modern (not
 
 - Errors are specific and composed: "Delivery blocked: recipient is on the suppression list" — never "Oops!"
 - Documentation prefers the direct word: "preview" not "experience the full rendering lifecycle."
-- Visual palette: **Ink** #0D1B2A, **Glass** #277B96, **Ice** #A6EAF2, **Mist** #EAF6FB, **Paper** #F8FBFD, **Slate** #5C6B7A.
-- Typography: Inter (UI/body), Inter Tight (display), IBM Plex Mono (code).
-- Mobile-first responsive admin UI. NO glassmorphism, bevels, lens flares, or "literal broken glass" visuals despite the name.
+- Visual palette: light Sand #F6F1E8, White #FFFFFF, Espresso #2A1D17, Deep Glass #0A6488, Sand Line #DDD3C4 and Muted Espresso #665850; dark Roast #1D1713, Roast Surface #2A211B, Bone #F3EEEA, Bright Glass #6CC6F0, Roast Line #43372E and Muted Bone #B9ADA3.
+- Typography: Funnel Display SemiBold (600) for headings and page titles; Atkinson Hyperlegible Next (400/600) for body and interface text; Atkinson Hyperlegible Mono (400/600) for identifiers, addresses, headers and code.
+- Write the product name as `mailglass` in prose, even at the start of a sentence; `Mailglass` is reserved for Elixir module names. The tagline is “See your email before it ships. Trace it after.”
+- A delivery status is always written as a word. Its mark and color support the word; they never replace it.
+- Mobile-first responsive admin UI. No glassmorphism, bevels, lens flares, or literal broken-glass visuals.
 
-Source of truth: `brandbook/brand-book.md`.
+Source of truth: `brandbook/v2/brand.json`, `brandbook/tokens.json`, `brandbook/tokens.css` and `DESIGN.md`. `brandbook/brand-book.md` is retired v1 material.
 
 ## Domain Language (use these names, not synonyms)
 
 Borrowed verbatim from battle-tested libraries (ActionMailer, ActionMailbox, Anymail, Laravel Mailable). Source: `prompts/mailer-domain-language-deep-research.md`.
+
+These seven nouns remain the code and API vocabulary. Operator screens use the plain-language terms in `brandbook/v2/brand.json` `voice.terms`, such as “email” and “delivery timeline.”
 
 The seven irreducible nouns: **Mailable** (source-level definition), **Message** (rendered email), **Delivery** (recipient/provider-specific send record), **Event** (observed fact, past tense), **InboundMessage** (received email pre-routing), **Mailbox** (inbound handler), **Suppression** (policy record blocking future sends).
 
@@ -119,7 +123,7 @@ For any gray-area decision:
 3. **Escalate only genuinely strategic forks.** Ask the user ONLY when research leaves no clear winner AND the call is one a staff/architect engineer would personally want: ship-or-don't, license, vendor/framework lock-in that's expensive to reverse, brand/visual identity, or a public-API shape where the *project's own goals* (not ecosystem norms) decide and it could plausibly go either way. A strong idiomatic precedent settles it → research-and-lock, do not ask (even for irreversible public-API shape — see the `%InboundMessage{} :signals` precedent).
 4. **Reversibility test before asking:** if it can be added/changed later without rip-out, just pick the recommended option. When in doubt, lean toward NOT asking — "one-shot a perfect set of recommendations." A wrong call is cheaper than breaking the user's flow; they can redirect mid-execution.
 
-The fan-out lenses, the "copy beats a new dependency" rule, cheap-checks-first and the CI/release speed-win rule are in **`.planning/AUTONOMOUS-PLAYBOOK.md`** — read it in every discuss, verify, CI and release step, including `/gsd-autonomous` runs.
+The fan-out lenses, model preference for lightweight subagents, cheap-checks-first, Docker lifecycle/cleanup, and CI/release speed-win rules are in **`.planning/AUTONOMOUS-PLAYBOOK.md`** — read it in every discuss, plan, execute, verify, CI/release and milestone audit/archive step, including `/gsd-autonomous` runs.
 
 Encoded for GSD in `~/.claude/get-shit-done/USER-PROFILE.md` (advisor mode, `vendor_philosophy: opinionated` → `minimal_decisive`), in `.planning/config.json` `preferences.vendor_philosophy`, and in the user memory `feedback_research_driven_recommendations.md`. Persist multi-pass research under `.planning/research/` so it isn't regenerated.
 
@@ -137,7 +141,7 @@ Encoded for GSD in `~/.claude/get-shit-done/USER-PROFILE.md` (advisor mode, `ven
 3. Don't put PII in telemetry metadata.
 4. Don't call `Swoosh.Mailer.deliver/1` directly inside mailglass library code (use `Mailglass.Outbound.*`).
 5. Don't recover from webhook signature failures — `Mailglass.SignatureError` raises with no recovery path.
-6. Don't write to `mailglass_admin/priv/static/` without committing the rebuilt bundle (CI runs `git diff --exit-code`).
+6. Don't write to `mailglass_admin/priv/static/` without committing the rebuilt bundle; verify it with `mix mailglass_admin.assets.build --check`.
 7. Don't pattern-match errors by message string. Match the struct.
 8. Don't use `name: __MODULE__` to register singletons in library code.
 9. Don't enable open/click tracking by default. Don't enable it on auth-carrying messages, ever.
@@ -148,4 +152,4 @@ Encoded for GSD in `~/.claude/get-shit-done/USER-PROFILE.md` (advisor mode, `ven
 MIT across all sibling packages. Forever. (See PROJECT.md D-02.)
 
 ---
-*Generated: 2026-04-21 from `.planning/` artifacts. "What This Is" + "Where to Look" refreshed 2026-05-22; current-state and release mechanics reconciled 2026-09-17 to live `mailglass` 2.6.0 / `mailglass_admin` 2.6.0 / `mailglass_inbound` 2.3.0 (v2.7 shipped + archived, no active milestone).*
+*Generated: 2026-04-21 from `.planning/` artifacts. "What This Is" + "Where to Look" refreshed 2026-05-22; current-state reconciled 2026-12-02 to live `mailglass` 2.7.0 / `mailglass_admin` 2.7.0 / `mailglass_inbound` 2.4.0 (v2.11 shipped on main + archived, no active milestone); release mechanics last reconciled 2026-09-17.*

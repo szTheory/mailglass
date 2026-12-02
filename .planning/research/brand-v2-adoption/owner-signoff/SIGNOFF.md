@@ -1,8 +1,8 @@
 # Owner sign-off: brand v2 guidance
 
-**Status:** pending
+**Status:** applied 2026-12-02
 
-These paired drafts update the canonical agent and product guidance to match the owner-approved brand v2 direction. They have not been applied. `DESIGN.md` carries a temporary note while the canonical files remain on v1 values.
+These paired drafts update the canonical agent and product guidance to match the owner-approved brand v2 direction. Both were applied together on 2026-12-02 with the `STATUS` change; the patches are kept as the record of what changed. `DESIGN.md`'s temporary pending note was removed in the same pull request.
 
 ## Drafts and rationale
 

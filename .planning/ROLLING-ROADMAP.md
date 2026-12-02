@@ -31,6 +31,8 @@ Stop line: every claim the repo makes about its identity is true or tested. Anyt
 
 JTBD-COVERAGE refresh (stale since June) plus GAP-05 preference-center escape-hatch docs · custom date ranges (SEED-261010-gad) · `scripts/release.sh` driver, folded into the next release ceremony · scheduled-send wrapper (GAP-04) · SEED-005 HEEx assigns only if an adopter asks or a renderer contract change is already planned.
 
+Seed SEED-261125-3n1, 2026-11-25, unscheduled and not committed scope: agent-facing CLI and authenticated API (`.planning/seeds/SEED-261125-3n1-agent-facing-cli-and-authenticated-api.md`).
+
 ## Admin hygiene slice (schedule inside NOW or NEXT)
 
 Correctness items independent of the brand go first: `tenant_id` whitespace (blank-to-nil), `aria-selected` on delivery buttons, e2e specs overwriting frozen evidence. UI items (details-open reset, inbound load flash, iframe reload) wait until after the brand re-baseline to avoid double work.

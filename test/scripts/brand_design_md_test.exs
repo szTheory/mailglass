@@ -112,8 +112,8 @@ defmodule Mailglass.Scripts.BrandDesignMdTest do
     actual_words = Regex.split(~r/, | or /, status_line)
     assert actual_words == expected_words
 
-    assert File.read!(@status_path) == "pending\n"
-    assert design =~ "the palette, type, tagline and mark wait for owner sign-off"
+    assert File.read!(@status_path) == "applied\n"
+    refute design =~ "Pending owner sign-off"
   end
 
   test "DESIGN.md color, type, radius and spacing values resolve to the token authorities" do
@@ -260,7 +260,7 @@ defmodule Mailglass.Scripts.BrandDesignMdTest do
     assert File.exists?(@completed_todo_path)
   end
 
-  test "paired owner patches apply-check together while canonical files remain pending" do
+  test "paired owner patches are recorded as applied and match the canonical files" do
     claude = File.read!(Path.join(@repo_root, "CLAUDE.md"))
     product = File.read!(Path.join(@repo_root, "PRODUCT.md"))
 
@@ -280,7 +280,7 @@ defmodule Mailglass.Scripts.BrandDesignMdTest do
       |> Enum.filter(&(String.starts_with?(&1, "+") and not String.starts_with?(&1, "+++")))
       |> Enum.join("\n")
 
-    assert status == "pending"
+    assert status == "applied"
     assert owner_state_consistent?(status, claude, product)
     assert signoff =~ ".planning/research/brand-v2-adoption/owner-signoff/CLAUDE.md.patch"
     assert signoff =~ ".planning/research/brand-v2-adoption/owner-signoff/PRODUCT.md.patch"
@@ -293,13 +293,6 @@ defmodule Mailglass.Scripts.BrandDesignMdTest do
     for patch_path <- ["CLAUDE.md.patch", "PRODUCT.md.patch"] do
       assert signoff =~
                "https://github.com/szTheory/mailglass/blob/main/.planning/research/brand-v2-adoption/owner-signoff/#{patch_path}"
-    end
-
-    for patch <- [@claude_patch, @product_patch] do
-      {output, 0} =
-        System.cmd("git", ["-C", @repo_root, "apply", "--check", patch], stderr_to_stdout: true)
-
-      assert output == ""
     end
 
     tokens = json!("brandbook/tokens.json")
@@ -330,65 +323,10 @@ defmodule Mailglass.Scripts.BrandDesignMdTest do
     assert retired_copy =~ "IBM Plex Mono"
     assert added_patch_text =~ brand["tagline"]
 
-    temporary =
-      Path.join(System.tmp_dir!(), "brand-owner-patches-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(temporary)
-    {output, 0} = System.cmd("git", ["-C", temporary, "init", "--quiet"], stderr_to_stdout: true)
-    assert output == ""
-    File.cp!(Path.join(@repo_root, "CLAUDE.md"), Path.join(temporary, "CLAUDE.md"))
-    File.cp!(Path.join(@repo_root, "PRODUCT.md"), Path.join(temporary, "PRODUCT.md"))
-    on_exit(fn -> File.rm_rf!(temporary) end)
-
-    {output, 0} =
-      System.cmd(
-        "git",
-        [
-          "-C",
-          temporary,
-          "apply",
-          "--check",
-          @claude_patch,
-          @product_patch
-        ],
-        stderr_to_stdout: true
-      )
-
-    assert output == ""
-
-    {output, 0} =
-      System.cmd(
-        "git",
-        ["-C", temporary, "apply", @claude_patch, @product_patch],
-        stderr_to_stdout: true
-      )
-
-    assert output == ""
-
-    assert owner_state_consistent?(
-             "applied",
-             File.read!(Path.join(temporary, "CLAUDE.md")),
-             File.read!(Path.join(temporary, "PRODUCT.md"))
-           )
-
-    half_applied =
-      Path.join(System.tmp_dir!(), "brand-owner-half-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(half_applied)
-    {output, 0} = System.cmd("git", ["-C", half_applied, "init", "--quiet"], stderr_to_stdout: true)
-    assert output == ""
-    File.cp!(Path.join(@repo_root, "CLAUDE.md"), Path.join(half_applied, "CLAUDE.md"))
-    File.cp!(Path.join(@repo_root, "PRODUCT.md"), Path.join(half_applied, "PRODUCT.md"))
-    on_exit(fn -> File.rm_rf!(half_applied) end)
-
-    {output, 0} =
-      System.cmd("git", ["-C", half_applied, "apply", @claude_patch], stderr_to_stdout: true)
-
-    assert output == ""
-    half_claude = File.read!(Path.join(half_applied, "CLAUDE.md"))
-    half_product = File.read!(Path.join(half_applied, "PRODUCT.md"))
-    refute owner_state_consistent?("pending", half_claude, half_product)
-    refute owner_state_consistent?("applied", half_claude, half_product)
+    # The patches stay in the repository as the record of the sign-off. A mixed
+    # state (one canonical file on v2, the other still on v1) is never consistent.
+    refute owner_state_consistent?("applied", claude, "Mail you can see through.")
+    refute owner_state_consistent?("pending", claude, product)
   end
 
   defp read_design! do
