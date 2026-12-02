@@ -46,8 +46,6 @@ components:
     size: "20px"
 ---
 
-> **Pending owner sign-off:** the palette, type, tagline and mark wait for owner sign-off where `CLAUDE.md` or `PRODUCT.md` still differ. Follow `brandbook/v2/brand.json` and `brandbook/tokens.json`; review the paired drafts at `.planning/research/brand-v2-adoption/owner-signoff/SIGNOFF.md`.
-
 ## Overview
 
 **Two Panes, One Email.** The two panes let you see the email before it ships and inspect its delivery record after. The tagline stays beside the mark, not inside it.
