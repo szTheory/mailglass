@@ -955,7 +955,7 @@ defmodule MailglassAdmin.OperatorLive do
                           committed_search={@filter_params["search"] || ""}
                         />
                       </div>
-                      <div class="min-w-0 flex-1 md:w-56 md:flex-none">
+                      <div class="w-40 shrink-0 md:w-56 md:flex-none">
                         <FiltersForm.window_field
                           form={@filter_form}
                           window_options={@window_options}

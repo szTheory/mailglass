@@ -3424,6 +3424,29 @@ defmodule MailglassAdmin.OperatorLiveTest do
       assert has_element?(view, "#operator-filter-panel")
     end
 
+    test "Phase 185 the Time window control keeps its width and wraps instead of shrinking at 375 px",
+         %{conn: conn} do
+      insert_delivery!(last_event_type: :sent)
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+
+      wrapper =
+        view
+        |> render()
+        |> Floki.parse_document!()
+        |> Floki.find("#operator-filters > div:first-child > div")
+        |> Enum.find(&(Floki.find(&1, "#filters_window_hours") != []))
+
+      assert wrapper, "the Time window select must sit in a direct child of the filter row"
+      classes = wrapper |> Floki.attribute("class") |> hd() |> String.split()
+
+      # A flexible, shrinkable wrapper let the row squeeze the select to the word "Last",
+      # hiding which period was searched (found by the Phase 185 review gate).
+      assert "shrink-0" in classes
+      assert "w-40" in classes
+      refute "flex-1" in classes
+      refute "min-w-0" in classes
+    end
+
     test "Phase 176 More filters toggle counts committed filters only", %{conn: conn} do
       insert_delivery!(last_event_type: :sent)
 
