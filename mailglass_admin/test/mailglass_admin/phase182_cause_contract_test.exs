@@ -375,6 +375,63 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
 
   # -- matrix -----------------------------------------------------------------------------
 
+  describe "concurrent renders (BRADM-06)" do
+    @tag :phase184_34_concurrent_render
+    test "concurrent component renders keep causes attached to their own rows" do
+      parent = self()
+      barrier = make_ref()
+
+      cells = [
+        {:event, :bounced, :invalid},
+        {:event, :rejected, :spam},
+        {:event, :bounced, nil},
+        {:suppression, nil}
+      ]
+
+      workers =
+        Enum.map(cells, fn cell ->
+          Task.async(fn ->
+            send(parent, {barrier, :ready, self(), cell})
+
+            receive do
+              {^barrier, :render} -> {cell, verdict_html(cell)}
+            after
+              1_000 -> flunk("render barrier timed out")
+            end
+          end)
+        end)
+
+      ready =
+        for _ <- cells do
+          assert_receive {^barrier, :ready, pid, cell}, 1_000
+          {pid, cell}
+        end
+
+      # Release every worker only after all are parked, so the renders overlap.
+      Enum.each(ready, fn {pid, _cell} -> send(pid, {barrier, :render}) end)
+      rendered = workers |> Enum.map(&Task.await(&1, 2_000)) |> Map.new()
+
+      [first, second, no_reason_event, no_reason_suppression] = cells
+      first_cause = Copy.cause_sentence({:reject_reason, :invalid})
+      second_cause = Copy.cause_sentence({:reject_reason, :spam})
+
+      assert rendered[first] =~ first_cause
+      refute rendered[first] =~ second_cause
+      assert rendered[second] =~ second_cause
+      refute rendered[second] =~ first_cause
+
+      for cell <- [no_reason_event, no_reason_suppression] do
+        assert rendered[cell] =~ @fallback
+        refute rendered[cell] =~ first_cause
+        refute rendered[cell] =~ second_cause
+      end
+
+      Enum.each(rendered, fn {_cell, html} ->
+        assert forbidden_violations(visible_text(html)) == []
+      end)
+    end
+  end
+
   describe "matrix (BRADM-06)" do
     test "the matrix size is the product of the enumerated sizes" do
       cells = render_every_cell(fn _cell -> :ok end)

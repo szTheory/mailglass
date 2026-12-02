@@ -2,7 +2,7 @@ defmodule Mailglass.BrandDocsCheck do
   @moduledoc false
 
   @repo_root Path.expand("..", __DIR__)
-  @asset_commit "7781b4b1ceeca940e5f892530b1cf05430b54d7c"
+  @asset_commit "969f0ee0cf34657f9aaa5076e1ea387ffc36cba0"
   @packages %{
     "core" => {".", "doc"},
     "admin" => {"mailglass_admin", "mailglass_admin/doc"},

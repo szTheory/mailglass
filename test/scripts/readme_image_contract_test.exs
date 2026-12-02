@@ -23,7 +23,7 @@ defmodule Mailglass.Scripts.ReadmeImageContractTest do
 
     for replacement <- [
           {"raw.githubusercontent.com", "example.com"},
-          {"/7781b4b1ceeca940e5f892530b1cf05430b54d7c/", "/main/"},
+          {"/969f0ee0cf34657f9aaa5076e1ea387ffc36cba0/", "/main/"},
           {"mailglass-lockup-light.svg", "mailglass-lockup-other.svg"},
           {light, "../brandbook/v2/mailglass-lockup-light.svg"},
           {dark, "../brandbook/v2/mailglass-lockup-dark.svg"}
@@ -72,7 +72,7 @@ defmodule Mailglass.Scripts.ReadmeImageContractTest do
       entry = Enum.find(pin["shipped"], &(&1["to"] == path))
 
       {blob, 0} =
-        System.cmd("git", ["show", "7781b4b1ceeca940e5f892530b1cf05430b54d7c:#{path}"],
+        System.cmd("git", ["show", "969f0ee0cf34657f9aaa5076e1ea387ffc36cba0:#{path}"],
           cd: @repo_root
         )
 

@@ -6,7 +6,7 @@ const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
 const repoRoot = path.resolve(__dirname, "../..");
-const assetCommit = "7781b4b1ceeca940e5f892530b1cf05430b54d7c";
+const assetCommit = "969f0ee0cf34657f9aaa5076e1ea387ffc36cba0";
 const packageDirs = {
   core: { root: repoRoot, docs: path.join(repoRoot, "doc") },
   admin: {
