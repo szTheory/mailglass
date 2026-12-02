@@ -14,7 +14,7 @@ Three sibling Hex packages, MIT, no Node toolchain anywhere:
 
 **Marketing email and multi-channel notifications are permanently out of scope.** See `.planning/PROJECT.md` Out of Scope for the full list with reasoning.
 
-**Current state (as of 2026-09-17):** v0.1 → v2.7 shipped. Current published versions `mailglass` 2.6.0 / `mailglass_admin` 2.6.0 / `mailglass_inbound` 2.3.0, published 2026-09-17 (core+admin linked; inbound on its own version line). No active milestone — v2.7 "Repository Stewardship & Operational Hygiene" shipped and archived 2026-09-15. `.planning/STATE.md` is the live source of truth for milestone/phase status — read it rather than trusting any milestone number hardcoded in this file.
+**Current state (as of 2026-12-02):** v0.1 → v2.11 shipped. Latest published versions on Hex (read from the Hex API): `mailglass` 2.7.0 / `mailglass_admin` 2.7.0 / `mailglass_inbound` 2.4.0, published 2026-10-26 (core+admin linked; inbound on its own version line). No active milestone: v2.11 "Brand v2.0 Adoption" is on `main` and archived 2026-12-02, and none of it is published to Hex yet (publishing needs the release steps and the `hex-publish` approval). `.planning/STATE.md` is the live source of truth for milestone/phase status — read it rather than trusting any milestone number hardcoded in this file.
 
 Release mechanics worth knowing before you touch them:
 
@@ -152,4 +152,4 @@ Encoded for GSD in `~/.claude/get-shit-done/USER-PROFILE.md` (advisor mode, `ven
 MIT across all sibling packages. Forever. (See PROJECT.md D-02.)
 
 ---
-*Generated: 2026-04-21 from `.planning/` artifacts. "What This Is" + "Where to Look" refreshed 2026-05-22; current-state and release mechanics reconciled 2026-09-17 to live `mailglass` 2.6.0 / `mailglass_admin` 2.6.0 / `mailglass_inbound` 2.3.0 (v2.7 shipped + archived, no active milestone).*
+*Generated: 2026-04-21 from `.planning/` artifacts. "What This Is" + "Where to Look" refreshed 2026-05-22; current-state reconciled 2026-12-02 to live `mailglass` 2.7.0 / `mailglass_admin` 2.7.0 / `mailglass_inbound` 2.4.0 (v2.11 shipped on main + archived, no active milestone); release mechanics last reconciled 2026-09-17.*
