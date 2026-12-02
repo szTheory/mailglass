@@ -437,7 +437,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
         live(conn, operator_path(%{"tenant_id" => @tenant_id, "view" => "deliveries"}))
 
       # Clicking a row opens the Quick view (peek) over the still-mounted list —
-      # the row is highlighted behind the overlay; the heavy evidence is not loaded yet.
+      # the row is highlighted behind the overlay; the evidence is not shown yet.
       view
       |> element(".operator-deliveries-table button[phx-value-id='#{delivery.id}']")
       |> render_click()
@@ -454,7 +454,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
       quick_html = render(view)
       assert quick_html =~ ~s(data-testid="operator-quick-view")
       assert quick_html =~ ~s(aria-selected="true")
-      # Quick view is condensed: the full event timeline is deferred to Full detail.
+      # Quick view is condensed: the event timeline itself is left to Full detail.
       refute quick_html =~ "Event timeline"
 
       # "Open full detail" drills into the complete record (full width, list hidden).
@@ -3407,7 +3407,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
       refute path =~ "event="
     end
 
-    test "Phase 176 mobile Filters toggle is labelled, controls the panel and starts collapsed",
+    test "Phase 176 More filters toggle is labelled, controls the panel and starts collapsed",
          %{conn: conn} do
       insert_delivery!(last_event_type: :sent)
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
@@ -3420,11 +3420,34 @@ defmodule MailglassAdmin.OperatorLiveTest do
 
       assert Floki.attribute(toggle, "aria-controls") == ["operator-filter-panel"]
       assert Floki.attribute(toggle, "aria-expanded") == ["false"]
-      assert toggle_label(view) == "Filters"
+      assert toggle_label(view) == "More filters"
       assert has_element?(view, "#operator-filter-panel")
     end
 
-    test "Phase 176 mobile Filters toggle counts committed filters only", %{conn: conn} do
+    test "Phase 185 the Time window control keeps its width and wraps instead of shrinking at 375 px",
+         %{conn: conn} do
+      insert_delivery!(last_event_type: :sent)
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+
+      wrapper =
+        view
+        |> render()
+        |> Floki.parse_document!()
+        |> Floki.find("#operator-filters > div:first-child > div")
+        |> Enum.find(&(Floki.find(&1, "#filters_window_hours") != []))
+
+      assert wrapper, "the Time window select must sit in a direct child of the filter row"
+      classes = wrapper |> Floki.attribute("class") |> hd() |> String.split()
+
+      # A flexible, shrinkable wrapper let the row squeeze the select to the word "Last",
+      # hiding which period was searched (found by the Phase 185 review gate).
+      assert "shrink-0" in classes
+      assert "w-40" in classes
+      refute "flex-1" in classes
+      refute "min-w-0" in classes
+    end
+
+    test "Phase 176 More filters toggle counts committed filters only", %{conn: conn} do
       insert_delivery!(last_event_type: :sent)
 
       {:ok, view, _html} =
@@ -3438,10 +3461,14 @@ defmodule MailglassAdmin.OperatorLiveTest do
           })
         )
 
-      assert toggle_label(view) == "Filters (2 applied)"
+      assert toggle_label(view) == "More filters (2 applied)"
+
+      # An applied filter is never out of sight on arrival, and can be cleared.
+      assert has_element?(view, "#operator-filter-panel[phx-mounted]")
+      refute has_element?(view, "button.mg-filters-clear-idle")
     end
 
-    test "Phase 176 mobile Filters toggle counts search and a non-default window, not the default window",
+    test "Phase 176 More filters toggle counts only the filters behind it, not search or window",
          %{conn: conn} do
       insert_delivery!(last_event_type: :sent)
 
@@ -3456,7 +3483,9 @@ defmodule MailglassAdmin.OperatorLiveTest do
           })
         )
 
-      assert toggle_label(view) == "Filters (2 applied)"
+      assert toggle_label(view) == "More filters"
+      refute has_element?(view, "#operator-filter-panel[phx-mounted]")
+      refute has_element?(view, "button.mg-filters-clear-idle")
 
       {:ok, default_view, _html} =
         live(
@@ -3468,21 +3497,22 @@ defmodule MailglassAdmin.OperatorLiveTest do
           })
         )
 
-      assert toggle_label(default_view) == "Filters"
+      assert toggle_label(default_view) == "More filters"
+      assert has_element?(default_view, "button.mg-filters-clear-idle")
     end
 
-    test "Phase 176 mobile Filters toggle ignores an invalid draft and follows the committed URL",
+    test "Phase 176 More filters toggle ignores an invalid draft and follows the committed URL",
          %{conn: conn} do
       insert_delivery!(last_event_type: :sent)
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
 
       render_hook(view, "validate_filters", filter_change("event", %{"event" => "not-real"}))
       refute_patch(view)
-      assert toggle_label(view) == "Filters"
+      assert toggle_label(view) == "More filters"
 
       render_hook(view, "validate_filters", filter_change("event", %{"event" => "failed"}))
       assert_patch_kind(view, :push)
-      assert toggle_label(view) == "Filters (1 applied)"
+      assert toggle_label(view) == "More filters (1 applied)"
     end
 
     test "Phase 176 the filter form has no Apply, submit, loading or tenant control", %{
@@ -3614,7 +3644,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
 
       assert Floki.find(document, "[data-testid='filters-url-invalid-note']") == []
       assert html =~ "previous@example.com"
-      assert toggle_label(view) == "Filters"
+      assert toggle_label(view) == "More filters"
 
       # A later valid commit clears the note.
       render_hook(view, "validate_filters", filter_change("event", %{"event" => "sent"}))
@@ -3872,7 +3902,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
       refute has_element?(view, "[data-testid='operator-filters']")
     end
 
-    test "Phase 176 gap: the toggle count and the empty-state branch agree on the window", %{
+    test "Phase 176 gap: Clear filters and the empty-state branch agree on the window", %{
       conn: conn
     } do
       insert_delivery!(recipient: "older@example.com", last_event_at: hours_ago(48))
@@ -3887,10 +3917,11 @@ defmodule MailglassAdmin.OperatorLiveTest do
           })
         )
 
-      assert toggle_label(view) == "Filters (1 applied)"
+      assert toggle_label(view) == "More filters"
+      refute has_element?(view, "button.mg-filters-clear-idle")
     end
 
-    test "Phase 176 gap: the mobile Filters toggle switches a class, never an inline display", %{
+    test "Phase 176 gap: the More filters toggle switches a class, never an inline display", %{
       conn: conn
     } do
       insert_delivery!(last_event_type: :sent)
@@ -3915,7 +3946,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
                Enum.find_index(op_names, &(&1 == "toggle_attr"))
 
       assert doc |> Floki.find("#operator-filter-panel") |> Floki.attribute("class") ==
-               ["hidden md:block"]
+               ["hidden"]
     end
 
     test "Phase 176 gap: a PubSub refresh does not rewrite the status region", %{conn: conn} do

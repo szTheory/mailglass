@@ -1,0 +1,272 @@
+{
+  "catalog": {
+    "cases": {
+      "complained": {
+        "delivery_id": "01a234bf-8fc0-74db-af68-268dbd09d1d5",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "sg-demo-badge-complained-001",
+        "recipient": "complained@northstar.example",
+        "reject_reason": null,
+        "scenario": "badge_complained",
+        "source": "demo_data",
+        "status": "sent"
+      },
+      "deferred-no-retry": {
+        "delivery_id": "01a234bf-8fbe-7d85-b82d-e3650b70b813",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "sg-demo-badge-deferred-001",
+        "recipient": "deferred@northstar.example",
+        "reject_reason": null,
+        "scenario": "badge_deferred",
+        "source": "demo_data",
+        "status": "sent"
+      },
+      "delivered-no-open": {
+        "delivery_id": "01a234bf-8fb4-7571-9e85-898597cd5fd9",
+        "last_error_present": false,
+        "metadata_keys": [
+          "journey",
+          "persona",
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-demo-invite-001",
+        "recipient": "mira.chen@northstar.example",
+        "reject_reason": null,
+        "scenario": "invite_admin",
+        "source": "demo_data",
+        "status": "sent"
+      },
+      "long-recipient": {
+        "delivery_id": "01a234bf-8fc5-72a0-b317-e12342f850bb",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-demo-truncation-stress-001",
+        "recipient": "operations.billing.notifications.enterprise.accounts@northstar-stress.example",
+        "reject_reason": null,
+        "scenario": "truncation_stress",
+        "source": "demo_data",
+        "status": "sent"
+      },
+      "manual-suppressed": {
+        "delivery_id": "01a234bf-8fbb-724c-b26e-05fa61721aca",
+        "last_error_present": false,
+        "metadata_keys": [
+          "incident",
+          "scenario",
+          "status",
+          "subject"
+        ],
+        "provider_message_id": null,
+        "recipient": "ops@northstar.example",
+        "reject_reason": null,
+        "scenario": "incident_update",
+        "source": "demo_data",
+        "status": "suppressed"
+      },
+      "nil-reason-bounce": {
+        "delivery_id": "01a234bf-8fb9-71bb-8c53-a96afa1c3dd3",
+        "last_error_present": false,
+        "metadata_keys": [
+          "invoice_id",
+          "retry_window",
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-demo-payment-failed-001",
+        "recipient": "billing@northstar.example",
+        "reject_reason": null,
+        "scenario": "payment_failed",
+        "source": "demo_data",
+        "status": "sent"
+      },
+      "send-failed": {
+        "delivery_id": "01a234bf-93de-794b-97ff-66bee0922647",
+        "last_error_present": true,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": null,
+        "recipient": "dispatch@northstar.example",
+        "reject_reason": null,
+        "scenario": "catalog_send_failed",
+        "source": "catalog_seed",
+        "status": "failed"
+      },
+      "sent-no-report": {
+        "delivery_id": "01a234bf-93e4-75e5-98db-bfe792bb8f63",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-cat-sent-no-report-001",
+        "recipient": "finance@northstar.example",
+        "reject_reason": null,
+        "scenario": "catalog_sent_no_report",
+        "source": "catalog_seed",
+        "status": "sent"
+      },
+      "typo-bounce": {
+        "delivery_id": "01a234bf-93c4-71c4-a314-05102d13b5d5",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-cat-typo-bounce-001",
+        "recipient": "maya.okafor@northstr.example",
+        "reject_reason": "invalid",
+        "scenario": "catalog_typo_bounce",
+        "source": "catalog_seed",
+        "status": "sent"
+      },
+      "unicode-recipient": {
+        "delivery_id": "01a234bf-93e5-761f-9ce7-4a6152f19dda",
+        "last_error_present": false,
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-cat-unicode-recipient-001",
+        "recipient": "zoë.müller@northstar.example",
+        "reject_reason": null,
+        "scenario": "catalog_unicode_recipient",
+        "source": "catalog_seed",
+        "status": "sent"
+      }
+    },
+    "seed_anchor_utc": "2026-12-02T03:15:00Z"
+  },
+  "journey": {
+    "cases": {
+      "pw-bounce-then-open": {
+        "bounce_reject_reason": "bounced",
+        "bounced": true,
+        "delivery_id": "01a234bf-9402-7066-b081-e320e9b621fc",
+        "last_error_present": false,
+        "last_event_type": "opened",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-jrn-pw-bounce-then-open-001",
+        "recipient": "pw-bounce-then-open@northstar.example",
+        "scenario": "journey_pw_bounce_then_open",
+        "source": "journey_seed",
+        "status": "sent",
+        "suppressed": false,
+        "suppression_reason": null,
+        "terminal": true
+      },
+      "pw-deferred": {
+        "bounce_reject_reason": null,
+        "bounced": false,
+        "delivery_id": "01a234bf-9408-7539-b53c-65dfcee8c493",
+        "last_error_present": false,
+        "last_event_type": "deferred",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-jrn-pw-deferred-001",
+        "recipient": "pw-deferred@northstar.example",
+        "scenario": "journey_pw_deferred",
+        "source": "journey_seed",
+        "status": "sent",
+        "suppressed": false,
+        "suppression_reason": null,
+        "terminal": false
+      },
+      "pw-nil-reason-bounce": {
+        "bounce_reject_reason": null,
+        "bounced": true,
+        "delivery_id": "01a234bf-9406-7beb-b234-0034efd9fe38",
+        "last_error_present": false,
+        "last_event_type": "bounced",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-jrn-pw-nil-reason-bounce-001",
+        "recipient": "pw-nil-reason-bounce@northstar.example",
+        "scenario": "journey_pw_nil_reason_bounce",
+        "source": "journey_seed",
+        "status": "sent",
+        "suppressed": false,
+        "suppression_reason": null,
+        "terminal": true
+      },
+      "pw-sent-no-report": {
+        "bounce_reject_reason": null,
+        "bounced": false,
+        "delivery_id": "01a234bf-93fe-7318-8941-da396a52bfa8",
+        "last_error_present": false,
+        "last_event_type": "sent",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-jrn-pw-sent-no-report-001",
+        "recipient": "pw-sent-no-report@northstar.example",
+        "scenario": "journey_pw_sent_no_report",
+        "source": "journey_seed",
+        "status": "sent",
+        "suppressed": false,
+        "suppression_reason": null,
+        "terminal": false
+      },
+      "pw-suppressed": {
+        "bounce_reject_reason": null,
+        "bounced": false,
+        "delivery_id": "01a234bf-9409-745f-aa5e-86f9b44e8ca3",
+        "last_error_present": false,
+        "last_event_type": "suppressed",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": null,
+        "recipient": "pw-suppressed@northstar.example",
+        "scenario": "journey_pw_suppressed",
+        "source": "journey_seed",
+        "status": "suppressed",
+        "suppressed": true,
+        "suppression_reason": "hard_bounce",
+        "terminal": true
+      },
+      "pw-typo-bounce": {
+        "bounce_reject_reason": "invalid",
+        "bounced": true,
+        "delivery_id": "01a234bf-93ff-732d-872d-07bb7f71bc13",
+        "last_error_present": false,
+        "last_event_type": "bounced",
+        "metadata_keys": [
+          "scenario",
+          "subject"
+        ],
+        "provider_message_id": "pm-jrn-pw-typo-bounce-001",
+        "recipient": "pw-typo-bounce@northstar.example",
+        "scenario": "journey_pw_typo_bounce",
+        "source": "journey_seed",
+        "status": "sent",
+        "suppressed": false,
+        "suppression_reason": null,
+        "terminal": true
+      }
+    },
+    "seed_anchor_utc": "2026-12-02T03:15:00Z"
+  }
+}

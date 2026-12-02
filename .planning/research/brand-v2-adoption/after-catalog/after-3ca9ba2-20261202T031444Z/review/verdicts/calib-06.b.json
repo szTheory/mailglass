@@ -1,0 +1,39 @@
+{
+  "scenario_id": "calib-06",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": false,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM",
+      "screenshot_region": "Updated field and the two event timeline cards"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "region \"Failed\":",
+      "screenshot_region": "verdict block at the top, and the Failed badge next to the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "top of the page, directly below the Back to Activity link"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "The provider reported: invalid address.",
+      "screenshot_region": "verdict block"
+    }
+  ],
+  "reasons": "Every time on the page has no time zone. The Updated field reads \"Dec 2, 2026, 2:40 AM\", and both timeline cards show the same kind of bare time. That breaks R-TIME-1. The rest is fine: the Failed verdict with its mark, word, cause and next step sits at the top, the wording is plain, and it makes no retry promise."
+}

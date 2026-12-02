@@ -4,23 +4,20 @@ const path = require("node:path");
 
 const SCENARIO_MANIFEST = path.resolve(__dirname, "../../../persona_spec/quick_view_scenarios.json");
 
-// path -> {owner, picker, root testids that must render inside every variation}
+// path -> {owner, root testids that must render inside every variation}
 const STORIES = {
-  "/dev/storybook/health_overview": {
+  "/dev/storybook/areas/health_overview": {
     owner: "health-overview-story",
-    picker: "health-overview-review-theme",
     story: "health-overview-story",
     roots: ["operator-health-layout", "operator-health-status"]
   },
-  "/dev/storybook/account_scope": {
+  "/dev/storybook/areas/account_scope": {
     owner: "account-scope-story",
-    picker: "account-scope-review-theme",
     story: "account-scope-story",
     roots: ["operator-account-context", "surface-nav-scope-group"]
   },
-  "/dev/storybook/preview_chrome": {
+  "/dev/storybook/areas/preview_chrome": {
     owner: "preview-chrome-story",
-    picker: "preview-chrome-review-theme",
     story: "preview-chrome-story",
     roots: ["surface-nav-sidebar", "preview-scope-label"]
   }
@@ -52,7 +49,6 @@ test("Phase 177 retained Health and Account stories inventory and composition", 
     const story = STORIES[scenario.story_path];
     expect(story, `${scenario.id} story path is a known Phase 177 story`).toBeTruthy();
     expect(scenario.theme_owner).toBe(story.owner);
-    expect(scenario.theme_picker_testid).toBe(story.picker);
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
     expect(scenario.source.length).toBeGreaterThan(0);
@@ -85,7 +81,8 @@ test("Phase 177 retained Health and Account stories inventory and composition", 
       // Storybook re-renders iframe ids after hydration (a theme suffix is appended), so resolve
       // each frame by the stable `iframe-storybook_<story>-variation-<id>` prefix at use time.
       // `variation-one` cannot match `variation-none`, the prefix includes the full variation id.
-      const prefix = `iframe-storybook_${storyPath.split("/").pop()}-variation-${scenario.variation_id}`;
+      const frameName = storyPath.replace("/dev/storybook/", "").replaceAll("/", "_");
+      const prefix = `iframe-storybook_${frameName}-variation-${scenario.variation_id}`;
       const locator = page.locator(`iframe[id^="${prefix}"]`);
       await expect(locator, `${scenario.id} has exactly one story iframe`).toHaveCount(1);
 
@@ -96,7 +93,8 @@ test("Phase 177 retained Health and Account stories inventory and composition", 
         scenario.id
       );
       await expect(root).toHaveAttribute("data-state", scenario.state);
-      await expect(frame.getByTestId(story.picker)).toBeVisible();
+      await expect(frame.locator(`[data-theme-owner="${story.owner}"]`)).toHaveCount(1);
+      await expect(frame.locator('input[name$="-review-theme"]')).toHaveCount(0);
       for (const testid of story.roots) {
         await expect(root.getByTestId(testid).first(), `${scenario.id} renders ${testid}`).toBeVisible();
       }

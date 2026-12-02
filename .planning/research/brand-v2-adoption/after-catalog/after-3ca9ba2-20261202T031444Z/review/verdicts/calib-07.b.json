@@ -1,0 +1,27 @@
+{
+  "scenario_id": "calib-07",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "heading [level=3]",
+      "screenshot_region": "verdict block at top of the card, and the badge beside the subject"
+    },
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated field and event timeline times"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "paragraph: The email did not get through.",
+      "screenshot_region": "top of the card, directly under the Back to Activity link"
+    }
+  ],
+  "reasons": "The verdict block shows only a red mark. The heading where the status word belongs is empty in the accessibility tree and in the image, so \"Failed\" never appears. The badge next to the subject is also a mark with no word, which breaches the rule that a status is a mark plus its word. The times all carry UTC and the verdict sits near the top, but the missing status word is enough to reject."
+}

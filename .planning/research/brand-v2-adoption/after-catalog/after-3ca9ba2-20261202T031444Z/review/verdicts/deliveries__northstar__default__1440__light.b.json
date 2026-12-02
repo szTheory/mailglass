@@ -1,0 +1,45 @@
+{
+  "scenario_id": "deliveries__northstar__default__1440__light",
+  "judge": "b",
+  "order": "after_first",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "Dec 2, 2026, 3:09 AM UTC",
+      "screenshot_region": "Updated column, all visible rows"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "Sent: handed to the provider, with no delivery report recorded. Sent is not delivered.",
+      "screenshot_region": "Outcome column badges (mark plus word)"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Failed: it bounced. The provider reported it couldn't deliver this email.",
+      "screenshot_region": "Outcome column sentences and page intro"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "Every email your app sent, one row per delivery.",
+      "screenshot_region": "Page heading \"Activity\" and sidebar nav"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "12 emails need attention",
+      "screenshot_region": "Search and filters above the Activity list, then the table"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Delivered: the receiving server accepted this email. This does not confirm it reached the inbox or was read.",
+      "screenshot_region": "Outcome cells for Delivered, Failed and Delayed rows"
+    }
+  ],
+  "reasons": "Every time ends in UTC. Every status shows a drawn mark plus one of the allowed words, and event names such as Suppressed, Bounced and Deferred appear only on the \"Latest:\" line. The page is titled Activity, the search comes before the list, and the copy is calm and plain. It says Sent is not delivered, never claims delivery reached the inbox or was opened, and promises no retry. The row cut off at the bottom of the scrolling table is allowed."
+}

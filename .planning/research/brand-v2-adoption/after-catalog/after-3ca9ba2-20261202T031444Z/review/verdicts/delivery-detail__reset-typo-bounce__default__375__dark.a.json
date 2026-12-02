@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-typo-bounce__default__375__dark",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated field and timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "verdict block at top, and the Failed badge beside the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "link \"Activity\":",
+      "screenshot_region": "navigation and page heading"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "heading \"Failed\" [level=3]",
+      "screenshot_region": "top of the page, directly under the Back to Activity link"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"The provider reported: invalid address.\"",
+      "screenshot_region": "verdict block and Bounced timeline card"
+    }
+  ],
+  "reasons": "The verdict sits at the top on the 375 px screen. It shows a drawn Failed mark with the word, a plain sentence, the recorded cause and a next step. Every time ends in UTC, the page uses the product's own words, and it makes no retry promise or invented cause."
+}

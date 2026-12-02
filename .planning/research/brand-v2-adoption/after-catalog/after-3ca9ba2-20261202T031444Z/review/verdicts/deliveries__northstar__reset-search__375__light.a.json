@@ -1,0 +1,45 @@
+{
+  "scenario_id": "deliveries__northstar__reset-search__375__light",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated time at the bottom of the row card"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "'button \"Failed. Latest: Bounced\"': \"Failed Latest: Bounced\"",
+      "screenshot_region": "Status badge in the result row, with a red mark and the word Failed"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Select the row to see what was recorded and what to do next.",
+      "screenshot_region": "Row explanation text under the status"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "Page heading and Account selector"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "searchbox \"Email address\": pw-typo-bounce@northstar.example",
+      "screenshot_region": "Search field above the result list, with the matching row and its status visible without scrolling"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Failed: it bounced. The provider reported it couldn't deliver this email.",
+      "screenshot_region": "Failed row in the Activity list"
+    }
+  ],
+  "reasons": "The search sits above the list. The single matching row shows a Failed mark with its word, and the timestamp ends in UTC. The wording is calm and plain, the product terms are correct, and the cause given (bounced) is a recorded event. The row makes no retry promise."
+}

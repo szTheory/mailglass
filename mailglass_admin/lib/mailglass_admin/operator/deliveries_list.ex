@@ -17,11 +17,18 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
   Status is always rendered via `Components.status_badge/1`. Recipients identify
   the delivery and open its details. Long values use per-field classes from
   the deliveries table (truncate+title for IDs, whitespace-nowrap for timestamps).
+
+  The Outcome cell (badge and, when it says something else, the latest event) is one
+  help trigger beside the row's open control, never inside it. Its explanation covers
+  the status and the latest event together and is worded in the admin's shared copy.
+  Hover, keyboard focus and touch show it; in the table, a mouse click on the cell
+  still opens the row.
   """
 
   use Phoenix.Component
 
   alias MailglassAdmin.Components
+  alias MailglassAdmin.Copy
   alias MailglassAdmin.Operator.Accounts
   alias MailglassAdmin.Operator.MailerName
   alias MailglassAdmin.Operator.ResultsStatus
@@ -217,10 +224,11 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
                       </button>
                     </td>
                     <td class="text-body text-base-content">
-                      <Components.delivery_badge row={delivery} size={:row} />
-                      <p :if={different_event?(delivery)} class="text-label text-secondary">
-                        Latest: {event_label(delivery.last_event_type)}
-                      </p>
+                      <.outcome_cell
+                        id={outcome_id(@id_prefix, :desktop, delivery.id)}
+                        row={delivery}
+                        in_row?={true}
+                      />
                     </td>
                     <td :if={@show_account?} class="min-w-0 text-body text-base-content">
                       <span
@@ -289,7 +297,10 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
                     </p>
                   </button>
                   <div>
-                    <Components.delivery_badge row={delivery} size={:row} />
+                    <.outcome_cell
+                      id={outcome_id(@id_prefix, :mobile, delivery.id)}
+                      row={delivery}
+                    />
                   </div>
 
                   <%!-- Keep the exact stable ID visible and copyable without hover. --%>
@@ -304,12 +315,6 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
                   </div>
 
                   <div class="flex flex-wrap items-start gap-md text-label text-secondary">
-                    <div :if={different_event?(delivery)}>
-                      <span class="font-bold uppercase">Latest event</span>
-                      <p class="text-body text-base-content">
-                        {event_label(delivery.last_event_type)}
-                      </p>
-                    </div>
                     <%!-- Account --%>
                     <div :if={@show_account?} class="min-w-0">
                       <span class="font-bold uppercase">Account</span>
@@ -344,6 +349,45 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
         previous_page_path={@previous_page_path}
         next_page_path={@next_page_path}
       />
+    </div>
+    """
+  end
+
+  attr(:id, :string, required: true)
+  attr(:row, :map, required: true)
+  # True inside a selectable table row, where a mouse click on the cell opens the row.
+  attr(:in_row?, :boolean, default: false)
+
+  # One help trigger over everything the cell says, beside the row's open control and
+  # never inside it.
+  defp outcome_cell(assigns) do
+    row = assigns.row
+
+    word =
+      if Map.has_key?(row, :bounced_at),
+        do: Copy.delivery_class_word(row),
+        else: Copy.unknown().label
+
+    latest = if different_event?(row), do: event_label(row.last_event_type)
+    label = if latest, do: "#{word}. Latest: #{latest}", else: word
+
+    assigns = assign(assigns, latest: latest, label: label)
+
+    ~H"""
+    <div data-testid="operator-delivery-outcome" data-help-in-row={@in_row?}>
+      <Components.field_help
+        id={@id}
+        label={@label}
+        trigger_text={@label}
+        text={Copy.outcome_explanation(@row)}
+      >
+        <:trigger_content>
+          <span class="flex min-w-0 flex-col items-start">
+            <Components.delivery_badge row={@row} size={:row} />
+            <span :if={@latest} class="text-label text-secondary">Latest: {@latest}</span>
+          </span>
+        </:trigger_content>
+      </Components.field_help>
     </div>
     """
   end
@@ -442,6 +486,9 @@ defmodule MailglassAdmin.Operator.DeliveriesList do
   defp row_id(nil, :mobile, id), do: "operator-delivery-mobile-#{id}"
   defp row_id(prefix, :desktop, id), do: "#{prefix}-operator-delivery-desktop-#{id}"
   defp row_id(prefix, :mobile, id), do: "#{prefix}-operator-delivery-mobile-#{id}"
+
+  defp outcome_id(nil, surface, id), do: "delivery-outcome-#{surface}-#{id}"
+  defp outcome_id(prefix, surface, id), do: "#{prefix}-delivery-outcome-#{surface}-#{id}"
 
   defp row_classes(%{id: id}, %{id: id}),
     do: "border-l-4 border-primary bg-base-100 text-base-content"

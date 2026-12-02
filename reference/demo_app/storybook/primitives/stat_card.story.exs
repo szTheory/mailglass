@@ -6,6 +6,14 @@ defmodule Storybook.Primitives.StatCard do
   # info/success/warning/error + empty/loading/unavailable + long-label/long-value.
   use PhoenixStorybook.Story, :component
 
+  defoverridable doc: 0
+
+  def doc do
+    %PhoenixStorybook.Stories.Doc{
+      header: "<p>One count with its name and how much attention it needs.</p>"
+    }
+  end
+
   def function, do: &MailglassAdmin.Components.stat_card/1
 
   def template do
@@ -27,49 +35,90 @@ defmodule Storybook.Primitives.StatCard do
       # Severity sweep (light + dark anchors)
       %Variation{
         id: :neutral_light,
+        description: "Nothing to report, light",
+        note: "A zero that is good news reads as all clear.",
         attributes: %{label: "Suppressions", value: 0, severity: :neutral}
       },
       %Variation{
         id: :neutral_dark,
+        description: "Nothing to report, dark",
+        note: "The same card in the dark theme.",
         template: @dark_template,
         attributes: %{label: "Suppressions", value: 0, severity: :neutral}
       },
-      %Variation{id: :info, attributes: %{label: "Queued", value: 12, severity: :info}},
+      %Variation{
+        id: :info,
+        description: "For information",
+        note: "Emails still waiting to be sent.",
+        attributes: %{label: "Queued", value: 12, severity: :info}
+      },
       %Variation{
         id: :success_light,
+        description: "Healthy, light",
+        note: "Delivered emails are marked healthy.",
         attributes: %{label: "Delivered", value: "1,204", severity: :success}
       },
       %Variation{
         id: :success_dark,
+        description: "Healthy, dark",
+        note: "The same card in the dark theme.",
         template: @dark_template,
         attributes: %{label: "Delivered", value: "1,204", severity: :success}
       },
-      %Variation{id: :warning, attributes: %{label: "Deferred", value: 7, severity: :warning}},
+      %Variation{
+        id: :warning,
+        description: "Needs attention",
+        note: "Delayed emails ask you to take a look.",
+        attributes: %{label: "Delayed", value: 7, severity: :warning}
+      },
       %Variation{
         id: :error_light,
+        description: "A problem, light",
+        note: "Bounced emails are marked as a problem.",
         attributes: %{label: "Bounced", value: 38, severity: :error}
       },
       %Variation{
         id: :error_dark,
+        description: "A problem, dark",
+        note: "The same card in the dark theme.",
         template: @dark_template,
         attributes: %{label: "Bounced", value: 38, severity: :error}
       },
       # Lifecycle states
-      %Variation{id: :empty, attributes: %{label: "Complaints", state: :empty}},
-      %Variation{id: :loading, attributes: %{label: "Delivered", state: :loading}},
-      %Variation{id: :unavailable, attributes: %{label: "Open rate", state: :unavailable}},
+      %Variation{
+        id: :empty,
+        description: "No data yet",
+        note: "Nothing has been counted, so no number is shown.",
+        attributes: %{label: "Complaints", state: :empty, show_severity: false}
+      },
+      %Variation{
+        id: :loading,
+        description: "Still loading",
+        note: "The count has not arrived yet.",
+        attributes: %{label: "Delivered", state: :loading, show_severity: false}
+      },
+      %Variation{
+        id: :unavailable,
+        description: "Unavailable",
+        note: "The count cannot be read, so no number is shown.",
+        attributes: %{label: "Opened", state: :unavailable, show_severity: false}
+      },
       # Overflow stress
       %Variation{
         id: :long_label,
+        description: "A long name",
+        note: "The name wraps onto more lines above its count.",
         attributes: %{
-          label: "Provider-acknowledged deliverability over the trailing 30 days",
-          value: 99,
+          label: "Emails the receiving server accepted in the last 30 days",
+          value: "18,402",
           severity: :success
         }
       },
       %Variation{
         id: :long_value,
-        attributes: %{label: "Events", value: "9,007,199,254,740,991", severity: :info}
+        description: "A very large count",
+        note: "All the digits stay inside the card.",
+        attributes: %{label: "Events recorded", value: "48,213,907,562", severity: :info}
       }
     ]
   end

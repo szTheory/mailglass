@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__typo-bounce__default__375__light",
+  "judge": "b",
+  "order": "after_first",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "Dec 2, 2026, 2:58 AM UTC",
+      "screenshot_region": "Updated field and both timeline event timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "Failed: the email did not get through.",
+      "screenshot_region": "verdict card at top, and the Failed badge under the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step block in the verdict card"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "Every email your app sent, one row per delivery.",
+      "screenshot_region": "page heading and intro, Account selector, Mailer and Provider labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "The provider reported: invalid address.",
+      "screenshot_region": "top of the card, directly below the Back to Activity link"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "Reason: Invalid",
+      "screenshot_region": "Bounced timeline card and verdict sentence"
+    }
+  ],
+  "reasons": "The verdict (Failed mark and word, a plain sentence, and a next step) is the first thing in the main content at 375 px. Every time ends in UTC. The cause shown, an invalid address, matches the recorded bounce reason, and the page makes no retry promise. It uses the product's own words: Activity, Account, Mailer and provider."
+}

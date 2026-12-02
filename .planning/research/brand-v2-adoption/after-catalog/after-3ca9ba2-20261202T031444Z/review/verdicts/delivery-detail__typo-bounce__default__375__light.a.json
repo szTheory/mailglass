@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__typo-bounce__default__375__light",
+  "judge": "a",
+  "order": "before_first",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:58 AM UTC",
+      "screenshot_region": "Updated field and event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "Failed: the email did not get through.",
+      "screenshot_region": "verdict block at top, with a drawn mark and the word Failed, plus the badge under the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading, navigation, and Mailer, Provider and Account labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "region \"Failed\":",
+      "screenshot_region": "top of the main card, first block under Back to Activity, visible without scrolling at 375px"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "The provider reported: invalid address.",
+      "screenshot_region": "verdict block cause line, matching the recorded Reason: Invalid in the timeline"
+    }
+  ],
+  "reasons": "The candidate puts a Failed verdict first: a drawn mark, the word Failed, one plain sentence, the recorded cause and a concrete next step. Every time shows UTC, and the page uses the product's words (Activity, Mailer, Account, provider). It names only the cause the provider recorded and makes no retry promise, so I found no breach."
+}

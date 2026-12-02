@@ -5,10 +5,10 @@ defmodule MailglassAdmin.Operator.QuickView do
 
   A URL-driven overlay (`?delivery_id=` with no `full`): a right slide-over pane on
   desktop, a bottom sheet on mobile (positioning in the shared app stylesheet
-  via `.mg-detail-panel`). Renders entirely from the list-row projection
-  already loaded in `@deliveries`, so flipping records with the `‹ ›` controls (and,
-  in Stage C, the keyboard) fires no new queries. The heavy evidence — full event
-  timeline, suppression state, replay history — lives one step deeper in Full detail
+  via `.mg-detail-panel`). It answers why: the verdict, the recorded cause and the
+  next step, from the same verdict and the same record reads (event timeline and
+  suppression match) that Full detail uses. The evidence itself — the timeline, the
+  suppression card and replay history — lives one step deeper in Full detail
   (`&full=1`), reached via "Open full detail".
 
   Cloned from `MailglassAdmin.Operator.ReplayModal`'s zero-hook overlay skeleton
@@ -22,6 +22,7 @@ defmodule MailglassAdmin.Operator.QuickView do
   alias MailglassAdmin.Copy
   alias MailglassAdmin.Operator.Accounts
   alias MailglassAdmin.Operator.ReplayAction
+  alias MailglassAdmin.Operator.VerdictEvidence
   alias Phoenix.LiveView.JS
 
   attr(:delivery, :map, default: nil)
@@ -36,8 +37,16 @@ defmodule MailglassAdmin.Operator.QuickView do
   attr(:position, :map, default: nil)
   attr(:keyboard?, :boolean, default: true)
   attr(:focus_return_id, :string, default: nil)
+  # The record reads the verdict takes its cause from. The :not_loaded defaults mean a
+  # caller that made no read gets no cause and no no-reason sentence.
+  attr(:timeline_events, :list, default: [])
+  attr(:timeline_state, :atom, default: :not_loaded)
+  attr(:suppression_state, :map, default: nil)
+  attr(:suppression_read_state, :atom, default: :not_loaded)
 
   def quick_view(assigns) do
+    assigns = assign(assigns, :verdict, verdict(assigns))
+
     ~H"""
     <div id="operator-quick-view-overlay" class="mg-detail-overlay">
       <.link
@@ -129,10 +138,17 @@ defmodule MailglassAdmin.Operator.QuickView do
               <Components.delivery_verdict
                 form={:line}
                 id="delivery-quick-verdict"
-                verdict={
-                  Copy.delivery_verdict(@delivery, %{events: :not_loaded, suppression: :not_loaded})
-                }
+                verdict={@verdict}
               />
+              <button
+                :if={@verdict.unread?}
+                type="button"
+                phx-click="retry_details"
+                data-testid="operator-quick-view-retry"
+                class="btn btn-ghost min-h-11"
+              >
+                Retry details
+              </button>
               <p class="text-label text-secondary">
                 Updated <Components.timestamp at={@delivery.last_event_at} />
               </p>
@@ -188,6 +204,20 @@ defmodule MailglassAdmin.Operator.QuickView do
       </div>
     </div>
     """
+  end
+
+  defp verdict(%{delivery: nil}), do: nil
+
+  defp verdict(assigns) do
+    evidence =
+      VerdictEvidence.from_reads(
+        assigns.timeline_state,
+        assigns.timeline_events,
+        assigns.suppression_read_state,
+        assigns.suppression_state
+      )
+
+    Copy.delivery_verdict(assigns.delivery, evidence)
   end
 
   attr(:dir, :string, required: true)

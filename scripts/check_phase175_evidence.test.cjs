@@ -109,7 +109,7 @@ function phase175FidelityReceipt(evidenceDir, runRevision = REVISION) {
     completedCaseCount: 10,
     executedCaseIds,
     urls: {
-      storyUrl: `${origin}/dev/storybook/delivery_investigation?variation_id=fjordline_long_unicode`,
+      storyUrl: `${origin}/dev/storybook/areas/delivery_investigation?variation_id=fjordline_long_unicode`,
       storyIframeUrl: "about:srcdoc",
       storyIframeDocumentOrigin: "null",
       storyIframeOwnerOrigin: origin,

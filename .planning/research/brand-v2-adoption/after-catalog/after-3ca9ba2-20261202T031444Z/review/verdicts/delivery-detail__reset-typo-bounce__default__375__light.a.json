@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-typo-bounce__default__375__light",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"Failed: the email did not get through.\"",
+      "screenshot_region": "verdict block at top, with a red drawn mark next to the word Failed; the badge beside the subject also shows the mark and the word"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "paragraph: Every email your app sent, one row per delivery.",
+      "screenshot_region": "page heading and intro, Account selector, Mailer and Provider labels"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "heading \"Next step\" [level=4]",
+      "screenshot_region": "top of the card just under the Back to Activity link, above the subject, evidence and timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "paragraph: \"The provider reported: invalid address.\"",
+      "screenshot_region": "verdict block and Bounced timeline card with \"Reason: Invalid\""
+    }
+  ],
+  "reasons": "The Failed verdict, one plain sentence and a next step sit at the top of the page on a 375 px screen. Every time ends in UTC, and the status is shown as a drawn mark plus the word Failed. The cause, invalid address, matches the recorded bounce reason. The page promises no retry and gives no retry time, and it uses the product's own words."
+}

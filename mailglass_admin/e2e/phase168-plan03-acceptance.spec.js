@@ -31,6 +31,15 @@ async function expectRootTheme(page, theme) {
   await expect(page.locator("[data-theme]")).toHaveCount(theme === null ? 0 : 1);
 }
 
+// The less common filters sit behind "More filters" on Activity (and behind the
+// mobile toggle on Inbound). Open them before using one.
+async function openMoreFilters(page, toggle = "operator-filters-toggle") {
+  const button = page.getByTestId(toggle);
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+  }
+}
+
 test.describe("Plan 168-03 rendered acceptance", () => {
   test("System follows emulated OS changes while remaining selected across navigation and reload", { tag: "@smoke180" }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -176,6 +185,7 @@ test.describe("Plan 168-03 rendered acceptance", () => {
 
     // The live-validation event patches filter-form state while the support
     // feedback remains unchanged and on screen.
+    await openMoreFilters(page);
     await page.evaluate(() => {
       window.__plan168PatchCount = 0;
       new MutationObserver(() => window.__plan168PatchCount += 1).observe(document.body, {

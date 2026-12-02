@@ -7,8 +7,8 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
     * no next-try time, will-retry promise or automatic-retry claim, on any screen that
       shows a delivery verdict, a timeline, a suppression card, a tooltip or the gallery;
     * no cause text for a missing reject reason or suppression reason;
-    * no cause and no "No reason was recorded" fallback where the event history is not
-      loaded (the Quick view) or could not be read;
+    * no cause and no "No reason was recorded" fallback where the event history was not
+      read or could not be read, on the Quick view as on Full detail;
     * no `last_error`, and no exception text, on an admin screen.
 
   Three layers, because each one alone misses something:
@@ -268,7 +268,27 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
     render_component(&DetailHeader.detail_header/1, assigns)
   end
 
-  defp quick_html(cell) do
+  # The Quick view with the same record reads Full detail gets.
+  defp quick_html(cell, overrides \\ %{}) do
+    assigns =
+      Map.merge(
+        %{
+          delivery: row(cell),
+          timeline_events: events(cell),
+          timeline_state: :ready,
+          suppression_state: suppression_state(cell),
+          suppression_read_state: :ready,
+          full_path: "/ops/mail?delivery_id=cell&full=1",
+          close_path: "/ops/mail"
+        },
+        overrides
+      )
+
+    render_component(&QuickView.quick_view/1, assigns)
+  end
+
+  # A Quick view whose caller passed no record reads at all.
+  defp unread_quick_html(cell) do
     render_component(&QuickView.quick_view/1,
       delivery: row(cell),
       full_path: "/ops/mail?delivery_id=cell&full=1",
@@ -288,6 +308,11 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
 
   defp verdict_section(html) do
     [section] = html |> Floki.parse_fragment!() |> Floki.find("#delivery-detail-verdict")
+    Floki.raw_html(section)
+  end
+
+  defp quick_section(html) do
+    [section] = html |> Floki.parse_fragment!() |> Floki.find("#delivery-quick-verdict")
     Floki.raw_html(section)
   end
 
@@ -361,9 +386,15 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
       assert length(Enum.uniq(cells)) == length(cells)
     end
 
-    test "every cell shows its own cause, the fallback, or nothing, on Full detail and the verdict" do
+    test "every cell shows its own cause, the fallback, or nothing, on every verdict surface" do
       render_every_cell(fn cell ->
-        for html <- [verdict_html(cell), verdict_section(detail_html(cell))] do
+        surfaces = [
+          verdict_html(cell),
+          verdict_section(detail_html(cell)),
+          quick_section(quick_html(cell))
+        ]
+
+        for html <- surfaces do
           assert cell_violations(expected(cell), html) == [], "cell #{inspect(cell)}"
         end
       end)
@@ -381,9 +412,9 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
       assert expected({:suppression, nil}) == {:exact, @fallback}
     end
 
-    test "Quick view has no history, so it shows no cause and no fallback for any cell" do
+    test "a Quick view given no record reads shows no cause and no fallback for any cell" do
       render_every_cell(fn cell ->
-        text = cell |> quick_html() |> visible_text()
+        text = cell |> unread_quick_html() |> visible_text()
 
         for sentence <- cause_sentences() ++ [@fallback, @send_failure] do
           refute text =~ sentence, "cell #{inspect(cell)} leaked #{inspect(sentence)}"
@@ -418,6 +449,15 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
 
         assert visible_text(section) =~
                  "The event history could not be read, so no reason is shown."
+
+        quick = quick_html(cell, %{timeline_state: :unavailable, timeline_events: []})
+
+        assert cell_violations(:none, quick_section(quick)) == []
+
+        assert visible_text(quick_section(quick)) =~
+                 "The event history could not be read, so no reason is shown."
+
+        refute visible_text(quick) =~ @fallback
       end
     end
 
@@ -430,6 +470,9 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
 
         section = verdict_section(html)
         assert cell_violations(:none, section) == []
+
+        quick = quick_html(cell, %{suppression_read_state: state, suppression_state: nil})
+        assert cell_violations(:none, quick_section(quick)) == []
       end
     end
 
@@ -908,7 +951,12 @@ defmodule MailglassAdmin.Phase182CauseContractTest do
       end
 
     evidences =
-      [%{}, %{events: :read_failed, suppression: :read_failed}, %{suppression: :no_entry}] ++
+      [
+        %{},
+        %{events: :read_failed, suppression: :read_failed},
+        %{suppression: :no_entry},
+        %{suppression: %{reason: :manual, stale?: true}}
+      ] ++
         for(reason <- [nil | @reject_reasons], do: %{events: [failure_event(reason)]}) ++
         for(reason <- [nil | @suppression_reasons], do: %{suppression: %{reason: reason}}) ++
         [%{events: [], suppression: %{reason: :not_listed}}]

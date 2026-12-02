@@ -33,7 +33,7 @@ const PHASE175_EXTRA_SOURCE = [
 const FIDELITY_SOURCE_FILES = [
   "reference/persona_spec/quick_view_scenarios.ex",
   "reference/persona_spec/quick_view_scenarios.json",
-  "reference/demo_app/storybook/delivery_investigation.story.exs",
+  "reference/demo_app/storybook/areas/delivery_investigation.story.exs",
   "reference/demo_app/assets/e2e/delivery-investigation.spec.js",
   "reference/demo_app/assets/e2e/storybook-fidelity.spec.js",
   "mailglass_admin/e2e/storybook-axe.spec.js",
@@ -444,7 +444,7 @@ function validateFidelityReceipt(receipt, { root = ROOT, revision, evidenceDir }
   const storyUrl = new URL(detail.urls?.storyUrl || "");
   const iframeUrl = new URL(detail.urls?.storyIframeUrl || "");
   const connectedUrl = new URL(detail.urls?.connectedUrl || "");
-  requireThat(storyUrl.pathname === "/dev/storybook/delivery_investigation" && storyUrl.searchParams.get("variation_id") === "fjordline_long_unicode", "fidelity story URL is missing or stale");
+  requireThat(storyUrl.pathname === "/dev/storybook/areas/delivery_investigation" && storyUrl.searchParams.get("variation_id") === "fjordline_long_unicode", "fidelity story URL is missing or stale");
   const inlineStoryIframe = detail.urls?.storyIframeMode === "srcdoc" && iframeUrl.href === "about:srcdoc";
   const routedStoryIframe = detail.urls?.storyIframeMode === "url" && iframeUrl.origin === storyUrl.origin && iframeUrl.pathname.startsWith("/dev/storybook/iframe/");
   requireThat(inlineStoryIframe || routedStoryIframe, "fidelity iframe URL is missing or from the wrong source");

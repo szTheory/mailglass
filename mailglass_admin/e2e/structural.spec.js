@@ -971,6 +971,15 @@ async function assertCentroidHitsPanel(panel, label) {
   ).toBeTruthy();
 }
 
+// The less common filters sit behind "More filters" on Activity (and behind the
+// mobile toggle on Inbound). Open them before using one.
+async function openMoreFilters(page, toggle = "operator-filters-toggle") {
+  const button = page.getByTestId(toggle);
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+  }
+}
+
 test.describe("structural assertions — 6 D-01 pillar facts", () => {
 
   // =========================================================================
@@ -2627,6 +2636,7 @@ test.describe("structural assertions — 6 D-01 pillar facts", () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openOperator(page);
 
+      await openMoreFilters(page);
       const operatorFilters = page.getByTestId("operator-filters");
       const operatorProvider = operatorFilters.getByLabel("Provider", { exact: true }).first();
       // Provider is now a <select> populated from the provider list read — pick the

@@ -213,6 +213,9 @@ defmodule MailglassAdmin.TestAdopter.BrowserSessionController do
         "phase177-health-all" ->
           {:ok, OperatorFixtures.seed_phase177_health_all!()}
 
+        "phase182-journey" ->
+          {:ok, OperatorFixtures.seed_phase182_journey!()}
+
         _ ->
           :unknown
       end

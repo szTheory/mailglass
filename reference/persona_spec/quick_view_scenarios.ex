@@ -28,6 +28,13 @@ defmodule MailglassDemo.QuickViewScenarios do
   @doc "Returns the owner-feedback ledger rows that scenarios and evidence pointers close."
   def feedback, do: @manifest["feedback"]
 
+  # Scenario bookkeeping the builders return for tests. It is not a component assign,
+  # so a story keeps it out of the preview and its code listing.
+  @scenario_meta [:scenario_id, :variation_id, :role_job, :state, :proof_boundary]
+
+  @doc "Returns only the component assigns of a built scenario."
+  def component_assigns(scenario) when is_map(scenario), do: Map.drop(scenario, @scenario_meta)
+
   @doc "Builds production `MailglassAdmin.Operator.QuickView` assigns from a retained Delivery id."
   def delivery(scenario_id) when is_atom(scenario_id) do
     variation_id = Atom.to_string(scenario_id)
@@ -46,20 +53,23 @@ defmodule MailglassDemo.QuickViewScenarios do
     tenant_id = scenario["cohort"]
     list_path = delivery_list_path(tenant_id)
 
+    row = %{
+      id: delivery["id"],
+      tenant_id: tenant_id,
+      recipient: delivery["recipient"],
+      subject: delivery["subject"],
+      status: status_atom(delivery["status"]),
+      last_event_type: event_atom(delivery["last_event_type"]),
+      last_event_at: datetime(delivery["last_event_at"]),
+      provider: delivery["provider"],
+      provider_message_id: delivery["provider_message_id"],
+      mailable: delivery["mailable"]
+    }
+
     %{
-      delivery: %{
-        id: delivery["id"],
-        tenant_id: tenant_id,
-        recipient: delivery["recipient"],
-        subject: delivery["subject"],
-        status: status_atom(delivery["status"]),
-        last_event_type: event_atom(delivery["last_event_type"]),
-        last_event_at: datetime(delivery["last_event_at"]),
-        provider: delivery["provider"],
-        provider_message_id: delivery["provider_message_id"],
-        mailable: delivery["mailable"]
-      },
+      delivery: Map.merge(row, lifecycle(row.last_event_type, row.last_event_at)),
       account_labels: MailglassDemo.Personas.account_labels(),
+      replay_targets: investigation_replay_targets(projection["replay_targets"]),
       full_path: list_path <> "&delivery_id=#{URI.encode_www_form(delivery["id"])}&full=1",
       close_path: list_path,
       previous_path: neighbor_path(list_path, projection["previous_id"]),
@@ -67,7 +77,33 @@ defmodule MailglassDemo.QuickViewScenarios do
       position: position(projection["position"]),
       keyboard?: false
     }
+    |> Map.merge(record_reads(projection))
   end
+
+  # The record reads the Quick view takes its cause from. A scenario with no recorded
+  # reads passes none, so the component keeps its :not_loaded defaults.
+  defp record_reads(%{"timeline_events" => events} = projection) do
+    %{
+      timeline_events: Enum.map(events, &timeline_event/1),
+      timeline_state: read_state(projection["timeline_state"]),
+      suppression_state: investigation_suppression(projection["suppression_state"]),
+      suppression_read_state: read_state(projection["suppression_read_state"])
+    }
+  end
+
+  defp record_reads(_projection), do: %{}
+
+  defp timeline_event(event) do
+    %{
+      type: event_atom(event["type"]),
+      occurred_at: datetime(event["occurred_at"]),
+      reject_reason: reject_reason(event["reject_reason"])
+    }
+  end
+
+  # The demo seed records no reject reason for these events, so the screen says none was
+  # recorded. A scenario that records one needs its own clause here.
+  defp reject_reason(nil), do: nil
 
   @doc "Builds retained Inbound quick-view assigns from a rendered scenario id."
   def inbound(scenario_id) when is_atom(scenario_id) do
@@ -93,6 +129,7 @@ defmodule MailglassDemo.QuickViewScenarios do
       detail_error: inbound_error(projection["detail_error"]),
       outside_results?: projection["outside_results?"] || false,
       account_labels: MailglassDemo.Personas.account_labels(),
+      replay_eligibility: replay_eligibility(projection["replay_eligibility"]),
       full_path: list_path <> "&inbound_id=#{URI.encode_www_form(selected_id)}&full=1",
       close_path: list_path,
       previous_path: inbound_neighbor_path(list_path, projection["previous_id"]),
@@ -130,7 +167,7 @@ defmodule MailglassDemo.QuickViewScenarios do
       suppression_read_state: read_state(projection["suppression_read_state"]),
       replay_targets: investigation_replay_targets(projection["replay_targets"]),
       selected_target_id: projection["selected_target_id"],
-      review_id: projection["review_id"] || "story-review-#{variation_id}",
+      review_id: projection["review_id"],
       feedback: investigation_feedback(projection["feedback"]),
       modal_open?: projection["modal_open?"] || false,
       pending?: projection["pending?"] || false,
@@ -284,27 +321,27 @@ defmodule MailglassDemo.QuickViewScenarios do
   # assign keys, scenario names and Mailable modules as strings; this map is the
   # only way they become atoms, so a manifest edit can never create one.
   @authoring_atoms %{
-    "label" => :label,
-    "quantity" => :quantity,
-    "ratio" => :ratio,
-    "enabled?" => :enabled?,
-    "due_on" => :due_on,
+    "inviter" => :inviter,
+    "seats" => :seats,
+    "price_per_seat" => :price_per_seat,
+    "send_reminder?" => :send_reminder?,
+    "expires_on" => :expires_on,
     "metadata" => :metadata,
-    "mode" => :mode,
-    "scheduled_at" => :scheduled_at,
+    "role" => :role,
+    "invited_at" => :invited_at,
     "source" => :source,
-    "preview" => :preview,
     "user_name" => :user_name,
     "plan" => :plan,
     "admin?" => :admin?,
-    "free" => :free,
+    "admin" => :admin,
+    "team" => :team,
     "invite_admin" => :invite_admin,
     "magic_link" => :magic_link,
     "invoice_paid" => :invoice_paid,
-    "welcome_überraschung_東京__with_a_deliberately_long_name" =>
-      :welcome_überraschung_東京__with_a_deliberately_long_name,
-    "welcome_überraschung_東京_with_a_deliberately_long_name" =>
-      :welcome_überraschung_東京_with_a_deliberately_long_name,
+    "willkommen_für_geschäftskunden__zürich_jahresabonnement" =>
+      :willkommen_für_geschäftskunden__zürich_jahresabonnement,
+    "jahresrechnung_für_geschäftskunden__zürich" => :jahresrechnung_für_geschäftskunden__zürich,
+    "jahresrechnung_für_geschäftskunden_zürich" => :jahresrechnung_für_geschäftskunden_zürich,
     "MailglassDemoWeb.Mailers.AccountMailer" => MailglassDemoWeb.Mailers.AccountMailer,
     "Northstar.Billing.ReceiptMailer" => Northstar.Billing.ReceiptMailer,
     "Fjordline.Billing.ReceiptMailer" => Fjordline.Billing.ReceiptMailer
@@ -488,7 +525,7 @@ defmodule MailglassDemo.QuickViewScenarios do
   defp reveal_state("denied"), do: :denied
 
   defp investigation_delivery(delivery, tenant_id) do
-    %{
+    row = %{
       id: delivery["id"],
       tenant_id: tenant_id,
       recipient: delivery["recipient"],
@@ -500,6 +537,20 @@ defmodule MailglassDemo.QuickViewScenarios do
       provider_message_id: delivery["provider_message_id"],
       mailable: delivery["mailable"],
       stream: stream_atom(delivery["stream"])
+    }
+
+    Map.merge(row, lifecycle(row.last_event_type, row.last_event_at))
+  end
+
+  # The operator projection also returns these; without them the verdict is undetermined.
+  defp lifecycle(last_event_type, at) do
+    %{
+      delivery_confirmed: last_event_type == :delivered,
+      delivered_at: if(last_event_type == :delivered, do: at),
+      bounced_at: if(last_event_type == :bounced, do: at),
+      terminal: last_event_type in [:delivered, :bounced],
+      complained_at: nil,
+      suppressed_at: nil
     }
   end
 
@@ -579,6 +630,12 @@ defmodule MailglassDemo.QuickViewScenarios do
   defp stream_atom("operational"), do: :operational
   defp stream_atom(_), do: nil
 
+  # No selected record means no eligibility read, as on the real route.
+  defp replay_eligibility(nil), do: nil
+
+  defp replay_eligibility(%{"status" => "eligible", "mailbox" => mailbox}),
+    do: %{status: :eligible, mailbox: mailbox}
+
   defp inbound_record(nil), do: nil
 
   defp inbound_record(record) do
@@ -594,7 +651,6 @@ defmodule MailglassDemo.QuickViewScenarios do
     }
   end
 
-  defp inbound_outcome("matched"), do: :matched
   defp inbound_outcome("accept"), do: :accept
   defp inbound_outcome("unavailable"), do: :unavailable
 
@@ -630,6 +686,8 @@ defmodule MailglassDemo.QuickViewScenarios do
   defp status_atom("sent"), do: :sent
   defp status_atom("failed"), do: :failed
 
+  defp event_atom("sent"), do: :sent
+  defp event_atom("deferred"), do: :deferred
   defp event_atom("delivered"), do: :delivered
   defp event_atom("bounced"), do: :bounced
 end

@@ -437,8 +437,8 @@ if grep -q -- '--location' "$LAUNCHER"; then die "launcher contains automatic cu
 ok no-automatic-curl-redirect-following
 
 # --- defaults ---------------------------------------------------------------
-for route in '/dev/mail"' '/dev/mail/MailglassDemoWeb.Mailers.AccountMailer/invite_admin' '/dev/storybook/preview_authoring' \
-  '/dev/storybook/preview_chrome' '/dev/storybook/primitives/stat_card' '/demo/login?return_to=%2Fops%2Fmail%3Ftenant_id%3Dnorthstar'; do
+for route in '/dev/mail"' '/dev/mail/MailglassDemoWeb.Mailers.AccountMailer/invite_admin' '/dev/storybook/areas/preview_authoring' \
+  '/dev/storybook/areas/preview_chrome' '/dev/storybook/primitives/stat_card' '/demo/login?return_to=%2Fops%2Fmail%3Ftenant_id%3Dnorthstar'; do
   grep -qF -- "$route" "$LAUNCHER" || die "default route missing from launcher: $route"
 done
 mode="$(git -C "$ROOT_DIR" ls-files -s scripts/check_phase178_candidate.sh | awk '{print $1}')"

@@ -1,0 +1,56 @@
+- banner:
+  - img "mailglass"
+  - group "Appearance":
+    - radio "System"
+    - radio "Light" [checked]
+    - radio "Dark"
+- navigation "mailglass sections":
+  - group "Account":
+    - group: Account Northstar Logistics
+    - text: northstar
+    - link "Health":
+      - /url: /ops/mail?tenant_id=northstar
+    - link "Activity":
+      - /url: /ops/mail?tenant_id=northstar&view=deliveries
+    - link "Inbound":
+      - /url: /ops/mail/inbound?tenant_id=northstar
+    - text: Applies to Health, Activity and Inbound.
+  - link "Preview":
+    - /url: /dev/mail?return_surface=deliveries&return_tenant_id=northstar
+  - paragraph: Not tied to an Account
+- main:
+  - heading "Activity" [level=1]
+  - paragraph: Every email your app sent, one row per delivery.
+  - status: 1 email matches
+  - text: Email address
+  - button "Help for Email address"
+  - text: Also matches subjects.
+  - searchbox "Email address": pw-typo-bounce@northstar.example
+  - text: Time window
+  - button "Help for Time window"
+  - text: Show emails with activity during this period.
+  - combobox "Time window":
+    - option "Last 24 hours"
+    - option "Last 7 days" [selected]
+    - option "Last 30 days"
+  - button "More filters"
+  - button "Clear filters"
+  - paragraph: 1 email needs attention
+  - button "Help for Needs attention"
+  - text: Emails that failed, were delayed, or were not sent because the address is suppressed. Open a delivery to see what was recorded. Counts include all matching results.
+  - complementary:
+    - heading "Activity 1 email" [level=2]: Activity (1)
+    - list:
+      - listitem:
+        - button "pw-typo-bounce@northstar.example Reset your password Password reset":
+          - paragraph: pw-typo-bounce@northstar.example
+          - paragraph: Reset your password
+          - paragraph: Password reset
+        - 'button "Failed. Latest: Bounced"': "Failed Latest: Bounced"
+        - text: "Failed: it bounced. The provider reported it couldn't deliver this email. Select the row to see what was recorded and what to do next. ID"
+        - paragraph: 01a234bf-93ff-732d-872d-07bb7f71bc13
+        - text: Provider
+        - paragraph: POSTMARK
+        - text: Updated
+        - button "Copy Dec 2, 2026, 2:40 AM UTC (copies the exact UTC value 2026-12-02 02:40:00.000000 UTC)":
+          - time: Dec 2, 2026, 2:40 AM UTC

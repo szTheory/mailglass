@@ -29,7 +29,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
   expect(new Set(scenarios.map(scenario => scenario.id)).size).toBe(9);
 
   for (const scenario of scenarios) {
-    expect(scenario.story_path).toBe("/dev/storybook/delivery_investigation");
+    expect(scenario.story_path).toBe("/dev/storybook/areas/delivery_investigation");
     expect(scenario.variation_id).toBeTruthy();
     expect(scenario.role_job).toBeTruthy();
     expect(scenario.source.length).toBeGreaterThan(0);
@@ -44,7 +44,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
     .reduce((count, entry) => count + entry.themes.length, 0);
   expect(selectedAxeCases).toBe(8);
 
-  const response = await page.goto("/dev/storybook/delivery_investigation");
+  const response = await page.goto("/dev/storybook/areas/delivery_investigation");
   expect(response?.status(), "retained Delivery investigation story loads").toBe(200);
 
   for (const scenario of scenarios.filter(entry => entry.rendered)) {
@@ -62,7 +62,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
   const normal = page.frameLocator('iframe[id*="northstar_complete"]');
   await expect(normal.getByTestId("operator-replay-modal")).toBeVisible();
   await expect(normal.getByTestId("operator-replay-reviewed-target")).toContainText(
-    "wh_evt_story_delivery_01"
+    "01a17d39-d300-725e-8c84-d8dbc7425477"
   );
 
   const long = page.frameLocator('iframe[id*="fjordline_long_unicode"]');
@@ -70,7 +70,7 @@ test("Phase 175 retained Delivery scenario inventory and production composition"
     "TransactionalEmailWithVeryLongModuleName"
   );
   await expect(long.getByTestId("operator-replay-reviewed-target")).toContainText(
-    "wh_evt_fjordline_01JXW9ZQKB3V1N4P2RMT7FHCG"
+    "01a17764-7250-7f0f-9b23-c6f5da2cec25"
   );
 
   const stale = page.frameLocator('iframe[id*="suppression_stale"]');
@@ -160,4 +160,61 @@ test("Phase 175 connected Delivery empty states use exact headings, guidance, an
   await expect(page.getByText("Requested page 2 is beyond the last available page (1).", { exact: true }))
     .toBeVisible();
   await expect(page.getByTestId("operator-empty-reset")).toHaveCount(0);
+});
+
+test("password reset flow stories load at their direct links", async ({ page }) => {
+  const variationIds = [
+    "search_results",
+    "quick_view_failed",
+    "detail_typo_bounce",
+    "detail_sent_no_report",
+    "detail_nil_reason_bounce"
+  ];
+
+  for (const id of variationIds) {
+    const response = await page.goto(`/dev/storybook/iframe/flows/password_reset?variation_id=${id}`);
+    expect(response?.status(), `${id} loads at its direct link`).toBe(200);
+    await page.locator("[data-phx-main].phx-connected").waitFor();
+
+    const flow = page.getByTestId("password-reset-flow");
+    await expect(flow).toHaveAttribute("data-variation", id);
+    if (id !== "search_results") {
+      await expect(flow.locator("[data-verdict-class]").first()).toBeVisible();
+    }
+    if (id === "quick_view_failed") {
+      const peek = flow.getByTestId("delivery-verdict-line");
+      await expect(peek).toContainText("The provider reported: invalid address.");
+      await expect(peek.getByRole("heading", { name: "Next step" })).toBeVisible();
+    }
+  }
+
+  await page.goto("/dev/storybook");
+  // The Storybook shell's LiveView root has no box of its own, so assert the class, not visibility.
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const sidebar = page.locator("#psb-sidebar");
+  await expect(sidebar.getByText("Primitives", { exact: true })).toHaveCount(1);
+  await expect(sidebar.getByText("Flows", { exact: true })).toHaveCount(1);
+
+  // The Storybook header picker themes the flow; the flow has no picker of its own.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/dev/storybook/flows/password_reset");
+  await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
+  const preview = page.frameLocator('iframe[id*="detail_typo_bounce"]');
+  const wrapper = preview.locator('[data-theme-owner="password-reset-story"]');
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-light");
+  await expect(preview.locator('input[name$="-review-theme"]')).toHaveCount(0);
+  await page.locator("button:has(#psb-colormode-dropdown)").click();
+  await page.locator("#psb-colormode-dropdown").getByText("Dark", { exact: true }).click();
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-dark");
+
+  // Every state says what it shows, directly under its heading.
+  await expect(page.locator(".psb-variation-block .psb-doc")).toHaveCount(variationIds.length);
+
+  // The flow shows the whole screen: its navigation, and its own Appearance control.
+  await expect(preview.getByTestId("operator-shell")).toBeVisible();
+  await expect(preview.getByRole("link", { name: "Activity" }).first()).toBeVisible();
+  const appearance = preview.getByRole("group", { name: "Appearance" });
+  await expect(appearance.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await appearance.getByRole("radio", { name: "Light" }).click();
+  await expect(wrapper).toHaveAttribute("data-theme", "mailglass-light");
 });

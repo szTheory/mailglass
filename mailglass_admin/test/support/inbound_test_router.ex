@@ -21,6 +21,20 @@ defmodule MyApp.Mailboxes.SupportMailbox do
   def process(_message), do: :accept
 end
 
+for mailbox <- [Northstar.Mailboxes.SupportMailbox, Fjordline.Mailboxes.SupportMailbox] do
+  defmodule mailbox do
+    @moduledoc false
+    use Boundary, top_level?: true, check: [in: false, out: false]
+
+    # The mailbox identities the shared inbound quick-view scenarios record, so the
+    # projection tests can persist the same facts the stories show.
+    @behaviour MailglassInbound.Mailbox
+
+    @impl true
+    def process(_message), do: :accept
+  end
+end
+
 defmodule MailglassAdmin.TestSupport.InboundTestRouter do
   @moduledoc false
   # Synthetic adopter inbound router threaded into the operator dashboard via the

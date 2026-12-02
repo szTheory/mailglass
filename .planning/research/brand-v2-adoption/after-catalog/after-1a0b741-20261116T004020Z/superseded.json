@@ -2,9 +2,9 @@
   "schema": "mailglass.after_catalog.superseded.v1",
   "catalog_id": "after-1a0b741-20261116T004020Z",
   "superseded_by": {
-    "bundle_sha256": "6021738074f81d9dd634e4d9b8928796fac90c26f8e36a371d91c985f00b84c9",
+    "bundle_sha256": "d57d0233174055ac58b0929af8dc2dc824f3de7f6ef5855cefb8f1d011ce8a71",
     "root_layout_git_blob_sha": "c89fca348193f24ea614f0d48e8ff29187d7b519"
   },
-  "superseded_in": "v2.11: enforce the secondary text role for input placeholders",
+  "superseded_in": "v2.11: tighten the Activity filters and show the summary only when something needs attention",
   "reason": "The Admin CSS bundle changed after this capture and review. The review no longer describes the current screens; BRADM-07 needs a fresh review."
 }

@@ -1039,11 +1039,12 @@ defmodule MailglassAdmin.TestSupport.OperatorFixtures do
         tenant_id: name,
         recipient: "ops@#{name}.example",
         provider: "postmark",
-        provider_message_id: "pm_#{name}_lifecycle",
+        provider_message_id: "a5d32826-3dfe-474d-9739-988b886e7577",
         status: :sent,
         last_event_type: :delivered,
         last_event_at: hours_ago(1),
-        mailable: "Mailglass.Example.NorthstarMailer"
+        mailable: "MailglassDemoWeb.Mailers.BillingMailer.receipt_paid",
+        metadata: %{"subject" => "Receipt INV-2026-1042 for Northstar Logistics"}
       })
 
     insert_event!(delivery, %{type: :delivered, occurred_at: hours_ago(1)})

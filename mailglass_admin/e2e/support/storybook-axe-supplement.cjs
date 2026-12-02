@@ -66,7 +66,6 @@ async function verifyStoryAccessibility(page, frameSelector, findings, options =
   const { expect } = require("@playwright/test");
   const frame = page.frameLocator(frameSelector);
   const owner = options.owner || "quick-view-story";
-  const pickerTestId = options.pickerTestId || "quick-view-review-theme";
   const dialogRequired = options.dialogRequired !== false;
   const root = frame.locator(`[data-theme-owner="${owner}"]`);
   const dialog = root.locator('[role="dialog"]');
@@ -81,30 +80,19 @@ async function verifyStoryAccessibility(page, frameSelector, findings, options =
   } else {
     await expect(dialog).toHaveCount(0);
   }
-  const chrome = await root.evaluate((root, { dialogRequired, pickerTestId }) => {
+  const chrome = await root.evaluate((root, { dialogRequired }) => {
     const bounds = element => {
       const r = element.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
     };
-    const picker = root.querySelector(`[data-testid="${pickerTestId}"]`);
     const dialog = root.querySelector('[role="dialog"]');
     const main = root.querySelector("main");
     const surface = dialog || main?.querySelector("header") || main;
     return {
-      picker: bounds(picker), dialog: bounds(surface), dialog_present: dialogRequired,
-      viewport: root.ownerDocument.defaultView.innerWidth,
-      targets: [...picker.querySelectorAll("label")].map(bounds)
+      dialog: bounds(surface), dialog_present: dialogRequired,
+      viewport: root.ownerDocument.defaultView.innerWidth
     };
-  }, { dialogRequired, pickerTestId });
-  expect(chrome.picker.bottom, "review chrome does not obscure quick-view content").toBeLessThanOrEqual(chrome.dialog.top);
-  expect(chrome.picker.left).toBeGreaterThanOrEqual(0);
-  expect(chrome.picker.right).toBeLessThanOrEqual(chrome.viewport);
-  for (const target of chrome.targets) {
-    expect(target.width).toBeGreaterThanOrEqual(44);
-    expect(target.height).toBeGreaterThanOrEqual(44);
-    expect(target.left).toBeGreaterThanOrEqual(chrome.picker.left);
-    expect(target.right).toBeLessThanOrEqual(chrome.picker.right);
-  }
+  }, { dialogRequired });
 
   const contrasts = [];
   for (const finding of findings.filter(item => item.rule_id === "color-contrast")) {

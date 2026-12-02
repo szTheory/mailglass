@@ -71,21 +71,29 @@ defmodule MailglassAdmin.Phase182ReviewWordsTest do
   end
 
   describe "the Activity summary tiles" do
-    test "no tile says message, and each tile still explains itself", %{conn: conn} do
+    test "no bucket says message, and each still explains itself", %{conn: conn} do
       OperatorFixtures.seed_phase182_journey!()
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
       html = render(view)
 
-      for key <- [:delivered, :attention, :awaiting] do
-        text = tile_text(html, key)
-        assert String.length(text) > 40, "tile #{key} lost its help text: #{inspect(text)}"
+      # Only the attention line is on screen; every bucket's help is still checked.
+      buckets = MailglassAdmin.OperatorLive.delivery_summary(%{outcome_groups: []})
+      assert [:delivered, :attention, :awaiting] == Enum.map(buckets, &elem(&1, 0))
 
-        assert message_hits(text) == [],
-               "tile #{key} says #{inspect(message_hits(text))}: #{text}"
+      for {key, _label, _count, help} <- buckets do
+        assert String.length(help) > 40, "bucket #{key} lost its help text: #{inspect(help)}"
+
+        assert message_hits(help) == [],
+               "bucket #{key} says #{inspect(message_hits(help))}: #{help}"
       end
 
-      assert tile_text(html, :awaiting) =~ "Emails are queued or have been sent to the provider"
+      line = tile_text(html, :attention)
+      assert line =~ "need"
+      assert message_hits(line) == []
+
+      assert {:awaiting, _, _, awaiting_help} = List.keyfind(buckets, :awaiting, 0)
+      assert awaiting_help =~ "Emails are queued or have been sent to the provider"
     end
   end
 
@@ -118,7 +126,7 @@ defmodule MailglassAdmin.Phase182ReviewWordsTest do
 
   defp message_hits(text), do: @message_word |> Regex.scan(text) |> Enum.map(&hd/1)
 
-  # All text inside one summary stat card, hidden tooltip included.
+  # All text inside the summary line, hidden tooltip included.
   defp tile_text(html, key) do
     html
     |> Floki.parse_document!()

@@ -46,6 +46,18 @@ defmodule MailglassAdmin.Phase182JourneyTest do
   ]
 
   describe "summary (D-07)" do
+    test "nothing needing attention shows no summary at all", %{conn: conn} do
+      OperatorFixtures.reset!()
+      insert_delivery!(%{recipient: "quiet@example.com", status: :sent, last_event_type: :sent})
+
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+      html = render(view)
+
+      refute html =~ "operator-delivery-summary"
+      refute html =~ "Awaiting confirmation"
+      assert summary_count(view, :awaiting) == 1
+    end
+
     test "counts every seeded delivery under the bucket its class names", %{conn: conn} do
       %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
 
@@ -67,11 +79,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert expected_attention + expected_delivered + expected_awaiting == map_size(ids)
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == expected_attention
-      assert summary_count(html, :delivered) == expected_delivered
-      assert summary_count(html, :awaiting) == expected_awaiting
+      assert summary_count(view, :attention) == expected_attention
+      assert summary_count(view, :delivered) == expected_delivered
+      assert summary_count(view, :awaiting) == expected_awaiting
     end
 
     test "a bounce followed by an open is Needs attention, not Delivered", %{conn: conn} do
@@ -86,11 +97,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       })
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == 1
-      assert summary_count(html, :delivered) == 0
-      assert summary_count(html, :awaiting) == 0
+      assert summary_count(view, :attention) == 1
+      assert summary_count(view, :delivered) == 0
+      assert summary_count(view, :awaiting) == 0
     end
   end
 
@@ -101,9 +111,8 @@ defmodule MailglassAdmin.Phase182JourneyTest do
         insert_delivery!(resolve_times(unquote(Macro.escape(attrs))))
 
         {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-        html = render(view)
 
-        counts = Map.new([:attention, :delivered, :awaiting], &{&1, summary_count(html, &1)})
+        counts = Map.new([:attention, :delivered, :awaiting], &{&1, summary_count(view, &1)})
 
         assert counts ==
                  Map.merge(%{attention: 0, delivered: 0, awaiting: 0}, %{unquote(bucket) => 1}),
@@ -128,11 +137,10 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       end
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
-      html = render(view)
 
-      assert summary_count(html, :attention) == 3
-      assert summary_count(html, :delivered) == 1
-      assert summary_count(html, :awaiting) == 4
+      assert summary_count(view, :attention) == 3
+      assert summary_count(view, :delivered) == 1
+      assert summary_count(view, :awaiting) == 4
     end
   end
 
@@ -149,12 +157,11 @@ defmodule MailglassAdmin.Phase182JourneyTest do
         insert_delivery!(attrs)
 
         {:ok, activity, _html} = live(operator_conn(conn), deliveries_path())
-        activity_html = render(activity)
         {:ok, health, _html} = live(operator_conn(conn), health_path())
         cards = health_card_counts(render(health))
 
         activity_problem =
-          summary_count(activity_html, :attention) - not_sent_count(attrs)
+          summary_count(activity, :attention) - not_sent_count(attrs)
 
         assert Enum.sum(Map.values(cards)) == activity_problem,
                "#{unquote(label)}: Health cards #{inspect(cards)} disagree with Activity " <>
@@ -438,7 +445,7 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       end
     end
 
-    test "Quick view shows the one-line verdict and no next step", %{conn: conn} do
+    test "Quick view shows the compact verdict with the cause and the next step", %{conn: conn} do
       %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
 
       {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
@@ -454,7 +461,11 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert Floki.attribute(line, "data-verdict-class") == ["failed"]
       assert line |> Floki.text() |> String.contains?("Failed")
       assert [_] = Floki.find(line, "svg[aria-hidden=true]")
-      refute Floki.text(quick) =~ "Next step"
+      assert quick_cause(line) == ["The provider reported: invalid address."]
+      assert quick_next_step(line) =~ "Check the address for a typo."
+      # The evidence stays in Full detail.
+      assert Floki.find(quick, "[data-testid=operator-timeline]") == []
+      assert Floki.find(quick, "[data-testid=operator-suppression-card]") == []
     end
 
     test "Full detail leads with the verdict, then the timeline, with a next step", %{conn: conn} do
@@ -465,6 +476,21 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       {verdict_at, _} = :binary.match(html, ~s(id="delivery-detail-verdict"))
       {timeline_at, _} = :binary.match(html, ~s(data-testid="operator-timeline"))
       assert verdict_at < timeline_at
+
+      # D-15: inside the header, the verdict comes before the subject and recipient block.
+      [header] =
+        html |> Floki.parse_document!() |> Floki.find("[data-testid=operator-detail-header]")
+
+      header_html = Floki.raw_html(header)
+
+      {verdict_in_header, _} = :binary.match(header_html, ~s(id="delivery-detail-verdict"))
+
+      for identity <- [">Subject<", "Reset your password", "pw-bounce-then-open@example.com"] do
+        assert {identity_at, _} = :binary.match(header_html, identity)
+
+        assert verdict_in_header < identity_at,
+               "the verdict must come before #{inspect(identity)} in the detail header"
+      end
 
       [verdict] =
         html |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
@@ -578,6 +604,184 @@ defmodule MailglassAdmin.Phase182JourneyTest do
     end
   end
 
+  # Quick view answers why, from the same record reads Full detail uses (owner decision
+  # 2026-11-29, amending D-01).
+  describe "Quick view answers why" do
+    test "a failed bounce with a reason shows that cause and the next step", %{conn: conn} do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+
+      {_view, line} = open_quick_view(conn, ids.bounce)
+
+      assert Floki.attribute(line, "data-verdict-class") == ["failed"]
+      assert quick_cause(line) == ["The provider reported: invalid address."]
+      assert quick_next_step(line) =~ "Check the address for a typo."
+      refute squish_text(line) =~ MailglassAdmin.Copy.fallback_reason()
+    end
+
+    test "a bounce with no recorded reason shows only the fixed fallback", %{conn: conn} do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+
+      {_view, line} = open_quick_view(conn, ids.nil_reason_bounce)
+
+      assert quick_cause(line) == [MailglassAdmin.Copy.fallback_reason()]
+      refute squish_text(line) =~ "The provider reported"
+      assert quick_next_step(line) =~ "Next step"
+    end
+
+    test "a Sent row with no report says sent is not delivered and invents no cause", %{
+      conn: conn
+    } do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+
+      {_view, line} = open_quick_view(conn, ids.sent_no_report)
+      text = squish_text(line)
+
+      assert Floki.attribute(line, "data-verdict-class") == ["sent"]
+      assert text =~ "mailglass has recorded no delivery report"
+      assert text =~ "Sent is not delivered"
+      assert quick_next_step(line) =~ "Check this address on the suppression list."
+      # Quick view has no suppression card, so nothing may point below or link to one.
+      refute text =~ "below"
+      assert Floki.find(line, "a") == []
+      assert quick_cause(line) == []
+      refute text =~ MailglassAdmin.Copy.fallback_reason()
+    end
+
+    test "a Not sent row shows the suppression reason without a link to the absent card", %{
+      conn: conn
+    } do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+
+      {_view, line} = open_quick_view(conn, ids.suppressed)
+
+      assert Floki.attribute(line, "data-verdict-class") == ["not_sent"]
+      assert quick_cause(line) == ["Reason: hard bounce."]
+      assert quick_next_step(line) =~ "Remove this address from the suppression list"
+      assert Floki.find(line, "a") == []
+    end
+
+    test "the cause and next step match what Full detail says for every seeded row", %{
+      conn: conn
+    } do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+
+      for {case_id, id} <- ids do
+        {_view, line} = open_quick_view(conn, id)
+        {:ok, _view, full} = live(operator_conn(conn), detail_path(id))
+        [verdict] = full |> Floki.parse_document!() |> Floki.find("#delivery-detail-verdict")
+
+        assert {case_id, quick_cause(line)} == {case_id, quick_cause(verdict)}
+
+        assert {case_id, Floki.find(line, "h4 + p") |> squish_text()} ==
+                 {case_id, Floki.find(verdict, "h4 + p") |> squish_text()}
+      end
+    end
+
+    test "a failed event read says so, never that no reason was recorded, and can be read again",
+         %{conn: conn} do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      on_exit(&OperatorFixtures.clear_reader_faults!/0)
+
+      for id <- [ids.bounce, ids.nil_reason_bounce] do
+        {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+        OperatorFixtures.arm_reader_fault!("operator-1", "delivery_timeline", :known)
+        view |> element("#operator-delivery-mobile-#{id}") |> render_click()
+        {quick, line} = quick_parts(render(view))
+
+        assert Floki.attribute(line, "data-verdict-class") == ["failed"]
+
+        assert squish_text(line) =~
+                 "The event history could not be read, so no reason is shown."
+
+        assert quick_cause(line) == []
+        refute squish_text(quick) =~ MailglassAdmin.Copy.fallback_reason()
+        refute squish_text(quick) =~ "The provider reported"
+        assert quick_next_step(line) =~ "Next step"
+
+        view |> element("[data-testid=operator-quick-view-retry]") |> render_click()
+        {quick, line} = quick_parts(render(view))
+
+        refute squish_text(line) =~ "could not be read"
+        assert [_one_cause] = quick_cause(line)
+        assert Floki.find(quick, "[data-testid=operator-quick-view-retry]") == []
+      end
+    end
+
+    test "a failed suppression read says so on a Not sent row and can be read again", %{
+      conn: conn
+    } do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      on_exit(&OperatorFixtures.clear_reader_faults!/0)
+
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+      OperatorFixtures.arm_reader_fault!("operator-1", "delivery_suppression", :known)
+      view |> element("#operator-delivery-mobile-#{ids.suppressed}") |> render_click()
+      {quick, line} = quick_parts(render(view))
+
+      assert squish_text(line) =~
+               "The suppression record could not be read, so no reason is shown."
+
+      assert quick_cause(line) == []
+      refute squish_text(quick) =~ MailglassAdmin.Copy.fallback_reason()
+
+      view |> element("[data-testid=operator-quick-view-retry]") |> render_click()
+      {_quick, line} = quick_parts(render(view))
+
+      assert quick_cause(line) == ["Reason: hard bounce."]
+
+      # A later failed refresh keeps the last record read, and says it may be out of date.
+      OperatorFixtures.arm_reader_fault!("operator-1", "delivery_suppression", :known)
+      render_hook(view, "retry_details", %{})
+      {quick, line} = quick_parts(render(view))
+
+      assert quick_cause(line) == ["Reason: hard bounce."]
+      assert squish_text(line) =~ "could not be refreshed, so this reason may be out of date."
+      assert [_] = Floki.find(quick, "[data-testid=operator-quick-view-retry]")
+    end
+
+    test "a failed event read offers no retry where the verdict does not depend on it", %{
+      conn: conn
+    } do
+      %{ids: ids} = OperatorFixtures.seed_phase182_journey!()
+      on_exit(&OperatorFixtures.clear_reader_faults!/0)
+
+      {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+      OperatorFixtures.arm_reader_fault!("operator-1", "delivery_timeline", :known)
+      view |> element("#operator-delivery-mobile-#{ids.sent_no_report}") |> render_click()
+      {quick, line} = quick_parts(render(view))
+
+      assert squish_text(line) =~ "Sent is not delivered"
+      assert Floki.find(quick, "[data-testid=operator-quick-view-retry]") == []
+      refute squish_text(quick) =~ MailglassAdmin.Copy.fallback_reason()
+    end
+
+    test "another Account's delivery shows no verdict and none of its recorded cause", %{
+      conn: conn
+    } do
+      OperatorFixtures.reset!()
+
+      foreign =
+        insert_delivery!(%{
+          tenant_id: "other-account",
+          recipient: "foreign@example.com",
+          provider_message_id: "pm_foreign",
+          last_event_type: :bounced,
+          bounced_at: DateTime.add(DateTime.utc_now(), -2, :hour),
+          terminal: true
+        })
+
+      insert_delivery!(%{recipient: "own@example.com"})
+
+      path = deliveries_path() <> "&" <> URI.encode_query(%{"delivery_id" => foreign.id})
+      {:ok, _view, html} = live(operator_conn(conn), path)
+      [quick] = html |> Floki.parse_document!() |> Floki.find("[data-testid=operator-quick-view]")
+
+      assert [_] = Floki.find(quick, "[data-testid=operator-quick-view-error]")
+      assert Floki.find(quick, "[data-verdict-class]") == []
+      refute squish_text(quick) =~ "foreign@example.com"
+    end
+  end
+
   describe "search to verdict (BRADM-01)" do
     test "the labelled email search leads the page and sits outside the filter panel", %{
       conn: conn
@@ -601,9 +805,9 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert search_at < panel_at
       assert Floki.find(doc, "#operator-filter-panel #filters_search") == []
 
-      # The panel stays collapsed below md through a class, never an inline display.
+      # The panel starts collapsed through a class, never an inline display.
       assert [panel] = Floki.find(doc, "#operator-filter-panel")
-      assert class_tokens(panel) == ["hidden", "md:block"]
+      assert class_tokens(panel) == ["hidden"]
       assert Floki.attribute(panel, "style") == []
     end
 
@@ -633,9 +837,9 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       assert badge |> Floki.text() |> String.trim() == "Failed"
 
       # The attention count reads 1: a bounce then an open is Needs attention.
-      assert summary_count(html, :attention) == 1
-      assert summary_count(html, :delivered) == 0
-      assert summary_count(html, :awaiting) == 0
+      assert summary_count(view, :attention) == 1
+      assert summary_count(view, :delivered) == 0
+      assert summary_count(view, :awaiting) == 0
     end
 
     test "search, row, Quick view and Full detail reach the verdict with a zone on every time", %{
@@ -657,7 +861,8 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       [quick] = html |> Floki.parse_document!() |> Floki.find("[data-testid=operator-quick-view]")
       assert [line] = Floki.find(quick, "[data-testid=delivery-verdict-line]")
       assert Floki.attribute(line, "data-verdict-class") == ["failed"]
-      refute Floki.text(quick) =~ "Next step"
+      assert quick_cause(line) == ["The provider reported: invalid address."]
+      assert quick_next_step(line) =~ "Next step"
 
       view |> element("[data-testid=operator-quick-view-full]") |> render_click()
       html = render(view)
@@ -857,6 +1062,35 @@ defmodule MailglassAdmin.Phase182JourneyTest do
       })
   end
 
+  # Opens one row's Quick view from the list, the way an operator does.
+  defp open_quick_view(conn, id) do
+    {:ok, view, _html} = live(operator_conn(conn), deliveries_path())
+    view |> element("#operator-delivery-mobile-#{id}") |> render_click()
+    {_quick, line} = quick_parts(render(view))
+    {view, line}
+  end
+
+  # The Quick view dialog and its one verdict.
+  defp quick_parts(html) do
+    [quick] = html |> Floki.parse_document!() |> Floki.find("[data-testid=operator-quick-view]")
+    [line] = Floki.find(quick, "[data-testid=delivery-verdict-line]")
+    {quick, line}
+  end
+
+  defp quick_cause(verdict) do
+    verdict |> Floki.find("[data-testid=delivery-verdict-cause]") |> Enum.map(&squish_text/1)
+  end
+
+  # The next-step block: its heading and sentence.
+  defp quick_next_step(verdict) do
+    assert [heading] = Floki.find(verdict, "h4")
+    assert squish_text(heading) == "Next step"
+    squish_text(heading) <> " " <> squish_text(Floki.find(verdict, "h4 + p"))
+  end
+
+  defp squish_text(nodes),
+    do: nodes |> Floki.text(sep: " ") |> String.split() |> Enum.join(" ")
+
   # The cause line of the verdict block, trimmed.
   defp verdict_cause(html) do
     [cause] =
@@ -934,15 +1168,23 @@ defmodule MailglassAdmin.Phase182JourneyTest do
     if StatusMap.delivery_class(row) == :not_sent, do: 1, else: 0
   end
 
-  # The integer inside the summary stat card `#delivery-summary-<key>`.
-  defp summary_count(html, key) do
-    [value] =
-      html
-      |> Floki.parse_document!()
-      |> Floki.find("#delivery-summary-#{key} p.tabular-nums")
-      |> Enum.map(&(&1 |> Floki.text() |> String.trim()))
+  # The screen shows only the attention count, and only above zero; an absent line is 0.
+  # Delivered and awaiting are read from the same function over the page the screen holds.
+  defp summary_count(view, :attention) do
+    view
+    |> render()
+    |> Floki.parse_document!()
+    |> Floki.find("#delivery-summary-attention p")
+    |> case do
+      [] -> 0
+      [line] -> line |> Floki.text() |> String.trim() |> Integer.parse() |> elem(0)
+    end
+  end
 
-    value |> String.replace(",", "") |> String.to_integer()
+  defp summary_count(view, key) do
+    page_meta = :sys.get_state(view.pid).socket.assigns.deliveries_page_meta
+    {^key, _label, count, _help} = List.keyfind(OperatorLive.delivery_summary(page_meta), key, 0)
+    count
   end
 
   defp operator_conn(conn) do

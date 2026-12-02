@@ -12,8 +12,8 @@ defmodule MailglassAdmin.Operator.FiltersForm do
 
   @doc """
   The email search, the first control on the Activity screen at every width. It sits
-  above the collapsible filter panel, inside the same form, so the operator can type the
-  customer's address before opening any filter.
+  outside the collapsed "More filters" panel, inside the same form, so the operator can
+  type the customer's address before opening anything.
   """
   def search_field(assigns) do
     ~H"""
@@ -22,6 +22,7 @@ defmodule MailglassAdmin.Operator.FiltersForm do
       type={:search}
       label="Email address"
       help="Also matches subjects."
+      help_display={:tooltip}
       placeholder="Subject or recipient"
       autocomplete="off"
       enterkeyhint="search"
@@ -33,29 +34,37 @@ defmodule MailglassAdmin.Operator.FiltersForm do
   end
 
   attr(:form, Phoenix.HTML.Form, required: true)
-  attr(:provider_options, :list, default: [])
-  attr(:event_values, :list, required: true)
   attr(:window_options, :list, required: true)
   attr(:errors, :map, default: %{})
 
-  @doc "The remaining filters: time window, latest event and provider."
-  def other_fields(assigns) do
+  @doc "The time window, shown beside the search because it limits what a search can find."
+  def window_field(assigns) do
+    ~H"""
+    <Components.filter_field
+      field={@form[:window_hours]}
+      type={:select}
+      label="Time window"
+      help="Show emails with activity during this period."
+      help_display={:tooltip}
+      error={field_error(@errors, "window_hours")}
+      options={window_options(@window_options, @form[:window_hours].value)}
+    />
+    """
+  end
+
+  attr(:form, Phoenix.HTML.Form, required: true)
+  attr(:provider_options, :list, default: [])
+  attr(:event_values, :list, required: true)
+  attr(:errors, :map, default: %{})
+
+  @doc ~s(The less common filters, behind "More filters": latest event and provider.)
+  def more_fields(assigns) do
     ~H"""
     <Components.filter_section
-      title="Filters"
+      title="More filters"
       compact
-      columns={4}
+      columns={3}
     >
-      <Components.filter_field
-        field={@form[:window_hours]}
-        type={:select}
-        label="Time window"
-        help="Show emails with activity during this period."
-        help_display={:tooltip}
-        error={field_error(@errors, "window_hours")}
-        options={window_options(@window_options, @form[:window_hours].value)}
-      />
-
       <Components.filter_field
         field={@form[:event]}
         type={:select}

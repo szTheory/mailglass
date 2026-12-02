@@ -1,0 +1,33 @@
+{
+  "scenario_id": "calib-07",
+  "judge": "a",
+  "order": "after_only",
+  "verdict": "reject",
+  "rules": [
+    {
+      "id": "R-STATUS-1",
+      "ok": false,
+      "evidence_quote": "- paragraph: The email did not get through.",
+      "screenshot_region": "verdict block at top of the card, and the badge beside the subject heading"
+    },
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "- time: Dec 2, 2026, 2:40 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline cards"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "- paragraph: The email did not get through.",
+      "screenshot_region": "top of the page, directly under the Back to Activity link"
+    }
+  ],
+  "reasons": "The verdict block at the top shows a red status mark and the sentence \"The email did not get through.\", but the word \"Failed\" appears nowhere. The heading above that sentence is empty in aria.yml. The badge next to the subject is also a mark with no word. A status mark with no status word breaches R-STATUS-1. The times carry UTC, the next step is plain and calm, and the verdict sits near the top. Those rules pass, but the one breach is enough to reject."
+}

@@ -1,0 +1,45 @@
+{
+  "scenario_id": "delivery-detail__reset-nil-reason-bounce__default__375__light",
+  "judge": "b",
+  "order": "after_only",
+  "verdict": "pass",
+  "rules": [
+    {
+      "id": "R-TIME-1",
+      "ok": true,
+      "evidence_quote": "time: Dec 2, 2026, 2:51 AM UTC",
+      "screenshot_region": "Updated field and the two event timeline timestamps"
+    },
+    {
+      "id": "R-STATUS-1",
+      "ok": true,
+      "evidence_quote": "Failed: the email did not get through.",
+      "screenshot_region": "verdict block at top, and the Failed badge next to the subject"
+    },
+    {
+      "id": "R-VOICE-1",
+      "ok": true,
+      "evidence_quote": "Check the address for a typo. See whether it is on the suppression list. Correct it in your app, then trigger the email again.",
+      "screenshot_region": "Next step paragraph in the verdict block"
+    },
+    {
+      "id": "R-WORDS-1",
+      "ok": true,
+      "evidence_quote": "heading \"Activity\" [level=1]",
+      "screenshot_region": "page heading and the Account selector"
+    },
+    {
+      "id": "R-HIER-1",
+      "ok": true,
+      "evidence_quote": "region \"Failed\":",
+      "screenshot_region": "top of the detail page, with the verdict above the details and the event timeline"
+    },
+    {
+      "id": "R-TRUTH-1",
+      "ok": true,
+      "evidence_quote": "No reason was recorded for this email.",
+      "screenshot_region": "verdict block under the Failed heading"
+    }
+  ],
+  "reasons": "The verdict comes first on the 375 px page. It shows a Failed mark and word, then the exact sentence \"No reason was recorded for this email.\", then a next step. It names no cause, promises no retry, and every time ends in UTC. The page uses the product's own words, and the Bounced entries appear only as event names in the Latest event field and the timeline."
+}

@@ -100,7 +100,14 @@ defmodule MailglassAdmin.Controllers.Assets do
       liveSocket.connect()
     }
   })();
+  """
 
+  # ---- Page behaviour: document-level script with no socket dependency ----
+  # Help tooltips, local timestamps, menu dismissal, copy controls and the toast. The
+  # admin bundle runs it last, after the socket bootstrap, and the Demo Storybook loads
+  # the same bytes (`page_js_body/0`), so a static preview behaves like the screen.
+  # Nothing here may create or require a socket.
+  @page_js """
   // Show one concise timestamp in the browser's local timezone, with its zone token, in a
   // fixed en-US format so every operator reads the same shape. The server-rendered UTC
   // value remains the no-JS fallback and the exact value stays in the data attributes.
@@ -240,6 +247,18 @@ defmodule MailglassAdmin.Controllers.Assets do
     window.addEventListener("resize", positionActiveFieldHelpTooltips)
     window.addEventListener("scroll", positionActiveFieldHelpTooltips, true)
 
+    // Help inside a selectable table row. A mouse reads it on hover, so a mouse click
+    // opens the row, as the rest of the row does. Touch, pen and keyboard have no hover
+    // and keep the help toggle (a browser that reports no pointer type does too).
+    document.addEventListener("click", (e) => {
+      if (e.pointerType !== "mouse") return
+      const button = e.target.closest && e.target.closest("[data-help-in-row] .mg-field-help button")
+      const row = button?.closest("tr[phx-click]")
+      if (!row) return
+      e.stopPropagation()
+      row.click()
+    }, true)
+
     // Native controls own Enter. Keep the Quick view's global shortcut from
     // opening full detail when a focused copy/help button or link is activated.
     document.addEventListener("keydown", (e) => {
@@ -338,7 +357,7 @@ defmodule MailglassAdmin.Controllers.Assets do
   })();
   """
   @js Enum.map_join([@phoenix_js, @phoenix_live_view_js], "\n", &File.read!/1) <>
-        "\n" <> @hooks <> "\n" <> @live_socket_bootstrap
+        "\n" <> @hooks <> "\n" <> @live_socket_bootstrap <> "\n" <> @page_js
   @js_hash Base.encode16(:crypto.hash(:md5, @js), case: :lower)
 
   # ---- Logo ----
@@ -405,6 +424,10 @@ defmodule MailglassAdmin.Controllers.Assets do
   @doc false
   @spec js_body() :: binary()
   def js_body, do: @js
+
+  @doc false
+  @spec page_js_body() :: binary()
+  def page_js_body, do: @page_js
 
   @doc false
   @spec allowed_fonts() :: [String.t()]

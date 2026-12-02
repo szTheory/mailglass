@@ -1,43 +1,40 @@
 defmodule Storybook.Foundations do
   @moduledoc false
-  # Foundations page — orients a reviewer before walking the primitives.
-  # A `:page` story renders custom markup (no component function), so it is the
-  # right vehicle for documenting the sandbox + theme-bridge contract this
-  # storybook stands up (PROJECT D-07/D-08). It carries no theme wrapper itself
-  # because it documents, rather than exercises, the admin primitives.
+  # Foundations page — orients a reader before the primitives. A `:page` story
+  # renders custom markup (no component function). It carries no theme wrapper
+  # itself because it documents, rather than exercises, the admin primitives
+  # (PROJECT D-07/D-08). This Storybook is dev-only and never ships to adopters.
+  #
+  #   * Previews load the committed admin bundle (`priv/static/app.css`), served at
+  #     `/dev/mail/css-<md5>` as the storybook `css_path`. There is no Tailwind or
+  #     esbuild build here, so the zero-Node adopter guarantee and the
+  #     `priv/static` drift gate (`mix verify.preview`) hold.
+  #   * Admin components key off `data-theme="mailglass-light|mailglass-dark"`, which
+  #     the review script mirrors from the header picker. Add no CSS alias from
+  #     `class` to `data-theme` (TokenParityTest fails on one).
+  #   * Deep Glass is allowlisted to active, selected, primary and focus surfaces.
   use PhoenixStorybook.Story, :page
 
-  def doc, do: "Brand foundations and the storybook sandbox contract for mailglass admin."
+  def doc, do: "The colours, type and themes the mailglass admin is built from."
 
+  # This page is documentation, so it reads in Storybook's own style. PhoenixStorybook
+  # wraps pages in the component sandbox, whose admin colours and fonts are undone here.
   def render(assigns) do
     ~H"""
+    <style>
+      .psb-sandbox:has(> .psb-welcome-page) { background: transparent !important; color: inherit !important; }
+      .psb-sandbox:has(> .psb-welcome-page),
+      .psb-welcome-page :not(code) { font-family: ui-sans-serif, system-ui, sans-serif !important; }
+      .psb-welcome-page code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+    </style>
     <div class="psb-welcome-page">
+      <h2>Light, dark and system</h2>
       <p>
-        This storybook is a <strong>dev-only</strong> review surface for the
-        <code>mailglass_admin</code> primitives. It is mounted in the demo app at
-        <code>/dev/storybook</code> and never ships to adopters.
+        Pick a theme in the Storybook header to see flows and areas in light, dark or your
+        device setting. Primitive pages keep their own fixed light and dark examples.
       </p>
 
-      <h2>Sandbox stylesheet</h2>
-      <p>
-        Components are styled by the <strong>committed</strong> admin bundle
-        (<code>priv/static/app.css</code>), served at <code>/dev/mail/css-&lt;md5&gt;</code> and
-        wired as the storybook <code>css_path</code>. There is no new Tailwind/esbuild build —
-        the zero-Node adopter guarantee and the <code>priv/static</code> drift gate
-        (<code>mix verify.preview</code>) are both preserved.
-      </p>
-
-      <h2>Theme bridge</h2>
-      <p>
-        Admin components key off <code>data-theme="mailglass-light|mailglass-dark"</code> on the
-        <code>.mg-admin-root</code> shell root. phoenix_storybook only applies CSS
-        <em>classes</em>, never <code>data-theme</code>, so every theme-sensitive primitive sets
-        <code>data-theme</code> at the <strong>template level</strong> per variation. No
-        CSS alias from <code>class</code> to <code>data-theme</code> is added anywhere (that would
-        trip TokenParityTest).
-      </p>
-
-      <h2>Brand palette</h2>
+      <h2>Colour</h2>
       <ul>
         <li><strong>Espresso</strong> #2A1D17 &bull; <strong>Deep Glass</strong> #0A6488 &bull;
           <strong>Bright Glass</strong> #6CC6F0</li>
@@ -45,9 +42,13 @@ defmodule Storybook.Foundations do
           <strong>Roast</strong> #1D1713</li>
       </ul>
       <p>
-        Type: Atkinson Hyperlegible Next (UI/body), Funnel Display (display), Atkinson Hyperlegible
-        Mono (code). Deep Glass (#0A6488) is the single accent and is allowlisted to
-        active/selected/primary/focus surfaces only.
+        Deep Glass is the one accent. It marks what is active, selected, primary or focused.
+      </p>
+
+      <h2>Type</h2>
+      <p>
+        Atkinson Hyperlegible Next for text, Funnel Display for headings, and Atkinson
+        Hyperlegible Mono for code and ids.
       </p>
     </div>
     """

@@ -9,6 +9,7 @@ defmodule MailglassAdmin.Operator.DetailHeader do
   alias MailglassAdmin.Copy
   alias MailglassAdmin.Operator.Accounts
   alias MailglassAdmin.Operator.MailerName
+  alias MailglassAdmin.Operator.VerdictEvidence
 
   attr(:delivery, :map, required: true)
   attr(:id_prefix, :string, default: nil)
@@ -36,6 +37,21 @@ defmodule MailglassAdmin.Operator.DetailHeader do
       data-group-card="operator-detail-header"
     >
       <div class="min-w-0 space-y-lg">
+        <Components.delivery_verdict
+          form={:full}
+          id={prefixed_id(@id_prefix, "delivery-detail-verdict")}
+          verdict={
+            Copy.delivery_verdict(
+              @delivery,
+              VerdictEvidence.from_reads(
+                @timeline_state,
+                @timeline_events,
+                @suppression_read_state,
+                @suppression_state
+              )
+            )
+          }
+        />
         <Components.message_identity
           subject={Map.get(@delivery, :subject)}
           recipient={@delivery.recipient}
@@ -43,16 +59,6 @@ defmodule MailglassAdmin.Operator.DetailHeader do
           delivery_row={@delivery}
           context={:delivery}
           id={prefixed_id(@id_prefix, "delivery-detail-outcome")}
-        />
-        <Components.delivery_verdict
-          form={:full}
-          id={prefixed_id(@id_prefix, "delivery-detail-verdict")}
-          verdict={
-            Copy.delivery_verdict(@delivery, %{
-              events: events_evidence(@timeline_state, @timeline_events),
-              suppression: suppression_evidence(@suppression_read_state, @suppression_state)
-            })
-          }
         />
         <dl class="grid min-w-0 gap-md text-body text-secondary sm:grid-cols-2 lg:grid-cols-4 [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
           <%!-- The mailer is a fact a reader needs without opening anything: the plain name
@@ -126,18 +132,6 @@ defmodule MailglassAdmin.Operator.DetailHeader do
     </Components.card>
     """
   end
-
-  defp events_evidence(:ready, events) when is_list(events), do: events
-  defp events_evidence(_state, _events), do: :read_failed
-
-  defp suppression_evidence(read_state, %{} = state)
-       when read_state in [:ready, :stale] and map_size(state) > 0,
-       do: %{reason: Map.get(state, :reason)}
-
-  # The read succeeded and no entry matches: an entry that expired or was removed. That
-  # is the absence of an entry, not an entry with no reason (an entry always has one).
-  defp suppression_evidence(:ready, _state), do: :no_entry
-  defp suppression_evidence(_read_state, _state), do: :read_failed
 
   defp label(nil), do: "Unknown"
 

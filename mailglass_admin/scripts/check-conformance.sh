@@ -128,10 +128,9 @@ done
 # STATCARD-GATE: overview KPI/stat cards must consume Components.stat_card/1.
 # This catches page-local stat helpers and the old raw card shapes that allowed
 # wrapped values or bare dash placeholders.
-if ! grep -q 'Components.stat_card' "$OPERATOR_LIVE" 2>/dev/null; then
-  echo "FAIL: STATCARD-GATE — operator overview must use Components.stat_card/1" >&2
-  errors=$((errors + 1))
-fi
+# The inbound overview draws stat cards, so it must call the component. The operator
+# screens draw none (the Activity summary is one line, shown only when something needs
+# attention), so operator_live.ex is held to the two bans below only.
 if ! grep -q 'Components.stat_card' "$INBOUND_OVERVIEW" 2>/dev/null; then
   echo "FAIL: STATCARD-GATE — inbound overview must use Components.stat_card/1" >&2
   errors=$((errors + 1))

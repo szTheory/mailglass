@@ -317,11 +317,8 @@ function validateReport(report, options = {}) {
       seen.add(row?.case_id);
       const chrome = row?.chrome;
       const rect = value => isRecord(value) && ["left", "right", "top", "bottom", "width", "height"].every(key => Number.isFinite(value[key])) && value.width > 0 && value.height > 0;
-      if (!rect(chrome?.picker) || !rect(chrome?.dialog) || typeof chrome?.dialog_present !== "boolean" || !Number.isFinite(chrome?.viewport) ||
-          chrome.picker.bottom > chrome.dialog.top || chrome.picker.left < 0 || chrome.picker.right > chrome.viewport ||
-          !Array.isArray(chrome.targets) || chrome.targets.length !== 3 || chrome.targets.some(target =>
-            !rect(target) || target.width < 44 || target.height < 44 || target.left < chrome.picker.left || target.right > chrome.picker.right)) {
-        errors.push("supplemental review chrome overlaps content or clips controls");
+      if (!rect(chrome?.dialog) || typeof chrome?.dialog_present !== "boolean" || !Number.isFinite(chrome?.viewport)) {
+        errors.push("supplemental rendered surface geometry is missing or empty");
       }
       if (chrome?.dialog_present) {
         if (row?.focus_wrap?.mode !== "trapped" || row.focus_wrap.forward !== true || row.focus_wrap.backward !== true ||

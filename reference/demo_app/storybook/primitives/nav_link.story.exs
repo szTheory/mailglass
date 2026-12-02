@@ -7,6 +7,14 @@ defmodule Storybook.Primitives.NavLink do
   # root. Mirrors the gallery's nav_link state enumeration (structural.spec.js).
   use PhoenixStorybook.Story, :component
 
+  defoverridable doc: 0
+
+  def doc do
+    %PhoenixStorybook.Stories.Doc{
+      header: "<p>A sidebar link to one section of the admin.</p>"
+    }
+  end
+
   def function, do: &MailglassAdmin.Components.nav_link/1
 
   # Default (light) wrapper. `data-theme="mailglass-light"` is set here, not via a
@@ -30,25 +38,35 @@ defmodule Storybook.Primitives.NavLink do
     [
       %Variation{
         id: :active_light,
+        description: "Current section, light",
+        note: "The section you are on is marked.",
         attributes: %{label: "Activity", icon: "hero-paper-airplane", href: "#", active: true}
       },
       %Variation{
         id: :active_dark,
+        description: "Current section, dark",
+        note: "The same mark in the dark theme.",
         template: @dark_template,
         attributes: %{label: "Activity", icon: "hero-paper-airplane", href: "#", active: true}
       },
       %Variation{
         id: :inactive_light,
+        description: "Another section, light",
+        note: "A section you can move to.",
         attributes: %{label: "Inbound", icon: "hero-inbox", href: "#", active: false}
       },
       %Variation{
         id: :inactive_dark,
+        description: "Another section, dark",
+        note: "The same link in the dark theme.",
         template: @dark_template,
         attributes: %{label: "Inbound", icon: "hero-inbox", href: "#", active: false}
       },
       %Variation{
         id: :disabled,
-        attributes: %{label: "Suppressions", icon: "hero-no-symbol", href: "#", disabled: true}
+        description: "Unavailable section",
+        note: "The link stays visible but cannot be followed.",
+        attributes: %{label: "Inbound", icon: "hero-inbox", href: "#", disabled: true}
       }
     ]
   end

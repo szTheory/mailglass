@@ -1684,9 +1684,9 @@ defmodule MailglassAdmin.Components do
 
   The full form leads with the pane mark and the class word, then the sentence, the
   recorded cause when there is one, the rule line, the notes and the next step. The
-  line form (Quick view) is the mark, the word, the sentence and the rule line: it has
-  no event history, so it never shows a cause or a next step. A verdict with no class
-  shows only its sentence.
+  line form (Quick view) is the compact version of the same facts in the same order.
+  It leaves out the next-step link, which points at a card only Full detail shows. A
+  verdict with no class shows only its sentence.
   """
   @doc since: "2.8.0"
   def delivery_verdict(%{verdict: %{class: :undetermined}} = assigns) do
@@ -1705,7 +1705,7 @@ defmodule MailglassAdmin.Components do
       id={@id}
       data-testid="delivery-verdict-line"
       data-verdict-class={@verdict.class}
-      class="min-w-0 space-y-xs"
+      class="min-w-0 space-y-sm"
     >
       <p class="flex min-w-0 items-center gap-sm text-body font-bold text-base-content">
         <.status_mark class={@verdict.class} size={:row} /><span>{@verdict.word}</span>
@@ -1713,9 +1713,14 @@ defmodule MailglassAdmin.Components do
       <p class="text-body text-base-content [overflow-wrap:anywhere]">
         <.verdict_segment :for={segment <- @verdict.sentence} segment={segment} />
       </p>
+      <.verdict_cause cause={@verdict.cause} />
       <p :if={@verdict.rule} class="text-label text-secondary [overflow-wrap:anywhere]">
         {@verdict.rule}
       </p>
+      <p :for={note <- @verdict.notes} class="text-label text-secondary [overflow-wrap:anywhere]">
+        {note}
+      </p>
+      <.verdict_next_step step={@verdict.next_step} />
     </section>
     """
   end
@@ -1738,31 +1743,48 @@ defmodule MailglassAdmin.Components do
       <p class="text-body text-base-content [overflow-wrap:anywhere]">
         <.verdict_segment :for={segment <- @verdict.sentence} segment={segment} />
       </p>
-      <p
-        :if={@verdict.cause}
-        data-testid="delivery-verdict-cause"
-        class="text-body text-base-content [overflow-wrap:anywhere]"
-      >
-        {@verdict.cause}
-      </p>
+      <.verdict_cause cause={@verdict.cause} />
       <p :if={@verdict.rule} class="text-body font-bold text-base-content [overflow-wrap:anywhere]">
         {@verdict.rule}
       </p>
       <p :for={note <- @verdict.notes} class="text-body text-secondary [overflow-wrap:anywhere]">
         {note}
       </p>
-      <div :if={@verdict.next_step} class="min-w-0 space-y-xs">
-        <h4 class="text-label font-bold text-secondary">Next step</h4>
-        <p class="text-body text-base-content [overflow-wrap:anywhere]">{@verdict.next_step}</p>
-        <a
-          :if={@verdict.next_link}
-          href={@verdict.next_link.href}
-          class="mg-focus-ring inline-flex min-h-11 items-center text-body font-bold text-primary underline"
-        >
-          {@verdict.next_link.label}
-        </a>
-      </div>
+      <.verdict_next_step step={@verdict.next_step} link={@verdict.next_link} />
     </section>
+    """
+  end
+
+  attr(:cause, :string, required: true)
+
+  defp verdict_cause(assigns) do
+    ~H"""
+    <p
+      :if={@cause}
+      data-testid="delivery-verdict-cause"
+      class="text-body text-base-content [overflow-wrap:anywhere]"
+    >
+      {@cause}
+    </p>
+    """
+  end
+
+  attr(:step, :string, required: true)
+  attr(:link, :map, default: nil)
+
+  defp verdict_next_step(assigns) do
+    ~H"""
+    <div :if={@step} class="min-w-0 space-y-xs">
+      <h4 class="text-label font-bold text-secondary">Next step</h4>
+      <p class="text-body text-base-content [overflow-wrap:anywhere]">{@step}</p>
+      <a
+        :if={@link}
+        href={@link.href}
+        class="mg-focus-ring inline-flex min-h-11 items-center text-body font-bold text-primary underline"
+      >
+        {@link.label}
+      </a>
+    </div>
     """
   end
 
@@ -1831,57 +1853,8 @@ defmodule MailglassAdmin.Components do
   defp outcome_help(:inbound, :missing_history),
     do: "No mailbox processing attempt is recorded for this inbound email."
 
-  defp outcome_help(:delivery, :queued), do: "This email is waiting to be sent to the provider."
-
-  defp outcome_help(:delivery, :dispatched),
-    do: "This email was handed to the provider. Delivery to the recipient has not been confirmed."
-
-  defp outcome_help(:delivery, :delivered),
-    do:
-      "The provider reported that the recipient's mail server accepted this email. This does not confirm it reached the inbox or was read."
-
-  defp outcome_help(:delivery, :opened),
-    do:
-      "The provider recorded an open. Image loading, privacy features, or automated activity can trigger this signal."
-
-  defp outcome_help(:delivery, :clicked),
-    do:
-      "The provider recorded a link click. Security scanners or other automated activity can trigger this signal."
-
-  # No text below promises a reason or an error: the reason is shown on Full detail only
-  # when the provider sent one. This help is context-free, keyed on the event type alone,
-  # and a :failed event is either a send-time failure or a provider-reported one (Mailgun
-  # "failed", SES "Rendering Failure"), so it cannot say which. Only the verdict reads the
-  # row, so only the verdict may say the handoff failed.
-  defp outcome_help(:delivery, :failed),
-    do: "The email did not get through: sending failed, or the provider reported a failure."
-
-  defp outcome_help(:delivery, :bounced),
-    do:
-      "The provider reported that this email could not be delivered. Full detail shows the reason when the provider sent one."
-
-  defp outcome_help(:delivery, :rejected),
-    do:
-      "The provider rejected this email. Full detail shows the reason when the provider sent one."
-
-  defp outcome_help(:delivery, :deferred),
-    do: "The provider reported a temporary delivery delay. Delivery has not been confirmed."
-
-  defp outcome_help(:delivery, :suppressed),
-    do: "Sending to this recipient was blocked by a suppression rule."
-
-  defp outcome_help(:delivery, :complained),
-    do: "The provider reported a spam complaint for this email."
-
-  defp outcome_help(:delivery, :unsubscribed),
-    do: "The provider recorded an unsubscribe for this recipient."
-
-  defp outcome_help(:delivery, :autoresponded),
-    do:
-      "The provider reported an automatic reply, such as an out-of-office response. This does not confirm that a person read the email."
-
-  # A delivery status with no clause above names an email, never a "message" (the brand words).
-  defp outcome_help(:delivery, _), do: "Open the email to inspect its recorded history."
+  # The outbound sentences live in MailglassAdmin.Copy with the rest of the status words.
+  defp outcome_help(:delivery, status), do: MailglassAdmin.Copy.event_description(status)
 
   defp outcome_help(_, _), do: "Open the email to inspect its recorded processing history."
 

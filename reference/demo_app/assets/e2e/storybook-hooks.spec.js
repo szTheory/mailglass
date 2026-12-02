@@ -209,7 +209,7 @@ test.describe("Phase174 hooks", () => {
       }
     });
 
-    const storyUrl = "/dev/storybook/quick_views/delivery?tab=playground&variation_id=northstar_normal";
+    const storyUrl = "/dev/storybook/areas/quick_views/delivery?tab=playground&variation_id=northstar_normal";
     const storyResponse = await page.goto(storyUrl);
     expect(storyResponse?.status(), "the retained production Delivery story loads").toBe(200);
     await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);

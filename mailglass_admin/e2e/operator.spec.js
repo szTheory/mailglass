@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { openInTheme } = require("./support/theme.cjs");
 
 const tenantId = "browser-tenant";
 const exactRecipient = "browser-exact@example.com";
@@ -63,6 +64,118 @@ async function openOperator(page) {
   // `operator-deliveries-list-card` aside instead — it is visible at all widths
   // on a fresh (pre-selection) Activity view.
   await expect(page.getByTestId("operator-deliveries-list-card")).toBeVisible();
+}
+
+async function expectNoHorizontalScroll(page, screen) {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth
+  }));
+  expect(scrollWidth, `${screen}: horizontal scroll`).toBeLessThanOrEqual(innerWidth);
+}
+
+// "A customer says the password reset never arrived": one failed history and one ordinary one.
+const passwordResetHistories = [
+  {
+    name: "typo bounce",
+    recipient: "pw-bounce@example.com",
+    word: "Failed",
+    needsAttention: "1",
+    quickViewLine: "The provider reported: invalid address.",
+    nextStep: "Check the address for a typo.",
+    verdict: "The provider reported: invalid address."
+  },
+  {
+    name: "sent with no report",
+    recipient: "pw-sent-no-report@example.com",
+    word: "Sent",
+    needsAttention: "0",
+    quickViewLine: "Sent is not delivered",
+    nextStep: "Check this address on the suppression list.",
+    verdict: "Sent is not delivered"
+  }
+];
+
+// The seeded password-reset rows, with the support person signed in.
+async function signInToPasswordReset(page) {
+  const reset = await page.request.get("/ops/browser-reset?scenario=phase182-journey");
+  expect(reset.ok()).toBeTruthy();
+
+  const returnTo = encodeURIComponent(`/ops/mail?tenant_id=${tenantId}`);
+  await page.goto(`/ops/browser-login?tenant_id=${tenantId}&return_to=${returnTo}`);
+  await expect(page.getByRole("heading", { name: "Email health", exact: true })).toBeVisible();
+}
+
+async function openActivityInTheme(page, theme) {
+  await openInTheme(page, `/ops/mail?tenant_id=${tenantId}&view=deliveries`, {
+    cookie: theme,
+    os: theme
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", `mailglass-${theme}`);
+}
+
+// Phase 182 D-15: the verdict starts on the first screen. Measured from the top of the
+// document, so the number does not depend on the scroll position.
+async function expectVerdictInFirstViewport(page, screen) {
+  const top = await page.locator("#delivery-detail-verdict").evaluate(async element => {
+    await document.fonts.ready;
+    return element.getBoundingClientRect().top + window.scrollY;
+  });
+  expect(top, `${screen}: verdict top`).toBeLessThan(page.viewportSize().height);
+}
+
+// Search by the customer's address, then read the row, Quick view and Full detail.
+async function investigatePasswordReset(page, history, { verdictAboveTheFold }) {
+  await page.locator("#filters_search").fill(history.recipient);
+  await page.waitForURL(url => url.searchParams.get("search") === history.recipient);
+  const rows = page.getByTestId("operator-delivery-row").filter({ visible: true });
+  await expect(rows).toHaveCount(1);
+  // In cards the test id is on the open button and the status mark is its sibling.
+  const entry = rows.locator("xpath=ancestor-or-self::*[self::tr or self::li][1]");
+  await expect(entry).toContainText(history.recipient);
+  await expect(entry.locator("[data-mg-status]")).toHaveText(history.word);
+  const attention = page.locator("#delivery-summary-attention");
+  if (history.needsAttention === "0") await expect(attention).toHaveCount(0);
+  else await expect(attention).toContainText("1 email needs attention");
+  await expectNoHorizontalScroll(page, `${history.name} list`);
+
+  await rows.click();
+  const quickVerdict = page.getByTestId("delivery-verdict-line");
+  await expect(quickVerdict).toContainText(history.word);
+  await expect(quickVerdict).toContainText(history.quickViewLine);
+  await expect(quickVerdict.getByRole("heading", { name: "Next step" })).toBeVisible();
+  await expect(quickVerdict).toContainText(history.nextStep);
+  await expectNoHorizontalScroll(page, `${history.name} Quick view`);
+
+  await page.getByTestId("operator-quick-view-full").click();
+  await page.waitForURL(url => url.searchParams.get("full") === "1");
+  const verdict = page.locator("#delivery-detail-verdict");
+  await expect(verdict).toContainText(history.verdict);
+  await expect(verdict.getByRole("heading", { name: "Next step" })).toBeVisible();
+  if (verdictAboveTheFold) await expectVerdictInFirstViewport(page, `${history.name} Full detail`);
+  await expect(page.getByTestId("operator-timeline")).toBeVisible();
+  await expectNoHorizontalScroll(page, `${history.name} Full detail`);
+}
+
+// Three cells, not a width-by-theme matrix. Each one follows both histories.
+for (const cell of [
+  { name: "light", theme: "light", viewport: { width: 1280, height: 900 } },
+  { name: "dark", theme: "dark", viewport: { width: 1280, height: 900 } },
+  {
+    name: "375px",
+    theme: "light",
+    viewport: { width: 375, height: 812 },
+    verdictAboveTheFold: true
+  }
+]) {
+  test(`password reset never arrived: ${cell.name}`, async ({ page }) => {
+    await page.setViewportSize(cell.viewport);
+    await signInToPasswordReset(page);
+    for (const history of passwordResetHistories) {
+      await openActivityInTheme(page, cell.theme);
+      await investigatePasswordReset(page, history, cell);
+    }
+  });
 }
 
 test.describe("operator browser gate", () => {
