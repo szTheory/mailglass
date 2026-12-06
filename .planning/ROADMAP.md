@@ -46,7 +46,7 @@ No active milestone. v2.11 shipped on `main` 2026-12-02; the next milestone star
 <details>
 <summary>✅ v2.11 Brand v2.0 Adoption (Phases 179-183, 185) — SHIPPED 2026-12-02</summary>
 
-Six phases completed (179, 180, 181, 182, 183, 185): 28 plans, 27 requirements, audit `passed_with_debt`. Phase 184 was stopped and retired 2026-11-25 and is not complete. Full phase detail: [milestones/v2.11-ROADMAP.md](milestones/v2.11-ROADMAP.md) · requirements: [milestones/v2.11-REQUIREMENTS.md](milestones/v2.11-REQUIREMENTS.md) · phase artifacts: `milestones/v2.11-phases/` (Phase 184 stays in `phases/`) · audit: [milestones/v2.11-MILESTONE-AUDIT.md](milestones/v2.11-MILESTONE-AUDIT.md)
+Six phases completed (179, 180, 181, 182, 183, 185): 27 plans executed (182-07 superseded, not counted), 27 requirements, audit `passed_with_debt`. Phase 184 was stopped and retired 2026-11-25 and is not complete. Full phase detail: [milestones/v2.11-ROADMAP.md](milestones/v2.11-ROADMAP.md) · requirements: [milestones/v2.11-REQUIREMENTS.md](milestones/v2.11-REQUIREMENTS.md) · phase artifacts: `milestones/v2.11-phases/` (including the retired Phase 184) · audit: [milestones/v2.11-MILESTONE-AUDIT.md](milestones/v2.11-MILESTONE-AUDIT.md)
 
 </details>
 
@@ -82,7 +82,8 @@ Two phases completed: 10 plans, 26 tasks. Full phase detail: [milestones/v2.8-RO
 Named debt from the v2.11 audit. None blocks anything; each needs an owner call or an ordinary commit.
 
 - **Browser proof lane:** the password-reset dark and 375 px journey runs only in the advisory Operator Browser Gate. Moving it into a merge-blocking lane is the owner-chosen follow-up (Phase 185 deferred item 8).
-- **Phase 185 deferred items 1 to 7:** local zoom-preview teardown hang, Storybook "System" theme on a dark OS, one flaky focus check, one demo evidence start failure, owner-review findings no comment asked to change (copy nits, 375 px clipping, missing Flow states, `pw-*` seed addresses, `lib` edits needing owner OK), Full detail heading order, flaky Storybook theme test. Detail: `milestones/v2.11-phases/185-*/deferred-items.md`.
+- **Phase 185 deferred items 1 to 4 (no work, 2026-12-05):** local zoom-preview teardown hang, Storybook "System" theme on a dark OS, one flaky focus check, one demo evidence start failure. Recorded in `milestones/v2.11-phases/185-*/deferred-items.md` only.
+- **Phase 185 deferred items 5 to 7:** owner-review findings no comment asked to change (copy nits, 375 px clipping, missing Flow states, `pw-*` seed addresses, `lib` edits needing owner OK), Full detail heading order, flaky Storybook theme test. Detail: `milestones/v2.11-phases/185-*/deferred-items.md`.
 - **Owner actions:** upload `brandbook/v2/social-card-1280x640.png` as the repository social preview (`SOCIAL-UPLOAD-CHECKLIST.md`); record the USPTO/TMview/WIPO register pass or an override before any announcement or TM symbol (record expires 2027-05-12).
 - **Unobserved by design:** favicon in real Safari tab chrome; live hex.pm/HexDocs rendering of an unpublished candidate.
 - **Release:** proposal PR #325 pre-dates #337 and #338; nothing from v2.11 is published. Publishing needs the release steps and the `hex-publish` approval.

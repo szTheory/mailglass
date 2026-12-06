@@ -2,7 +2,7 @@
 
 ## v2.11 Brand v2.0 Adoption (Shipped: 2026-12-02)
 
-**Phases completed:** 6 phases (179, 180, 181, 182, 183, 185), 28 plans (27 with summaries; Plan 182-07 superseded). Phase 184 was stopped and retired 2026-11-25 and is not counted. GSD's generated figure (7 phases, 81 plans, 90 tasks) counted every Phase 184 recovery plan and was corrected by hand against the audit's phase list. Task counts are not recorded.
+**Phases completed:** 6 phases (179, 180, 181, 182, 183, 185), 27 plans executed and complete (Plan 182-07 was superseded and never executed, so it is not counted; 28 plan files exist). Phase 184 was stopped and retired 2026-11-25 and is not counted. GSD's generated figure (7 phases, 81 plans, 90 tasks) counted every Phase 184 recovery plan and was corrected by hand against the audit's phase list. Task counts are not recorded.
 
 **Requirements:** 27/27 complete (audit `passed_with_debt`, 2026-12-02, against `main` at `94b9e057`). Closeout type: override_closeout (open debt below disclosed, not acknowledged through the CLI; Phase 184's verification gap and debug session are retired work, not milestone scope).
 
@@ -32,8 +32,13 @@
 - Flaky Storybook theme test in Demo Browser Evidence (item 7); Full detail heading order (item 6); owner-review findings no comment asked to change (item 5); local-only issues (items 1 to 4).
 - Favicon in real Safari tab chrome unobserved; live hex.pm/HexDocs rendering of an unpublished candidate unobserved.
 - Trademark: announcement and any TM symbol stay blocked until the owner records the USPTO/TMview/WIPO register pass (record expires 2027-05-12). The social-preview upload is an owner action (`SOCIAL-UPLOAD-CHECKLIST.md`).
-- Phase 184 retired: its receipts, `.git/info/exclude` entries and modified tracked files are uncommitted owner state; its tracked files stay at their `main` versions in `.planning/phases/184-*`.
+- Phase 184 retired: its receipts, `.git/info/exclude` entries and modified tracked files are uncommitted owner state; its tracked files moved to `milestones/v2.11-phases/184-close-admin-and-docs-browser-evidence-gaps/` on 2026-12-05 (`git mv`, history preserved), so `.planning/phases/` is empty.
 - Pre-close `audit-open` listed 11 open items (1 debug session, 1 verification gap and 8 deferred items from Phases 184 and 185, 1 seed). None was acknowledged through the CLI, so they will resurface at the next close.
+- **Disposition of those open items (recorded 2026-12-05; a written decision, not a CLI acknowledgement, so `audit-open` will still list the ones marked carried):**
+  - Phase 184 verification gap (`184-VERIFICATION.md`, `gaps_found`) and the Phase 184 debug session: **retired**. Phase 184 closed no requirement and no 184 route will be resumed.
+  - Phase 185 deferred items 1 to 4 (zoom-preview teardown hang, Storybook "System" theme on a dark OS, one flaky focus check, one demo evidence start failure): **no work**. Each is a local or one-off flake with no failing contract behind it.
+  - Phase 185 deferred items 5 to 8 (owner-review findings no comment asked to change, Full detail heading order, flaky Storybook theme test, moving the password-reset dark and 375 px checks into a merge-blocking lane): **carried into the next milestone** (see ROADMAP "Carried into the next milestone").
+  - Seed `SEED-261125-3n1` (agent-facing CLI and authenticated API): **dormant candidate**; plant it again only with an owner-approved scope.
 
 ---
 

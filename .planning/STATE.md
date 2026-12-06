@@ -9,7 +9,7 @@ state_head: 94b9e057eae56658fe7cdac1e81d4bdc5869a7f7
 progress:
   total_phases: 6
   completed_phases: 6
-  total_plans: 28
+  total_plans: 27
   completed_plans: 27
 milestone_name: Brand v2.0 Adoption
 current_phase: null
@@ -41,8 +41,8 @@ Last activity: 2026-12-02
 - **Phases:** 179 Policy/status map/pin (BRPOL-01..05, 5 plans) → 180 Reproducible bundle + before-catalog (BRPIPE-01..03, 4) → 181 Tokens, fonts, logo (BRTOK-01..06, 4) → 182 Admin words and layout, one job first (BRADM-01..07, 8) → 183 Docs, packaging, launch prep (BRDOC-01..06, 4) → 184 bounded Admin/docs evidence closure (recovery plans 1–49 and 51–55; Plan50 is the completed independent audit).
 - **Stop line:** no new data capture or backend features. Next-retry time, provider reason text and per-mailer rollups are INSIGHT-01..03 for a later milestone. Never render "next try at…", "will retry", or cause text with a nil reason.
 - **Compatibility:** gloss, don't rename. `Mailglass.Operator.*`, `mailglass_operator_routes`, `:operator_access`, `tenant_id`, `:orphan_backlog`, telemetry names, the `Delivery.status` enum and `deliveries_path` stay. Core email defaults (`config.ex`, `theme.ex`, button colors, VML goldens) stay unchanged.
-- **Outcome:** Phases 179-183 and 185 complete; Phase 184 (the bounded evidence-closure loop, 54 live plans) was stopped and retired 2026-11-25 and closed no requirement. 27/27 requirements; audit `passed_with_debt` at `main` 94b9e057. Merged via #331, #335, #337, #338. Nothing published; the open release proposal pre-dates #337 and #338 (see ROADMAP). Named debt: `.planning/milestones/v2.11-MILESTONE-AUDIT.md` and ROADMAP "Carried into the next milestone".
-- **Phase 184 record:** receipts and modified tracked files are uncommitted owner state in the maintainer checkout (hidden by `.git/info/exclude`); its tracked files stay at their `main` versions in `.planning/phases/184-*`. Do not resume any 184 route.
+- **Outcome:** Phases 179-183 and 185 complete (27 plans executed and complete; 182-07 was superseded, never executed, and is not counted); Phase 184 (the bounded evidence-closure loop, 54 live plans) was stopped and retired 2026-11-25 and closed no requirement. 27/27 requirements; audit `passed_with_debt` at `main` 94b9e057. Merged via #331, #335, #337, #338. Nothing published; the open release proposal pre-dates #337 and #338 (see ROADMAP). Named debt: `.planning/milestones/v2.11-MILESTONE-AUDIT.md` and ROADMAP "Carried into the next milestone".
+- **Phase 184 record:** receipts and modified tracked files are uncommitted owner state in the maintainer checkout (hidden by `.git/info/exclude`); its tracked files were moved with `git mv` on 2026-12-05 to `.planning/milestones/v2.11-phases/184-close-admin-and-docs-browser-evidence-gaps/` (history preserved), leaving `.planning/phases/` empty for the next milestone. Do not resume any 184 route.
 - **Verification:** D-52 zero human UAT. Owner hand-off only for ship/no-ship, vetoing a recommended default, the trademark/counsel call before any announcement or ™ claim, and CLAUDE.md/PRODUCT.md sign-off.
 - **Commit kinds:** admin `lib`/`priv/static` changes are `feat(admin):`; docs, README, brand files and `.planning` are `docs:`/`chore:`.
 
@@ -51,7 +51,7 @@ Last activity: 2026-12-02
 
 - v2.10 is archived with 31/31 requirements, five passing phase verifications, 15/15 integration paths, and 7/7 end-to-end flows. Nine open deferred records were acknowledged at close; 34 prior acknowledgements remain carried forward.
 - **Next actor: owner.** No next milestone is approved. When the Mailglass brand book is ready, use `$gsd-new-milestone` to define the next scope.
-- PR #317 remains open/draft. Preserve the existing uncommitted working tree; do not stage `.planning/config.json`, `prompt.txt`, or old artifacts. Do not run superseded Plans 18 and 19 or begin another milestone before the brand book is ready.
+- PR #317 merged as `c94fcdda` (v2.10 UI repairs). Historical note from when it was a draft: preserve the existing uncommitted working tree; do not stage `.planning/config.json`, `prompt.txt`, or old artifacts. Do not run superseded Plans 18 and 19 or begin another milestone before the brand book is ready.
 - The durable strategy and source references are in `.planning/research/ui-quality-engine/FUTURE-DESIGN-STRATEGY.md`.
 
 ## v2.9 Roadmap Shape (historical; shipped and archived)
