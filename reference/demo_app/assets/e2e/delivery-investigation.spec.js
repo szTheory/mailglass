@@ -199,12 +199,23 @@ test("password reset flow stories load at their direct links", async ({ page }) 
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/dev/storybook/flows/password_reset");
   await expect(page.locator("[data-phx-main]")).toHaveClass(/phx-connected/);
-  const preview = page.frameLocator('iframe[id*="detail_typo_bounce"]');
-  const wrapper = preview.locator('[data-theme-owner="password-reset-story"]');
+  // password_reset is a :component story, so Storybook renders each preview as a srcdoc iframe
+  // whose id ends in the colour mode, and the shell REPLACES that iframe whenever the mode
+  // changes (dead render -> "-light", then "-light" -> "-dark" about 300 ms after a header
+  // choice). Address the settled, mode-suffixed frame: a looser selector matches the outgoing
+  // frame, and a control driven there is lost when the frame is swapped.
+  const settledPreview = mode => {
+    const frame = page.frameLocator(`iframe[id$="detail_typo_bounce-${mode}"]`);
+    return { frame, wrapper: frame.locator('[data-theme-owner="password-reset-story"]') };
+  };
+  await expect(page.locator('iframe[id$="detail_typo_bounce-light"]')).toHaveCount(1);
+  let { frame: preview, wrapper } = settledPreview("light");
   await expect(wrapper).toHaveAttribute("data-theme", "mailglass-light");
   await expect(preview.locator('input[name$="-review-theme"]')).toHaveCount(0);
   await page.locator("button:has(#psb-colormode-dropdown)").click();
   await page.locator("#psb-colormode-dropdown").getByText("Dark", { exact: true }).click();
+  await expect(page.locator('iframe[id$="detail_typo_bounce-dark"]')).toHaveCount(1);
+  ({ frame: preview, wrapper } = settledPreview("dark"));
   await expect(wrapper).toHaveAttribute("data-theme", "mailglass-dark");
 
   // Every state says what it shows, directly under its heading.
