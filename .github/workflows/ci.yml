@@ -815,7 +815,7 @@ jobs:
       - name: Install deps
         run: mix deps.get
       - name: Run Hex audit
-        run: mix mailglass.audit --kind hex
+        run: bash scripts/ci_audit_annotate.sh "Hex Audit" mix mailglass.audit --kind hex
 
   deps_audit_advisory:
     name: Deps Audit (Elixir 1.18 / OTP 27)
@@ -843,7 +843,7 @@ jobs:
       - name: Install deps
         run: mix deps.get
       - name: Run deps audit
-        run: mix mailglass.audit --kind deps
+        run: bash scripts/ci_audit_annotate.sh "Deps Audit" mix mailglass.audit --kind deps
 
   installer_golden_gate:
     name: Installer Golden Gate (Elixir 1.18 / OTP 27)
