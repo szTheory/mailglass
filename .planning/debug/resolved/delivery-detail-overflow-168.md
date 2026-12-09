@@ -1,5 +1,5 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "Phase 168 UAT: at actual 320 and 390 CSS px in the running operator demo, full Delivery detail page document.scrollWidth is 473px because the long Mailer value extends beyond the viewport; at 768/1440 it fits. In the 320px DOM, the offending element is `<p class=\"text-body text-secondary\">MailglassDemoWeb.Mailers.OperationsMailer.usage_alert</p>` under #delivery-detail-...."
 created: 2026-10-08T12:04:59-04:00
 updated: 2026-10-08T12:12:00-04:00
@@ -65,3 +65,7 @@ root_cause: The operator detail header renders a full qualified Mailer identifie
 fix: Add the existing arbitrary wrapping pattern, preferably `break-words [overflow-wrap:anywhere]` (with `min-w-0` for consistency), to the Mailer paragraph in `mailglass_admin/lib/mailglass_admin/operator/detail_header.ex`; retain the complete text. Add/extend a focused browser regression using a long no-space Mailer identifier at 320/390 CSS px and assert document width does not exceed viewport while full text remains present.
 verification: Diagnosis confirmed by the supplied live-DOM measurement and source/contract review. No fix verification was attempted; parent explicitly prohibited editing source and running tests.
 files_changed: []
+
+## Closure (2026-12-05, planning hygiene after v2.11)
+
+Closed as resolved by redesign, not by the originally proposed one-line wrap. The `<p>` that overflowed no longer exists: the detail header now renders the plain mailer name with the qualified identity behind a disclosure (`MailerName.plain_name/1` and `identity/1` in `detail_header.ex`), the header definition list wraps with `[&_dd]:[overflow-wrap:anywhere]`, and the flow specs in `mailglass_admin/e2e/flows.spec.js` assert no document horizontal overflow at 320 px. The status line previously read `diagnosed` because no fix verification was ever recorded here; this closure is a read of current `main`, not a fresh browser run.

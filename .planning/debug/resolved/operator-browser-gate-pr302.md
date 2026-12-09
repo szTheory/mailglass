@@ -1,5 +1,5 @@
 ---
-status: awaiting_human_verify
+status: resolved
 trigger: "Operator Browser Gate failing on PR #302 (17 Playwright tests) after 21 admin UI polish commits a17f0ee5..1c547f6c; scope extended to 5 Demo Browser Evidence failures"
 created: 2026-10-24T00:00:00Z
 updated: 2026-10-24T00:00:00Z
@@ -63,3 +63,7 @@ root_cause: "see Current Focus hypothesis"
 fix: "commits 31e9746b 1cac2182 4e7d2e24 941cac11 6af0e4f1 454fc37f"
 verification: "local Operator Browser Gate 229 passed/0 failed/1 skipped (retries 0); admin mix test 634/0; demo evidence 82/0/0 flaky"
 files_changed: []
+
+## Closure (2026-12-05, planning hygiene after v2.11)
+
+Closed as resolved. The six fix commits were squash-merged with PR #302 (`9588d4f0`), so their SHAs are not ancestors of `main`. The recorded verification (local Operator Browser Gate 229 passed / 0 failed, admin tests 634/0, demo evidence 82/0) was the evidence at the time; the gate has run on later `main` bases since (for example run 45719145904 on `224903c0` passed 355). The old `awaiting_human_verify` status conflicted with the D-52 zero-human-UAT policy.
