@@ -680,6 +680,17 @@ jobs:
           MIX_ENV=dev mix compile --warnings-as-errors
           rm -rf "${GITHUB_WORKSPACE}/reference/host_app/_build"
           ln -s "${HOST_ROOT}/_build" "${GITHUB_WORKSPACE}/reference/host_app/_build"
+      - name: Align runner dependency versions with the disposable host
+        # The runner (release-ref lock) and the host (fresh Hex resolution) share
+        # one BEAM in the proof. A Phoenix patch release that changes the compiled
+        # router shape otherwise fails as `BadFunctionError ... {%{}, %{}}` in
+        # Phoenix.Router.__call__/5. Make the host's resolved versions win.
+        env:
+          HOST_ROOT: ${{ runner.temp }}/mailglass-published-host-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          elixir scripts/align_runner_lock_to_host.exs "${HOST_ROOT}/mix.lock" mix.lock
+          mix deps.get
       - name: Boot disposable exact-Hex host and run nonvisual compatibility gate
         env:
           DATABASE_URL: ecto://postgres:postgres@localhost/mailglass_published_host
