@@ -968,8 +968,10 @@ jobs:
     name: Operator Browser Gate (Elixir 1.18 / OTP 27 / Node 22)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
+    # Cost gate: skip this heavy advisory lane when the cheap Hex Audit has not
+    # passed. Not in ci_green.needs; a skipped advisory lane is warn-only.
+    needs: [changes, hex_audit]
+    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'
     strategy:
       matrix:
         include:
@@ -1057,8 +1059,10 @@ jobs:
   demo_browser_evidence:
     name: Demo Browser Evidence (Docker Compose / Chromium)
     runs-on: ubuntu-latest
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
+    # Cost gate: skip this heavy advisory lane when the cheap Hex Audit has not
+    # passed. Not in ci_green.needs; a skipped advisory lane is warn-only.
+    needs: [changes, hex_audit]
+    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'
     timeout-minutes: 20
     env:
       CI: true
@@ -1088,8 +1092,10 @@ jobs:
     name: Preview Capture Advisory (Elixir 1.18 / OTP 27 / Node 22)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
+    # Cost gate: skip this heavy advisory lane when the cheap Hex Audit has not
+    # passed. Not in ci_green.needs; a skipped advisory lane is warn-only.
+    needs: [changes, hex_audit]
+    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'
     strategy:
       matrix:
         include:
@@ -1321,8 +1327,10 @@ jobs:
     name: Trust Lane Clean Baseline (Elixir 1.18 / OTP 27)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: [changes]
-    if: needs.changes.outputs.code == 'true'
+    # Cost gate: skip this heavy advisory lane when the cheap Hex Audit has not
+    # passed. Not in ci_green.needs; a skipped advisory lane is warn-only.
+    needs: [changes, hex_audit]
+    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'
     # Publish-gate-only: NOT in REQUIRED_CHECKS (D-04/A1 lock) and NOT in
     # ci_green.needs. Gated on changes so docs-only PRs skip it.
     services:

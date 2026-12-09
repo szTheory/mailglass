@@ -200,6 +200,8 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
           {"mix", "/"},
           {"mix", "/mailglass_admin"},
           {"mix", "/mailglass_inbound"},
+          {"mix", "/reference/host_app"},
+          {"mix", "/reference/demo_app"},
           {"github-actions", "/"},
           {"docker", "/dev/toolchain"},
           {"docker", "/reference/demo_app"}
@@ -211,6 +213,24 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
       String.replace(source, "    directory: \"/dev/toolchain\"\n", "", global: false)
 
     refute dependabot_entry?(without_toolchain, "docker", "/dev/toolchain")
+  end
+
+  test "heavy advisory lanes wait for Hex Audit and stay out of ci_green.needs" do
+    ci = File.read!(Path.join(@repo_root, ".github/workflows/ci.yml"))
+    [_, ci_green] = String.split(ci, "\n  ci_green:\n", parts: 2)
+
+    for job <- ~w(operator_browser_gate demo_browser_evidence preview_capture_advisory
+                  trust_lane_clean_baseline) do
+      [_, rest] = String.split(ci, "\n  #{job}:\n", parts: 2)
+      block = rest |> String.split(~r/\n  [a-z_]+:\n/, parts: 2) |> hd()
+
+      assert block =~ "    needs: [changes, hex_audit]\n"
+
+      assert block =~
+               "    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'\n"
+
+      refute ci_green =~ "      - #{job}\n"
+    end
   end
 
   test "Docker toolchain pin exactly matches the supported patch pair" do
@@ -256,9 +276,15 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
 
   defp immutable_dockerfile?(source), do: source =~ "FROM #{@elixir_image}\n"
 
+  # An entry names its manifest either as a single `directory:` or, for grouped
+  # updates spanning several manifests, as a `directories:` list.
   defp dependabot_entry?(source, ecosystem, directory) do
-    source =~
-      ~r/package-ecosystem: "#{Regex.escape(ecosystem)}"\n    directory: "#{Regex.escape(directory)}"/
+    eco = Regex.escape(ecosystem)
+    dir = Regex.escape(directory)
+
+    source =~ ~r/package-ecosystem: "#{eco}"\n    directory: "#{dir}"/ or
+      source =~
+        ~r/package-ecosystem: "#{eco}"\n    directories:\n(?:      - "[^"]+"\n)*      - "#{dir}"\n/
   end
 
   defp toolchain_matches?(image, elixir, otp), do: image =~ "hexpm/elixir:#{elixir}-erlang-#{otp}-"
