@@ -32,8 +32,13 @@ defmodule Mailglass.Publish.CITrustLaneContractTest do
     # NOT "always run" but "publish-gate-only": this lane must NOT be a required
     # branch-protection check and must NOT be in ci_green.needs, so a red baseline
     # never masquerades as a required-green while still blocking publish when run.
-    assert job =~ "needs: [changes]"
-    assert job =~ "if: needs.changes.outputs.code == 'true'"
+    # Cost gate: also waits for the cheap, required Hex Audit. A skipped lane is
+    # excluded from `blockingFailures`, and a red Hex Audit already blocks the
+    # publish as a required lane, so this never permits an unverified release.
+    assert job =~ "needs: [changes, hex_audit]"
+
+    assert job =~
+             "if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'"
 
     # Publish-gate-only guarantee: not wired into the ci_green aggregate.
     refute ci_green_needs(workflow) =~ "trust_lane_clean_baseline"

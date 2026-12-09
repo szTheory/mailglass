@@ -1,10 +1,21 @@
 version: 2
 updates:
+  # One grouped Mix PR across every Mix project (core, admin, inbound and the
+  # two reference apps) instead of one PR per directory. `directories:` lets a
+  # single group span manifests. The reference apps are listed per the
+  # reference-host-ecto-security-update todo. Security updates ignore cooldown.
   - package-ecosystem: "mix"
-    directory: "/"
+    directories:
+      - "/"
+      - "/mailglass_admin"
+      - "/mailglass_inbound"
+      - "/reference/host_app"
+      - "/reference/demo_app"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    cooldown:
+      default-days: 3
     groups:
       mix-minor-patch:
         patterns:
@@ -12,34 +23,20 @@ updates:
         update-types:
           - "minor"
           - "patch"
-  - package-ecosystem: "mix"
-    directory: "/mailglass_admin"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-    groups:
-      mix-minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-  - package-ecosystem: "mix"
-    directory: "/mailglass_inbound"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-    groups:
-      mix-minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
+  # One grouped PR for Actions bumps (minor/patch; majors stay separate).
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "docker"
     directory: "/dev/toolchain"
     schedule:
