@@ -4,7 +4,7 @@ config :mailglass_demo, MailglassDemo.Repo,
   username: System.get_env("PGUSER", System.get_env("POSTGRES_USER", "postgres")),
   password: System.get_env("PGPASSWORD", System.get_env("POSTGRES_PASSWORD", "postgres")),
   hostname: System.get_env("PGHOST", System.get_env("POSTGRES_HOST", "localhost")),
-  port: String.to_integer(System.get_env("PGPORT", "5432")),
+  port: String.to_integer(System.get_env("POSTGRES_PORT") || System.get_env("PGPORT") || "5432"),
   database:
     System.get_env("PGDATABASE", "mailglass_demo_test#{System.get_env("MIX_TEST_PARTITION")}"),
   pool: Ecto.Adapters.SQL.Sandbox,
