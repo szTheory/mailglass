@@ -29,6 +29,43 @@ defmodule Mix.Tasks.Mailglass.Repo.HygieneTest do
     assert check(result, :release_workflows).status == :pass
   end
 
+  test "blocks when the admin publish job no longer waits on core and the checkpoint" do
+    repo = git_repo!()
+    write_release_workflows!(repo)
+
+    # The guarded expressions survive only in publish-inbound; publish-admin
+    # lost them. A whole-file substring match would wrongly stay green.
+    File.write!(Path.join(repo, ".github/workflows/publish-hex.yml"), """
+    on: workflow_dispatch
+    jobs:
+      publish-admin:
+        needs: [gate-ci-green]
+      publish-inbound:
+        if: needs.publish-core.result == 'success' && needs.approve-release.result == 'success'
+    """)
+
+    write_branch_protection_verifier!(
+      repo,
+      "echo 'OK: branch protection matches expected rules.'\n"
+    )
+
+    commit_all!(repo, "initial")
+    configure_upstream!(repo)
+
+    result = with_hygiene_environment(repo, fn -> Hygiene.audit(repo) end)
+
+    release_workflows = check(result, :release_workflows)
+    assert release_workflows.status == :blocked
+
+    failed =
+      for %{pass: false, label: label} <- release_workflows.details.findings, do: label
+
+    assert Enum.sort(failed) == [
+             "admin waits on core publish",
+             "admin waits on the release checkpoint"
+           ]
+  end
+
   test "blocks on dirty local state" do
     repo = ready_repo!()
     write_branch_protection_verifier!(repo, "echo 'OK'\n")
@@ -758,11 +795,15 @@ defmodule Mix.Tasks.Mailglass.Repo.HygieneTest do
     """)
 
     File.write!(Path.join(workflows, "publish-hex.yml"), """
-      on: workflow_dispatch
-      jobs:
+    on: workflow_dispatch
+    jobs:
       publish-admin:
-        needs: [gate-ci-green, publish-core]
-        if: needs.publish-core.result == 'skipped'
+        needs: [approve-release, gate-ci-green, prepublish-summary, publish-core]
+        if: |
+          needs.approve-release.result == 'success' &&
+          needs.publish-core.result == 'success'
+      publish-inbound:
+        needs: [publish-admin]
     """)
 
     File.write!(Path.join(workflows, "post-publish-smoke.yml"), """
