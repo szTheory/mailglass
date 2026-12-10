@@ -680,6 +680,15 @@ jobs:
           MIX_ENV=dev mix compile --warnings-as-errors
           rm -rf "${GITHUB_WORKSPACE}/reference/host_app/_build"
           ln -s "${HOST_ROOT}/_build" "${GITHUB_WORKSPACE}/reference/host_app/_build"
+      - name: Fetch the alignment helper from the workflow commit
+        # The release ref predates this helper, so take it from the commit that
+        # defines this workflow, never from the checked-out release ref.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-src
+          sparse-checkout: scripts/align_runner_lock_to_host.exs
+          sparse-checkout-cone-mode: false
       - name: Align runner dependency versions with the disposable host
         # The runner (release-ref lock) and the host (fresh Hex resolution) share
         # one BEAM in the proof. A Phoenix patch release that changes the compiled
@@ -689,7 +698,7 @@ jobs:
           HOST_ROOT: ${{ runner.temp }}/mailglass-published-host-${{ github.run_id }}
         run: |
           set -euo pipefail
-          elixir scripts/align_runner_lock_to_host.exs "${HOST_ROOT}/mix.lock" mix.lock
+          elixir workflow-src/scripts/align_runner_lock_to_host.exs "${HOST_ROOT}/mix.lock" mix.lock
           mix deps.get
       - name: Boot disposable exact-Hex host and run nonvisual compatibility gate
         env:
