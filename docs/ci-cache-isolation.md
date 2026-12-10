@@ -41,7 +41,7 @@ verbatim and the `key:` expression:
 | `deps_audit_advisory` | `deps` | same `mix-…` expression |
 | `installer_golden_gate` | `deps` | same `mix-…` expression |
 | `support_contract_admin` | `deps`, `mailglass_admin/deps` | same `mix-…` expression |
-| `operator_browser_gate` | `deps`, `mailglass_admin/deps` | same `mix-…` expression |
+| `operator_browser_shard` | `deps`, `mailglass_admin/deps` | same `mix-…` expression |
 | `preview_capture_advisory` | `deps`, `mailglass_admin/deps` | same `mix-…` expression |
 | `trust_lane_repo_head` | `deps` | `mix-trust-repo-head-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV \|\| 'dev' }}-${{ hashFiles('**/mix.lock') }}` **(disambiguated, this plan)** |
 | `trust_lane_clean_baseline` | `deps` | `mix-trust-clean-baseline-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV \|\| 'dev' }}-${{ hashFiles('**/mix.lock') }}` **(disambiguated, this plan)** |
@@ -63,7 +63,7 @@ table's scope (it is not a `mix-`-keyed `actions/cache` step here).
 4. `deps` + `mailglass_inbound/deps` — 2 steps (`inbound_test`,
    `inbound_compile_no_optional_deps`).
 5. `deps` + `mailglass_admin/deps` — 3 steps (`support_contract_admin`,
-   `operator_browser_gate`, `preview_capture_advisory`).
+   `operator_browser_shard`, `preview_capture_advisory`).
 
 That is **five distinct path lists** sharing the `mix-` key-string prefix (18
 `actions/cache` steps total across those five groups), plus the separate

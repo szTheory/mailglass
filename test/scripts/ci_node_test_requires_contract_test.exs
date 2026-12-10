@@ -43,10 +43,10 @@ defmodule Mailglass.Scripts.CiNodeTestRequiresContractTest do
     operator_step =
       Enum.find(
         steps,
-        &(&1.job == "operator_browser_gate" and String.contains?(&1.name, "CI monitor"))
+        &(&1.job == "operator_browser_shard" and String.contains?(&1.name, "CI monitor"))
       )
 
-    assert operator_step, "operator_browser_gate CI monitor node --test step was not parsed"
+    assert operator_step, "operator_browser_shard CI monitor node --test step was not parsed"
 
     assert operator_step.allowed_roots == [],
            "the monitor test runs before npm ci and must have no allowed root"

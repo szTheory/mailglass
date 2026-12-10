@@ -120,6 +120,7 @@ defmodule Mailglass.CILanes do
   # lane can be locally reproduced AND publish-gating (Dialyzer is).
   @advisory_classified_lanes [
     "Operator Browser Gate (Elixir 1.18 / OTP 27 / Node 22)",
+    "Operator Browser Shard (Elixir 1.18 / OTP 27 / Node 22)",
     "Demo Browser Evidence (Docker Compose / Chromium)",
     "Preview Capture Advisory (Elixir 1.18 / OTP 27 / Node 22)"
   ]

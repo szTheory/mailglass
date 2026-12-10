@@ -16,7 +16,7 @@ defmodule Mailglass.Scripts.LaneClassificationDriftTest do
 
   As of Phase 141 plan 06, this file proves **three-way agreement** (D-05/D-06):
   `Mailglass.CILanes`, `publish-hex.yml`'s four classification arrays, and
-  `MAINTAINING.md` § "Required Checks"'s 24-row disposition table all set-equal
+  `MAINTAINING.md` § "Required Checks"'s 25-row disposition table all set-equal
   each other on `(display name, classification)`, plus completeness against
   `ci.yml`'s live job set — so none of the three can silently drift from the
   others without failing CI.
@@ -69,7 +69,7 @@ defmodule Mailglass.Scripts.LaneClassificationDriftTest do
 
   # The MAINTAINING.md top-level heading bounding the advisory-matrix table. Its own
   # heading, never rows inside "Required Checks": that section's parser is bounded by
-  # the same "\n## " split and its row count is asserted at exactly 24, so a row filed
+  # the same "\n## " split and its row count is asserted at exactly 25, so a row filed
   # under the wrong heading shows up as a 31-row failure rather than as new coverage.
   @advisory_matrix_heading "Advisory Matrix Lanes"
 
@@ -113,8 +113,8 @@ defmodule Mailglass.Scripts.LaneClassificationDriftTest do
     js_source = File.read!(@publish_hex_path)
     advisory_from_js = parse_js_array(js_source, "ADVISORY_LANES")
 
-    assert MapSet.size(advisory_from_js) == 3,
-           "expected exactly 3 entries parsed from publish-hex.yml's ADVISORY_LANES " <>
+    assert MapSet.size(advisory_from_js) == 4,
+           "expected exactly 4 entries parsed from publish-hex.yml's ADVISORY_LANES " <>
              "array — parser or file format changed"
 
     {only_in_js, only_in_registry} = drift(advisory_from_js, @advisory_classified_lanes)
@@ -289,23 +289,23 @@ defmodule Mailglass.Scripts.LaneClassificationDriftTest do
              "Mailglass.CILanes and publish-hex.yml): #{inspect(MapSet.to_list(only_in_registry))}"
   end
 
-  test "ci.yml parses to exactly 26 jobs and all_classified_lanes/0 returns exactly 26 distinct names" do
+  test "ci.yml parses to exactly 27 jobs and all_classified_lanes/0 returns exactly 27 distinct names" do
     ci_source = File.read!(@ci_yml_path)
     job_names = Mailglass.CIYaml.job_names(ci_source)
     classified = Mailglass.CILanes.all_classified_lanes()
 
-    assert map_size(job_names) == 26,
-           "expected exactly 26 ci.yml jobs after deterministic-core and inbound-Dialyzer promotion " <>
+    assert map_size(job_names) == 27,
+           "expected exactly 27 ci.yml jobs after deterministic-core and inbound-Dialyzer promotion " <>
              "in Phase 159 — got #{map_size(job_names)}. A future legitimate " <>
              "job addition must update this count deliberately, not delete the guard."
 
-    assert length(classified) == 26,
-           "expected Mailglass.CILanes.all_classified_lanes/0 to return exactly 26 entries " <>
+    assert length(classified) == 27,
+           "expected Mailglass.CILanes.all_classified_lanes/0 to return exactly 27 entries " <>
              "after deduplicating the merge and release axes — got " <>
              "#{length(classified)}"
 
-    assert MapSet.size(MapSet.new(classified)) == 26,
-           "all_classified_lanes/0 returned 26 entries but fewer than 26 distinct strings — " <>
+    assert MapSet.size(MapSet.new(classified)) == 27,
+           "all_classified_lanes/0 returned 27 entries but fewer than 27 distinct strings — " <>
              "a lane sits in two buckets, which classify/1 must never allow"
   end
 
@@ -490,15 +490,15 @@ defmodule Mailglass.Scripts.LaneClassificationDriftTest do
              "#{inspect(MapSet.to_list(only_in_registry))}"
   end
 
-  test "MAINTAINING.md's disposition table parses to exactly 24 non-empty rows (anti-vacuity)" do
+  test "MAINTAINING.md's disposition table parses to exactly 25 non-empty rows (anti-vacuity)" do
     rows = parse_disposition_table(File.read!(@maintaining_path))
 
     assert rows != [],
            "parsed zero rows from MAINTAINING.md's disposition table — the table's " <>
              "format changed or the '## Required Checks' section was not found"
 
-    assert length(rows) == 24,
-           "expected exactly 24 rows in MAINTAINING.md's disposition table — got " <>
+    assert length(rows) == 25,
+           "expected exactly 25 rows in MAINTAINING.md's disposition table — got " <>
              "#{length(rows)}. A '|' inside a free-text reason cell silently drops that " <>
              "row under the cell-count reject, which is the vacuity risk this exact " <>
              "count guards against — the document that exists to prevent a vacuous " <>
