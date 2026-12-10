@@ -24,6 +24,7 @@ test("writes a versioned, non-sensitive browser timeout report", async () => {
   try {
     const reporter = new TimeoutEvidenceReporter({ outputFile });
 
+    reporter.onBegin({ shard: { current: 2, total: 3 } });
     reporter.onTestEnd(
       { titlePath: () => ["gallery matrix", "every specimen renders"] },
       {
@@ -72,6 +73,8 @@ test("writes a versioned, non-sensitive browser timeout report", async () => {
       }
     );
 
+    assert.deepEqual(evidence.coverage.shard, { current: 2, total: 3 });
+
     assert.deepEqual(evidence.tests, [
       {
         title: "gallery matrix > every specimen renders",
@@ -97,6 +100,22 @@ test("writes a versioned, non-sensitive browser timeout report", async () => {
       else process.env[key] = value;
     }
 
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("records no shard for an unsharded run", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mailglass-browser-evidence-"));
+  const outputFile = path.join(root, "operator-browser-evidence.json");
+
+  try {
+    const reporter = new TimeoutEvidenceReporter({ outputFile });
+    reporter.onBegin({ shard: null });
+    await reporter.onEnd({ status: "passed" });
+
+    const evidence = JSON.parse(fs.readFileSync(outputFile, "utf8"));
+    assert.equal(evidence.coverage.shard, null);
+  } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });

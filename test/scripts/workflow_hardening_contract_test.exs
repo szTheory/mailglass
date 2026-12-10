@@ -220,7 +220,7 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
     ci = File.read!(Path.join(@repo_root, ".github/workflows/ci.yml"))
     [_, ci_green] = String.split(ci, "\n  ci_green:\n", parts: 2)
 
-    for job <- ~w(operator_browser_gate demo_browser_evidence preview_capture_advisory
+    for job <- ~w(operator_browser_shard demo_browser_evidence preview_capture_advisory
                   trust_lane_clean_baseline) do
       [_, rest] = String.split(ci, "\n  #{job}:\n", parts: 2)
       block = rest |> String.split(~r/\n  [a-z_]+:\n/, parts: 2) |> hd()
@@ -231,6 +231,68 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
                "    if: needs.changes.outputs.code == 'true' && needs.hex_audit.result == 'success'\n"
 
       refute ci_green =~ "      - #{job}\n"
+    end
+
+    # The aggregate keeps the historical job id/name, waits on the shards, and
+    # reports their combined result under `!cancelled()` so a red shard is red here.
+    [_, rest] = String.split(ci, "\n  operator_browser_gate:\n", parts: 2)
+    gate = rest |> String.split(~r/\n  [a-z_]+:\n/, parts: 2) |> hd()
+
+    assert gate =~ "    needs: [changes, hex_audit, operator_browser_shard]\n"
+    assert gate =~ "!cancelled() && needs.changes.outputs.code == 'true'"
+    assert gate =~ "needs.hex_audit.result == 'success'"
+    assert gate =~ "needs.operator_browser_shard.result"
+    refute ci_green =~ "      - operator_browser_gate\n"
+  end
+
+  test "Operator Browser shards cover the whole suite: matrix list, --shard=N/M and job name agree" do
+    ci = File.read!(Path.join(@repo_root, ".github/workflows/ci.yml"))
+    [_, rest] = String.split(ci, "\n  operator_browser_shard:\n", parts: 2)
+    block = rest |> String.split(~r/\n  [a-z_]+:\n/, parts: 2) |> hd()
+
+    [_, list] = Regex.run(~r/^\s+shard: \[([0-9, ]+)\]$/m, block)
+
+    shards =
+      list
+      |> String.split(",", trim: true)
+      |> Enum.map(&(&1 |> String.trim() |> String.to_integer()))
+
+    total = length(shards)
+
+    assert total >= 2
+
+    assert shards == Enum.to_list(1..total),
+           "shard matrix must be exactly 1..N, got #{inspect(shards)}"
+
+    assert block =~ "run: npm run test:operator-browser -- --shard=${{ matrix.shard }}/#{total}\n"
+    assert block =~ "name: Operator Browser Shard (Elixir 1.18 / OTP 27 / Node 22)\n"
+    refute block =~ "--shard=${{ matrix.shard }}/#{total + 1}"
+    refute block =~ "workers=2"
+  end
+
+  test "mutation control: the Operator Browser Gate aggregate step fails unless every shard succeeded" do
+    ci = File.read!(Path.join(@repo_root, ".github/workflows/ci.yml"))
+    [_, rest] = String.split(ci, "\n  operator_browser_gate:\n", parts: 2)
+    gate = rest |> String.split(~r/\n  [a-z_]+:\n/, parts: 2) |> hd()
+
+    [_, body] =
+      Regex.run(
+        ~r/SHARD_RESULT: \$\{\{ needs\.operator_browser_shard\.result \}\}\n\s+run: \|\n(.*)\z/s,
+        gate
+      )
+
+    script = body |> String.split("\n") |> Enum.map_join("\n", &String.trim_leading/1)
+
+    run = fn result ->
+      System.cmd("bash", ["-c", script], env: [{"SHARD_RESULT", result}], stderr_to_stdout: true)
+    end
+
+    assert {_, 0} = run.("success")
+
+    for bad <- ["failure", "cancelled", "skipped", ""] do
+      assert {out, status} = run.(bad)
+      assert status != 0, "aggregate passed with shard result #{inspect(bad)}"
+      assert out =~ "Operator Browser Gate failed"
     end
   end
 

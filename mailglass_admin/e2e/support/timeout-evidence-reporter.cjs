@@ -6,6 +6,13 @@ class TimeoutEvidenceReporter {
     this.outputFile =
       options.outputFile || path.join("test-results", "operator-browser-evidence.json");
     this.tests = [];
+    this.shard = null;
+  }
+
+  // Playwright passes the resolved config; `shard` is null for an unsharded run.
+  onBegin(config) {
+    const shard = config && config.shard;
+    this.shard = shard ? { current: shard.current, total: shard.total } : null;
   }
 
   onTestEnd(test, result) {
@@ -51,7 +58,8 @@ class TimeoutEvidenceReporter {
       coverage: {
         widths: [320, 390, 768, 1440],
         themes: ["light", "dark", "system"],
-        workers: 1
+        workers: 1,
+        shard: this.shard
       },
       tests: this.tests
     };

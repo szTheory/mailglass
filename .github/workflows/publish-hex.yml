@@ -698,6 +698,7 @@ jobs:
             // is right there.
             const ADVISORY_LANES = [
               'Operator Browser Gate (Elixir 1.18 / OTP 27 / Node 22)',
+              'Operator Browser Shard (Elixir 1.18 / OTP 27 / Node 22)',
               'Demo Browser Evidence (Docker Compose / Chromium)',
               'Preview Capture Advisory (Elixir 1.18 / OTP 27 / Node 22)'
             ];
