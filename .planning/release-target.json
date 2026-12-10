@@ -1,14 +1,10 @@
 {
   "baselines": {
-    "mailglass": "2.7.0",
-    "mailglass_admin": "2.7.0",
-    "mailglass_inbound": "2.4.0"
-  },
-  "candidate_versions": {
     "mailglass": "2.8.0",
     "mailglass_admin": "2.8.0",
     "mailglass_inbound": "2.5.0"
   },
+  "candidate_versions": null,
   "final_identity": {
     "tag_sha": null
   },
@@ -18,12 +14,12 @@
     "mailglass_inbound"
   ],
   "proposal_identity": {
-    "head_sha": "417883d18d0179a8f265ed9cfb5f4ab7bc33be7a",
-    "source_sha": "d5764926cef6f13ab25a9c069b0df2c4d8c142c4"
+    "head_sha": null,
+    "source_sha": null
   },
   "publishable_content": {
     "algorithm": "sha256",
-    "digest": "365a40ba3ac6105824a8ea419e0eb15f0b4ed31e031c833ef65dd3b210ae48df",
+    "digest": null,
     "excludes": [
       ".planning/release-target.json"
     ]
@@ -35,23 +31,23 @@
       "mailglass_inbound": "https://hex.pm/api/packages/mailglass_inbound"
     },
     "hex_release_checksums": {
-      "mailglass": "8cfc05d6f625e491cc6a9fca826e1720f9ee86c0c138bcd23253275ffb8e4ca4",
-      "mailglass_admin": "aa5fce08e90cc72ff0b31d36ad556dae3b9f0e66458e2d0b4b10c037c04ffa42",
-      "mailglass_inbound": "04b3c2a1014004449c3246525343f864242f5d55325b2eddb365b1f5b8dc8c42"
+      "mailglass": "9bbcd8442c991dfff745384b23768b30741a16ce2c6f760acb803b4d73329162",
+      "mailglass_admin": "dfc4dbd9ecf30ad7b36768c3c34f171740e3620a9be40cf1bfe41d46c0142bc5",
+      "mailglass_inbound": "093227e60d259cff587fad6d0fe6675c69456c3e5c6087edc9a3873adebad6c6"
     },
     "hex_release_endpoints": {
-      "mailglass": "https://hex.pm/api/packages/mailglass/releases/2.7.0",
-      "mailglass_admin": "https://hex.pm/api/packages/mailglass_admin/releases/2.7.0",
-      "mailglass_inbound": "https://hex.pm/api/packages/mailglass_inbound/releases/2.4.0"
+      "mailglass": "https://hex.pm/api/packages/mailglass/releases/2.8.0",
+      "mailglass_admin": "https://hex.pm/api/packages/mailglass_admin/releases/2.8.0",
+      "mailglass_inbound": "https://hex.pm/api/packages/mailglass_inbound/releases/2.5.0"
     },
-    "historical_tag": "mailglass-v2.7.0",
-    "historical_tag_sha": "f2c91e40a4338c85a735142192f2278b939cd67c"
+    "historical_tag": "mailglass-v2.8.0",
+    "historical_tag_sha": "29dc1e130a6d9d94f7390ea4f12f22bc7ca3ec34"
   },
   "schema_version": 1,
   "states": {
-    "authorization": "authorized",
-    "capture": "captured",
+    "authorization": "unauthorized",
+    "capture": "inactive",
     "publication": "not_started"
   },
-  "status": "authorized"
+  "status": "inactive"
 }
