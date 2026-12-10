@@ -524,14 +524,17 @@ jobs:
           mix ecto.create -r Mailglass.TestRepo --quiet
       - name: Run deterministic core suite
         # Full root suite: no directory filter, exclusions, fixed seed, or
-        # advisory continuation. Suite-floor and skip-ledger contracts run as
-        # part of this invocation and reject silent scope erosion.
+        # advisory continuation. It runs as two `mix test --partitions 2` shards
+        # on this one runner and Postgres (the suite is dominated by serial
+        # modules, so two shards roughly halve wall clock); the executed floor
+        # and skipped ceiling are checked against the merged counts, so silent
+        # scope erosion is still rejected. The job and check name are unchanged.
         id: deterministic-core
         env:
           MAILGLASS_TIMEOUT_EVIDENCE_PATH: tmp/timeout-evidence/database.ndjson
           MAILGLASS_TIMEOUT_EVIDENCE_COMMAND: mix test --warnings-as-errors
           MAILGLASS_SUITE_FLOOR: "1"
-        run: mix test --warnings-as-errors
+        run: bash scripts/run_core_suite_partitioned.sh
       - name: Upload deterministic timeout evidence
         if: ${{ failure() && steps.deterministic-core.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

@@ -231,7 +231,7 @@ defmodule Mailglass.Scripts.RequiredChecksTest do
     narrowed =
       String.replace(
         source,
-        "run: mix test --warnings-as-errors",
+        "run: bash scripts/run_core_suite_partitioned.sh",
         "run: mix test test/mailglass --warnings-as-errors",
         global: false
       )
@@ -420,8 +420,27 @@ defmodule Mailglass.Scripts.RequiredChecksTest do
 
     job = extract_job_block(source, lane.id)
     assert job =~ "    name: #{lane.name}\n"
-    assert length(Regex.scan(~r/^        run: mix test --warnings-as-errors$/m, job)) == 1
-    refute job =~ ~r/^        run: mix test .*--(?:exclude|only|seed)/m
+    # The one suite step delegates to the partition runner; the runner is the
+    # full-root command split into shards, never a narrowing of it.
+    assert length(Regex.scan(~r/^        run: bash scripts\/run_core_suite_partitioned\.sh$/m, job)) ==
+             1
+
+    refute job =~ ~r/^        run: mix test/m
+    assert job =~ ~s(MAILGLASS_SUITE_FLOOR: "1")
+
+    runner = File.read!(Path.expand("../../scripts/run_core_suite_partitioned.sh", __DIR__))
+
+    assert runner =~ ~s(PARTITIONS="${CORE_SUITE_PARTITIONS:-2}")
+
+    assert length(
+             Regex.scan(
+               ~r/^\s*exec mix test --warnings-as-errors --partitions "\$PARTITIONS"$/m,
+               runner
+             )
+           ) == 1
+
+    refute runner =~ ~r/mix test .*(?:--exclude|--only|--seed|test\/)/
+    assert runner =~ "SuiteFloor.merge_and_enforce!"
 
     for required_fragment <- [
           "            mailglass_inbound/deps\n",

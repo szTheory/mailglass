@@ -365,7 +365,11 @@ defmodule Mailglass.TestSupport.SuiteFloor do
       ExUnit implements as `exclude: [:test], include: [<tag>]`; see the
       moduledoc for why `:test` is discounted only in that pairing.
   """
-  @type run_scope :: %{full_suite?: boolean(), inclusion: MapSet.t()}
+  @type run_scope :: %{
+          required(:full_suite?) => boolean(),
+          required(:inclusion) => MapSet.t(),
+          optional(:partitioned?) => boolean()
+        }
 
   # The scope a synthetic report means when it does not say otherwise: a
   # complete suite, with no `--only` narrowing. Every scope-dependent check is
@@ -408,7 +412,8 @@ defmodule Mailglass.TestSupport.SuiteFloor do
 
     run_scope = %{
       full_suite?: full_suite?(),
-      inclusion: config |> Keyword.get(:include, []) |> MapSet.new()
+      inclusion: config |> Keyword.get(:include, []) |> MapSet.new(),
+      partitioned?: partitioned?()
     }
 
     total = Map.fetch!(results, :total)
@@ -428,6 +433,8 @@ defmodule Mailglass.TestSupport.SuiteFloor do
     }
 
     found = violations(augmented, effective_exclusion, schema, run_scope)
+
+    found = found ++ record_partition(augmented, schema, run_scope)
 
     print_report(schema, augmented, found, run_scope)
 
@@ -471,11 +478,99 @@ defmodule Mailglass.TestSupport.SuiteFloor do
     full_suite? = Map.fetch!(run_scope, :full_suite?)
     inclusion = Map.fetch!(run_scope, :inclusion)
 
+    # A partition holds only its share of the suite, so the floor, nudge and
+    # ceiling are NOT evaluated against a partition's own counts. They are
+    # evaluated once, against the SUM, by `merge_violations/2`, and a
+    # partitioned run that never produces that merge fails closed there.
+    evaluate_totals? = full_suite? and not Map.get(run_scope, :partitioned?, false)
+
     []
     |> allowlist_violations(effective_exclusion, schema, inclusion)
-    |> full_suite_violations(executed, skipped, schema, full_suite?)
+    |> full_suite_violations(executed, skipped, schema, evaluate_totals?)
     |> already_shared_violation(already_shared)
     |> formatter_violation(formatter_violations)
+  end
+
+  @doc """
+  Merged floor check for a partitioned complete suite.
+
+  Each partition of `mix test --partitions N` runs with
+  `MAILGLASS_SUITE_FLOOR=1`, `MAILGLASS_SUITE_FLOOR_PARTITIONS=N` and
+  `MAILGLASS_SUITE_FLOOR_DIR=<dir>`; its `check/1` writes
+  `<dir>/partition-<i>.json` with that partition's counts. This function reads
+  those files, requires EXACTLY the partitions `1..partitions` (a missing,
+  duplicate, extra or schema-mixed file is a violation, so a partition that
+  crashed before reporting can never make the merged total look smaller yet
+  green), sums the counts, and evaluates the SAME executed floor, nudge and
+  skipped ceiling as an unpartitioned run against the sum.
+  """
+  @spec merge_violations(Path.t(), pos_integer()) :: [violation()]
+  def merge_violations(dir, partitions) when is_binary(dir) and is_integer(partitions) do
+    entries =
+      dir
+      |> Path.join("partition-*.json")
+      |> Path.wildcard()
+      |> Enum.sort()
+      |> Enum.map(&(&1 |> File.read!() |> Jason.decode!()))
+
+    indexes = entries |> Enum.map(& &1["partition"]) |> Enum.sort()
+    schemas = entries |> Enum.map(& &1["schema"]) |> Enum.uniq()
+
+    cond do
+      partitions < 2 ->
+        [
+          merge_violation(
+            "partitioned run declared #{partitions} partition(s); expected at least 2"
+          )
+        ]
+
+      indexes != Enum.to_list(1..partitions) ->
+        [
+          merge_violation(
+            "expected partition reports #{inspect(Enum.to_list(1..partitions))} in #{dir}, " <>
+              "found #{inspect(indexes)}; a partition did not report, so the merged total " <>
+              "cannot be verified"
+          )
+        ]
+
+      Enum.any?(entries, &(&1["partitions"] != partitions)) ->
+        [merge_violation("partition reports disagree about the partition count #{partitions}")]
+
+      length(schemas) != 1 ->
+        [merge_violation("partition reports mix schemas #{inspect(schemas)}")]
+
+      true ->
+        [schema] = schemas
+        sum = fn key -> entries |> Enum.map(& &1[key]) |> Enum.sum() end
+        executed = sum.("total") - sum.("excluded") - sum.("skipped")
+        skipped = sum.("skipped")
+
+        merged_report(schema, partitions, sum.("total"), sum.("excluded"), skipped, executed)
+
+        []
+        |> full_suite_violations(executed, skipped, schema, true)
+    end
+  end
+
+  @doc """
+  Entry point for CI: prints the merged report and halts non-zero on a
+  violation, exactly like `check/1` does for an unpartitioned full suite.
+  """
+  @spec merge_and_enforce!(Path.t(), pos_integer()) :: :ok
+  def merge_and_enforce!(dir, partitions) do
+    found = merge_violations(dir, partitions)
+
+    Enum.each(found, fn %{kind: kind, name: name, message: message} ->
+      prefix = if kind == :violation, do: "[VIOLATION]", else: "[WARNING]"
+      IO.puts("  #{prefix} #{name}: #{message}")
+    end)
+
+    if Enum.any?(found, &(&1.kind == :violation)) do
+      System.halt(1)
+    else
+      IO.puts("  merged suite floor: 0 violation(s).")
+      :ok
+    end
   end
 
   @doc """
@@ -798,6 +893,59 @@ defmodule Mailglass.TestSupport.SuiteFloor do
   defp full_suite?, do: System.get_env("MAILGLASS_SUITE_FLOOR") == "1"
 
   # ──────────────────────────────────────────────────────────────
+  # Internal — partitioned runs
+  # ──────────────────────────────────────────────────────────────
+
+  # A run is partitioned only by an explicit declaration of the partition
+  # count. `MIX_TEST_PARTITION` alone (a developer sharding locally) never
+  # defers the floor, because nothing would then merge it.
+  defp partitioned?, do: System.get_env("MAILGLASS_SUITE_FLOOR_PARTITIONS") not in [nil, ""]
+
+  defp record_partition(_augmented, _schema, %{partitioned?: false}), do: []
+
+  defp record_partition(augmented, schema, %{partitioned?: true}) do
+    partitions = System.get_env("MAILGLASS_SUITE_FLOOR_PARTITIONS") |> Integer.parse()
+    index = System.get_env("MIX_TEST_PARTITION", "") |> Integer.parse()
+    dir = System.get_env("MAILGLASS_SUITE_FLOOR_DIR")
+
+    case {partitions, index, dir} do
+      {{count, ""}, {i, ""}, dir} when count >= 2 and i in 1..count//1 and is_binary(dir) ->
+        File.mkdir_p!(dir)
+
+        report = %{
+          partition: i,
+          partitions: count,
+          schema: schema,
+          total: augmented.total,
+          excluded: augmented.excluded,
+          skipped: augmented.skipped,
+          failures: augmented.failures
+        }
+
+        File.write!(Path.join(dir, "partition-#{i}.json"), Jason.encode!(report))
+        []
+
+      _ ->
+        [
+          merge_violation(
+            "MAILGLASS_SUITE_FLOOR_PARTITIONS, MIX_TEST_PARTITION and MAILGLASS_SUITE_FLOOR_DIR " <>
+              "must declare a valid partition (index within 1..count) so the counts can be merged"
+          )
+        ]
+    end
+  end
+
+  defp merge_violation(message), do: violation(:violation, :executed_floor, message)
+
+  defp merged_report(schema, partitions, total, excluded, skipped, executed) do
+    IO.puts(
+      "\n== Mailglass.TestSupport.SuiteFloor MERGED (schema #{inspect(schema)}, " <>
+        "#{partitions} partitions) ==\n  total: #{total}, excluded: #{excluded}, " <>
+        "skipped: #{skipped}, executed: #{executed}"
+    )
+  end
+
+  # ──────────────────────────────────────────────────────────────
   # Internal — reading the formatter's state across the process boundary
   # ──────────────────────────────────────────────────────────────
 
@@ -858,6 +1006,13 @@ defmodule Mailglass.TestSupport.SuiteFloor do
   # who expected a full-suite lane to enforce can see at a glance that it did
   # not declare itself one — which is the whole point of printing the line
   # rather than quietly skipping three checks.
+  defp scope_line(schema, %{full_suite?: true, partitioned?: true}) do
+    "FULL SUITE, PARTITIONED (MAILGLASS_SUITE_FLOOR=1) — this partition's counts are written for " <>
+      "the merged floor check (executed floor #{executed_floor(schema)}, skipped ceiling " <>
+      "#{@skipped_ceiling}), which halts on a violation; the allowlist and formatter checks " <>
+      "above still halt this partition."
+  end
+
   defp scope_line(schema, %{full_suite?: true}) do
     "FULL SUITE (MAILGLASS_SUITE_FLOOR=1) — executed floor #{executed_floor(schema)}, " <>
       "skipped ceiling #{@skipped_ceiling} enforced; a violation halts this run."

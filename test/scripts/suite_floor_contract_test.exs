@@ -445,6 +445,92 @@ defmodule Mailglass.Scripts.SuiteFloorContractTest do
   # An unmeasured schema axis must not pass vacuously
   # ---------------------------------------------------------------------------
 
+  describe "partitioned full suite (merged floor)" do
+    @tag :tmp_dir
+    test "partition reports are summed and held to the SAME floor and ceiling as one run",
+         %{tmp_dir: dir} do
+      floor = SuiteFloor.executed_floor("public")
+      write_partition(dir, 1, 2, total: div(floor, 2) + 10)
+      write_partition(dir, 2, 2, total: floor - div(floor, 2) + 10)
+
+      assert SuiteFloor.merge_violations(dir, 2) == []
+    end
+
+    @tag :tmp_dir
+    test "a merged total one below the floor violates; a partition alone is never enough",
+         %{tmp_dir: dir} do
+      floor = SuiteFloor.executed_floor("public")
+      write_partition(dir, 1, 2, total: div(floor, 2))
+      write_partition(dir, 2, 2, total: floor - div(floor, 2) - 1)
+
+      assert [violation] = SuiteFloor.merge_violations(dir, 2)
+      assert violation.name == :executed_floor
+      assert violation.message =~ Integer.to_string(floor - 1)
+    end
+
+    @tag :tmp_dir
+    test "skips are summed across partitions against the ceiling", %{tmp_dir: dir} do
+      floor = SuiteFloor.executed_floor("public")
+      half = SuiteFloor.skipped_ceiling() |> div(2)
+      write_partition(dir, 1, 2, total: floor + 10, skipped: half + 1)
+      write_partition(dir, 2, 2, total: floor + 10, skipped: half + 1)
+
+      assert Enum.any?(SuiteFloor.merge_violations(dir, 2), &(&1.name == :skipped_ceiling))
+    end
+
+    @tag :tmp_dir
+    test "a missing, extra or duplicated partition report fails closed", %{tmp_dir: dir} do
+      floor = SuiteFloor.executed_floor("public")
+      write_partition(dir, 1, 2, total: floor + 100)
+
+      assert [%{name: :executed_floor, message: message}] = SuiteFloor.merge_violations(dir, 2)
+      assert message =~ "did not report"
+
+      assert [%{message: message}] = SuiteFloor.merge_violations(dir, 3)
+      assert message =~ "did not report"
+
+      File.write!(
+        Path.join(dir, "partition-3.json"),
+        File.read!(Path.join(dir, "partition-1.json"))
+      )
+
+      assert [%{message: message}] = SuiteFloor.merge_violations(dir, 2)
+      assert message =~ "did not report"
+    end
+
+    test "a partition's own counts never evaluate the floor, but the other checks still do" do
+      scope = %{full_suite?: true, inclusion: MapSet.new(), partitioned?: true}
+
+      assert SuiteFloor.violations(report(total: 4), MapSet.new([]), "public", scope) == []
+
+      assert [%{name: :already_shared}] =
+               SuiteFloor.violations(
+                 report(total: 4, already_shared: 1),
+                 MapSet.new([]),
+                 "public",
+                 scope
+               )
+
+      assert [%{name: :exclusion_allowlist_unknown_tag}] =
+               SuiteFloor.violations(report(total: 4), MapSet.new([:foo]), "public", scope)
+    end
+
+    defp write_partition(dir, index, partitions, opts) do
+      File.write!(
+        Path.join(dir, "partition-#{index}.json"),
+        Jason.encode!(%{
+          partition: index,
+          partitions: partitions,
+          schema: "public",
+          total: Keyword.fetch!(opts, :total),
+          excluded: Keyword.get(opts, :excluded, 0),
+          skipped: Keyword.get(opts, :skipped, 0),
+          failures: 0
+        })
+      )
+    end
+  end
+
   describe "unpinned schema axes (D-16/D-27)" do
     test "a schema with no pinned floor produces a violation naming the pinned axes, " <>
            "rather than being floored at zero" do
