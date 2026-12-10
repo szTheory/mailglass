@@ -29,9 +29,9 @@ defmodule Mailglass.Scripts.ReconcileReleaseVersionsTest do
            }
 
     refute Map.has_key?(report, :candidate_versions)
-    refute inspect(report) =~ "2.7.0"
-    # Inbound's live 2.4.0 coincides with this fixture's core 2.4.0, so pin it to inbound.
-    refute inspect(report) =~ ~s("mailglass_inbound" => "2.4.0")
+    refute inspect(report) =~ "2.8.0"
+    # Inbound's live 2.5.0 coincides with this fixture's core 2.4.0, so pin it to inbound.
+    refute inspect(report) =~ ~s("mailglass_inbound" => "2.5.0")
   end
 
   test "accepts exact equality while preserving linked core/admin and independent inbound" do
@@ -317,17 +317,17 @@ defmodule Mailglass.Scripts.ReconcileReleaseVersionsTest do
 
     # The published baselines this test now asserts against.
     assert File.read!(Path.join(@repo_root, "CHANGELOG.md")) =~
-             "## [2.7.0](https://github.com/szTheory/mailglass/compare/mailglass-v2.6.0...mailglass-v2.7.0) (2026-10-26)"
+             "## [2.8.0](https://github.com/szTheory/mailglass/compare/mailglass-v2.7.0...mailglass-v2.8.0) (2026-12-10)"
 
     assert File.read!(Path.join(@repo_root, "mailglass_admin/CHANGELOG.md")) =~
-             "## [2.7.0](https://github.com/szTheory/mailglass/compare/mailglass_admin-v2.6.0...mailglass_admin-v2.7.0) (2026-10-26)"
+             "## [2.8.0](https://github.com/szTheory/mailglass/compare/mailglass_admin-v2.7.0...mailglass_admin-v2.8.0) (2026-12-10)"
 
     assert File.read!(Path.join(@repo_root, "mailglass_inbound/CHANGELOG.md")) =~
-             "## [2.4.0](https://github.com/szTheory/mailglass/compare/mailglass_inbound-v2.3.0...mailglass_inbound-v2.4.0) (2026-10-26)"
+             "## [2.5.0](https://github.com/szTheory/mailglass/compare/mailglass_inbound-v2.4.0...mailglass_inbound-v2.5.0) (2026-12-10)"
 
     # The publish fan-out advances only mailglass_inbound's summary; core and
     # admin lag a release behind until someone regenerates them. That happened
-    # at 2.5.0, 2.6.0 and again at 2.7.0, so it is the shape of the pipeline, not a
+    # at 2.5.0, 2.6.0, 2.7.0 and again at 2.8.0, so it is the shape of the pipeline, not a
     # one-off. Both were regenerated with `mix mailglass.publish.check` under
     # the Publish Summary Snapshot Protocol (MAINTAINING.md) as part of this
     # close-out, so all three agree with the published baseline again.
@@ -612,13 +612,13 @@ defmodule Mailglass.Scripts.ReconcileReleaseVersionsTest do
     end)
   end
 
-  # The published baselines, read from Hex: 2.7.0/2.7.0/2.4.0 went live
-  # 2026-10-26, superseding 2.6.0/2.6.0/2.3.0 (2026-09-17). Advancing these
+  # The published baselines, read from Hex: 2.8.0/2.8.0/2.5.0 went live
+  # 2026-12-10, superseding 2.7.0/2.7.0/2.4.0 (2026-10-26). Advancing these
   # literals is part of the release close-out, not an afterthought: once the
   # ledger returns to `inactive` this test stops taking its release-candidate
   # branch and compares the tree against these values exactly.
   defp baseline_versions do
-    %{"mailglass" => "2.7.0", "mailglass_admin" => "2.7.0", "mailglass_inbound" => "2.4.0"}
+    %{"mailglass" => "2.8.0", "mailglass_admin" => "2.8.0", "mailglass_inbound" => "2.5.0"}
   end
 
   defp release_candidate_tree?(repository_versions) do
@@ -645,11 +645,11 @@ defmodule Mailglass.Scripts.ReconcileReleaseVersionsTest do
       }
     else
       %{
-        "version" => "2.4.0",
-        "manifest_version" => "2.4.0",
-        "source_ref" => "v2.4.0",
+        "version" => "2.5.0",
+        "manifest_version" => "2.5.0",
+        "source_ref" => "v2.5.0",
         "linked_versions" => baseline_versions(),
-        "mailglass_inbound_publish_pin" => "~> 2.7 and >= 2.7.0"
+        "mailglass_inbound_publish_pin" => "~> 2.8 and >= 2.8.0"
       }
     end
   end
@@ -662,18 +662,18 @@ defmodule Mailglass.Scripts.ReconcileReleaseVersionsTest do
     %{
       "hex_package_endpoints" => Map.new(@packages, &{&1, "https://hex.pm/api/packages/#{&1}"}),
       "hex_release_endpoints" => %{
-        "mailglass" => "https://hex.pm/api/packages/mailglass/releases/2.7.0",
-        "mailglass_admin" => "https://hex.pm/api/packages/mailglass_admin/releases/2.7.0",
-        "mailglass_inbound" => "https://hex.pm/api/packages/mailglass_inbound/releases/2.4.0"
+        "mailglass" => "https://hex.pm/api/packages/mailglass/releases/2.8.0",
+        "mailglass_admin" => "https://hex.pm/api/packages/mailglass_admin/releases/2.8.0",
+        "mailglass_inbound" => "https://hex.pm/api/packages/mailglass_inbound/releases/2.5.0"
       },
       # Read from the Hex release API, never computed locally.
       "hex_release_checksums" => %{
-        "mailglass" => "8cfc05d6f625e491cc6a9fca826e1720f9ee86c0c138bcd23253275ffb8e4ca4",
-        "mailglass_admin" => "aa5fce08e90cc72ff0b31d36ad556dae3b9f0e66458e2d0b4b10c037c04ffa42",
-        "mailglass_inbound" => "04b3c2a1014004449c3246525343f864242f5d55325b2eddb365b1f5b8dc8c42"
+        "mailglass" => "9bbcd8442c991dfff745384b23768b30741a16ce2c6f760acb803b4d73329162",
+        "mailglass_admin" => "dfc4dbd9ecf30ad7b36768c3c34f171740e3620a9be40cf1bfe41d46c0142bc5",
+        "mailglass_inbound" => "093227e60d259cff587fad6d0fe6675c69456c3e5c6087edc9a3873adebad6c6"
       },
-      "historical_tag" => "mailglass-v2.7.0",
-      "historical_tag_sha" => "f2c91e40a4338c85a735142192f2278b939cd67c"
+      "historical_tag" => "mailglass-v2.8.0",
+      "historical_tag_sha" => "29dc1e130a6d9d94f7390ea4f12f22bc7ca3ec34"
     }
   end
 
