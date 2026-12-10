@@ -67,7 +67,7 @@ defmodule Mailglass.ArchitectureBoundaryTest do
     missing_inbound_deps =
       String.replace(
         ci,
-        "      - name: Install inbound deps\n        working-directory: mailglass_inbound\n        run: mix deps.get --check-locked\n",
+        "      - name: Install inbound deps\n        working-directory: mailglass_inbound\n        run: bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked\n",
         "",
         global: false
       )
@@ -93,7 +93,7 @@ defmodule Mailglass.ArchitectureBoundaryTest do
 
     for fragment <- [
           "            reference/demo_app/deps\n",
-          "      - name: Install demo deps\n        working-directory: reference/demo_app\n        run: mix deps.get --check-locked\n",
+          "      - name: Install demo deps\n        working-directory: reference/demo_app\n        run: bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked\n",
           "      - name: Compile demo app for coverage\n        working-directory: reference/demo_app\n        run: mix compile --warnings-as-errors\n"
         ] do
       mutated_job = String.replace(support_contract, fragment, "", global: false)
@@ -179,7 +179,10 @@ defmodule Mailglass.ArchitectureBoundaryTest do
     inbound_deps_step = step!(support_contract, "Install inbound deps")
 
     assert inbound_deps_step =~ "working-directory: mailglass_inbound"
-    assert inbound_deps_step =~ "run: mix deps.get --check-locked"
+
+    assert inbound_deps_step =~
+             "run: bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked"
+
     refute inbound_deps_step =~ "continue-on-error:"
     refute inbound_deps_step =~ "if:"
 
@@ -200,7 +203,10 @@ defmodule Mailglass.ArchitectureBoundaryTest do
 
     assert cache_step =~ "reference/demo_app/deps"
     assert demo_deps_step =~ "working-directory: reference/demo_app"
-    assert demo_deps_step =~ "run: mix deps.get --check-locked"
+
+    assert demo_deps_step =~
+             "run: bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked"
+
     refute demo_deps_step =~ "continue-on-error:"
     refute demo_deps_step =~ "if:"
     assert demo_compile_step =~ "working-directory: reference/demo_app"

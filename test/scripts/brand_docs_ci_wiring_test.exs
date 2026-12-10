@@ -35,8 +35,8 @@ defmodule Mailglass.Scripts.BrandDocsCIWiringTest do
     without_core_locked_deps =
       String.replace(
         source,
-        "      - name: Install deps\n        run: MIX_ENV=dev mix deps.get --check-locked",
-        "      - name: Install deps\n        # run: MIX_ENV=dev mix deps.get --check-locked\n        run: mix deps.get",
+        "      - name: Install deps\n        run: MIX_ENV=dev bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked",
+        "      - name: Install deps\n        # run: MIX_ENV=dev bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked\n        run: mix deps.get",
         global: false
       )
 
@@ -45,7 +45,7 @@ defmodule Mailglass.Scripts.BrandDocsCIWiringTest do
     without_inbound_deps =
       String.replace(
         source,
-        "        working-directory: mailglass_inbound\n        run: MIX_ENV=dev mix deps.get --check-locked",
+        "        working-directory: mailglass_inbound\n        run: MIX_ENV=dev bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked",
         "        working-directory: mailglass_inbound\n        run: mix deps.get",
         global: false
       )
@@ -80,7 +80,11 @@ defmodule Mailglass.Scripts.BrandDocsCIWiringTest do
 
     steps = step_blocks(docs_job)
 
-    assert has_run_step?(steps, "Install deps", "MIX_ENV=dev mix deps.get --check-locked"),
+    assert has_run_step?(
+             steps,
+             "Install deps",
+             "MIX_ENV=dev bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked"
+           ),
            "core dev dependencies must be locked before the docs build"
 
     assert has_working_directory_step?(steps, "Install Admin deps", "mailglass_admin"),
@@ -118,7 +122,10 @@ defmodule Mailglass.Scripts.BrandDocsCIWiringTest do
     Enum.any?(steps, fn step ->
       has_step_name?(step, step_name) and
         Regex.match?(~r/^        working-directory: #{Regex.escape(directory)}[ \t]*$/m, step) and
-        active_run_value?(step, "MIX_ENV=dev mix deps.get --check-locked")
+        active_run_value?(
+          step,
+          "MIX_ENV=dev bash \"$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh\" mix deps.get --check-locked"
+        )
     end)
   end
 
