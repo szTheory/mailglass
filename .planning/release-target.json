@@ -4,7 +4,11 @@
     "mailglass_admin": "2.7.0",
     "mailglass_inbound": "2.4.0"
   },
-  "candidate_versions": null,
+  "candidate_versions": {
+    "mailglass": "2.8.0",
+    "mailglass_admin": "2.8.0",
+    "mailglass_inbound": "2.5.0"
+  },
   "final_identity": {
     "tag_sha": null
   },
@@ -14,12 +18,12 @@
     "mailglass_inbound"
   ],
   "proposal_identity": {
-    "head_sha": null,
-    "source_sha": null
+    "head_sha": "417883d18d0179a8f265ed9cfb5f4ab7bc33be7a",
+    "source_sha": "d5764926cef6f13ab25a9c069b0df2c4d8c142c4"
   },
   "publishable_content": {
     "algorithm": "sha256",
-    "digest": null,
+    "digest": "365a40ba3ac6105824a8ea419e0eb15f0b4ed31e031c833ef65dd3b210ae48df",
     "excludes": [
       ".planning/release-target.json"
     ]
@@ -45,9 +49,9 @@
   },
   "schema_version": 1,
   "states": {
-    "authorization": "unauthorized",
-    "capture": "inactive",
+    "authorization": "authorized",
+    "capture": "captured",
     "publication": "not_started"
   },
-  "status": "inactive"
+  "status": "authorized"
 }
