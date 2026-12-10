@@ -48,3 +48,7 @@ gate (#7 + #8). It costs one command per release, and Hex cannot unpublish after
 
 #4 and #6 first: they remove the two failures that forced recovery. Then #7 + #8, then #2,
 #3 and the driver.
+
+## Update 2026-12-10
+
+The owner dropped the manual gate (#359): `publish-hex.yml` no longer binds `hex-publish`, `scripts/release_approve.sh` is deleted, and items #7 and #8 are moot. What remains is #9 (one `scripts/release.sh` driver) and the unautomated parts of #2 and #3. Recommendation unchanged in shape: authorize PR, two protected dispatches, verify, close-out, with the driver handling the middle steps.
