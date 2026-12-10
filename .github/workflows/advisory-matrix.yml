@@ -84,12 +84,26 @@ jobs:
           # The full core suite includes retained-evidence tests that inspect
           # historical commits by object ID.
           fetch-depth: 0
+      - name: Classify release-please churn
+        id: churn
+        # pull_request only: push, schedule and dispatch (the runs gate-ci-green
+        # and ensure-live-ci-runs read on the tagged SHA) always classify false.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "churn_only=$(bash scripts/release_pr_churn.sh)" >> "$GITHUB_OUTPUT"
       - name: Set up OTP + Elixir
+        if: steps.churn.outputs.churn_only != 'true'
         uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124  # v1.24.1
         with:
           elixir-version: ${{ matrix.elixir }}
           otp-version: ${{ matrix.otp }}
       - name: Cache deps
+        if: steps.churn.outputs.churn_only != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: deps
@@ -97,16 +111,20 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-mix-
       - name: Install deps
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix deps.get
       - name: Compile
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix compile --warnings-as-errors
       - name: Wait for postgres + create test DB
+        if: steps.churn.outputs.churn_only != 'true'
         env:
           PGPASSWORD: postgres
         run: |
           until pg_isready -h localhost -U postgres -d postgres; do sleep 1; done
           mix ecto.create -r Mailglass.TestRepo --quiet
       - name: Run advisory full suite
+        if: steps.churn.outputs.churn_only != 'true'
         # Runs the complete core `lib/` test suite (the ~120 core test files no
         # required lane covers — only the narrow verify.support_contract.core /
         # provider-compat file lists run as required checks).
@@ -149,6 +167,7 @@ jobs:
           MAILGLASS_SUITE_FLOOR: "1"
         run: mix test --warnings-as-errors --exclude requires_workspace
       - name: Install inbound deps for focused schema-prefix proof
+        if: steps.churn.outputs.churn_only != 'true'
         # `mix verify.schema_prefix` is a root alias but delegates one focused
         # contract test into mailglass_inbound, whose deps are managed separately.
         working-directory: mailglass_inbound
@@ -156,6 +175,7 @@ jobs:
           mix deps.get
           mix ecto.create -r MailglassInbound.TestRepo --quiet
       - name: Run focused schema-prefix proof
+        if: steps.churn.outputs.churn_only != 'true'
         env:
           MAILGLASS_SCHEMA: ${{ matrix.schema }}
         run: mix verify.schema_prefix
@@ -312,12 +332,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify release-please churn
+        id: churn
+        # pull_request only: push, schedule and dispatch (the runs gate-ci-green
+        # and ensure-live-ci-runs read on the tagged SHA) always classify false.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "churn_only=$(bash scripts/release_pr_churn.sh)" >> "$GITHUB_OUTPUT"
       - name: Set up OTP + Elixir
+        if: steps.churn.outputs.churn_only != 'true'
         uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124  # v1.24.1
         with:
           elixir-version: ${{ matrix.elixir }}
           otp-version: ${{ matrix.otp }}
       - name: Cache deps
+        if: steps.churn.outputs.churn_only != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: deps
@@ -325,14 +361,17 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-mix-
       - name: Install deps
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix deps.get
       - name: Wait for postgres + create test DB
+        if: steps.churn.outputs.churn_only != 'true'
         env:
           PGPASSWORD: postgres
         run: |
           until pg_isready -h localhost -U postgres -d postgres; do sleep 1; done
           mix ecto.create -r Mailglass.TestRepo --quiet
       - name: Run provider compatibility advisory
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix verify.provider_compatibility
 
   mailglass_inbound_dual_schema_advisory:
@@ -378,12 +417,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify release-please churn
+        id: churn
+        # pull_request only: push, schedule and dispatch (the runs gate-ci-green
+        # and ensure-live-ci-runs read on the tagged SHA) always classify false.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "churn_only=$(bash scripts/release_pr_churn.sh)" >> "$GITHUB_OUTPUT"
       - name: Set up OTP + Elixir
+        if: steps.churn.outputs.churn_only != 'true'
         uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124  # v1.24.1
         with:
           elixir-version: ${{ matrix.elixir }}
           otp-version: ${{ matrix.otp }}
       - name: Cache deps
+        if: steps.churn.outputs.churn_only != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: mailglass_inbound/deps
@@ -391,16 +446,20 @@ jobs:
           restore-keys: |
             inbound-${{ runner.os }}-mix-${{ matrix.elixir }}-${{ matrix.otp }}-
       - name: Install deps
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix deps.get
       - name: Compile
+        if: steps.churn.outputs.churn_only != 'true'
         run: mix compile --warnings-as-errors
       - name: Wait for postgres + create test DB
+        if: steps.churn.outputs.churn_only != 'true'
         env:
           PGPASSWORD: postgres
         run: |
           until pg_isready -h localhost -U postgres -d postgres; do sleep 1; done
           mix ecto.create -r MailglassInbound.TestRepo --quiet
       - name: Run inbound dual-schema advisory full suite
+        if: steps.churn.outputs.churn_only != 'true'
         # MAILGLASS_SCHEMA (D-12 / INB-03): test_helper.exs reads this env var
         # to align BOTH Migration.up(prefix:) AND Config.schema/0 to the matrix
         # schema, then sets search_path on the TestRepo connections so unqualified
