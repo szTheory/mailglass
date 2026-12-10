@@ -383,7 +383,9 @@ defmodule Mailglass.Scripts.ReleasePolicyCloseOutTest do
     }
 
     captured = put_in(captured, ["states", "authorization"], "unauthorized")
-    {:ok, digest} = Mailglass.ReleasePolicy.candidate_digest(captured)
+    # apply/3: the module is loaded at runtime by setup, so a direct remote call
+    # warns at compile time unless another test file happens to load it first.
+    {:ok, digest} = apply(Mailglass.ReleasePolicy, :candidate_digest, [captured])
 
     captured
     |> Map.put("status", "published")
