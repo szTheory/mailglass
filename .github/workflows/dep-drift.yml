@@ -1,0 +1,162 @@
+name: Dependency Drift Canary
+
+# Nightly canary for the dependency drift that turns unrelated PRs red: a new
+# Hex advisory against a locked package, or a lockfile that no longer matches its
+# mix.exs. It runs outside the release-please rebuild window (00:44 UTC) and the
+# advisory matrix (04:21 UTC), reports through ONE tracking issue labelled
+# `ci-drift`, and closes that issue itself once the checks are green again.
+# It is not a required check and never gates a release.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dep-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    name: Dependency Drift Canary
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Set up OTP + Elixir
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124  # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - name: Check for drift
+        id: drift
+        shell: bash
+        run: |
+          set +e
+          report="${RUNNER_TEMP}/dep-drift-report.md"
+          : > "$report"
+          failed=0
+
+          # Locked dependency sets must still resolve from their lockfiles.
+          fix_dirs=()
+          for dir in . mailglass_admin mailglass_inbound reference/host_app reference/demo_app; do
+            if ! (cd "$dir" && MIX_ENV=dev mix deps.get --check-locked) > "${RUNNER_TEMP}/lock.log" 2>&1; then
+              failed=1
+              fix_dirs+=("$dir")
+              {
+                echo "- lock drift in \`$dir\`: \`mix deps.get --check-locked\` failed"
+                echo '  ```'
+                tail -n 8 "${RUNNER_TEMP}/lock.log" | sed 's/^/  /'
+                echo '  ```'
+              } >> "$report"
+            fi
+          done
+
+          # Hex advisories against the locked versions. The root deps must be
+          # fetched first so the audit can read the lock set.
+          mix deps.get > /dev/null 2>&1
+          bash scripts/ci_audit_annotate.sh "Dependency Drift Canary" \
+            mix mailglass.audit --kind hex 2>&1 | tee "${RUNNER_TEMP}/audit.log"
+          audit_rc="${PIPESTATUS[0]}"
+          if [ "$audit_rc" -ne 0 ]; then
+            failed=1
+            while IFS= read -r line; do
+              if [[ "$line" =~ ^Delivery\ blocked(\ \(([^\)]+)\))?:\ ([A-Za-z0-9_]+)\ ([A-Za-z0-9._:-]+)$ ]]; then
+                dir="${BASH_REMATCH[2]:-.}"
+                pkg="${BASH_REMATCH[3]}"
+                id="${BASH_REMATCH[4]}"
+                version="unknown"
+                found="$(sed -n -E "s/^ *\"${pkg}\": \{:hex, :${pkg}, \"([^\"]+)\".*/\1/p" "$dir/mix.lock" 2>/dev/null | head -n 1)"
+                [ -n "$found" ] && version="$found"
+                fix_dirs+=("$dir")
+                echo "- advisory \`${id}\` affects \`${pkg}\` ${version} (locked in \`${dir}\`)" >> "$report"
+              elif [[ "$line" == "Delivery blocked"* ]]; then
+                echo "- ${line}" >> "$report"
+              fi
+            done < "${RUNNER_TEMP}/audit.log"
+            if ! grep -q "advisory" "$report" 2>/dev/null; then
+              echo "- \`mix mailglass.audit --kind hex\` failed; no parsed finding, see the run log" >> "$report"
+            fi
+          fi
+
+          if [ "$failed" -eq 1 ]; then
+            dirs="$(printf '%s\n' "${fix_dirs[@]}" | sort -u | paste -sd, - | sed 's/,/, /g')"
+            {
+              echo
+              echo "Fix: land a \`chore(deps)\` lock bump in dirs: ${dirs:-see findings above}."
+            } >> "$report"
+          fi
+
+          echo "failed=${failed}" >> "$GITHUB_OUTPUT"
+          echo "report=${report}" >> "$GITHUB_OUTPUT"
+          # The job stays red on drift so the schedule history shows it.
+          exit "$failed"
+      - name: Open, update or close the drift issue
+        if: always() && steps.drift.outputs.failed != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          FAILED: ${{ steps.drift.outputs.failed }}
+          REPORT_PATH: ${{ steps.drift.outputs.report }}
+        with:
+          script: |
+            const fs = require('fs');
+            const {owner, repo} = context.repo;
+            const label = 'ci-drift';
+            const title = 'Dependency drift detected by the nightly canary';
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            try {
+              await github.rest.issues.getLabel({owner, repo, name: label});
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.issues.createLabel({
+                owner, repo, name: label, color: 'FBCA04',
+                description: 'Dependency or lockfile drift found by the nightly canary'
+              });
+            }
+
+            const {data: open} = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', labels: label, per_page: 100
+            });
+            // Exactly one tracking issue: the oldest open one is canonical.
+            const existing = open.sort((a, b) => a.number - b.number)[0];
+
+            if (process.env.FAILED === '0') {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: existing.number,
+                  body: `The nightly canary is green again (${runUrl}). Closing.`
+                });
+                await github.rest.issues.update({
+                  owner, repo, issue_number: existing.number, state: 'closed', state_reason: 'completed'
+                });
+              }
+              return;
+            }
+
+            const findings = fs.readFileSync(process.env.REPORT_PATH, 'utf8').trim();
+            const body = [
+              'The nightly dependency drift canary found a problem.',
+              '',
+              findings,
+              '',
+              `Run: ${runUrl}`,
+              `Commit: \`${context.sha}\``
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.update({owner, repo, issue_number: existing.number, body});
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number,
+                body: `Still drifting as of ${runUrl}.`
+              });
+            } else {
+              await github.rest.issues.create({owner, repo, title, body, labels: [label]});
+            }

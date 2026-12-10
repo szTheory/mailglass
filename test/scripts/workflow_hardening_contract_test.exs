@@ -13,6 +13,7 @@ defmodule Mailglass.Scripts.WorkflowHardeningContractTest do
       "dispatch-post-publish-smoke" => ["actions"]
     },
     "provider-live.yml" => %{"notify_provider_live_failure" => ["issues"]},
+    "dep-drift.yml" => %{"drift" => ["issues"]},
     "post-publish-smoke.yml" => %{
       "notify-on-failure" => ["issues"],
       "close-publish-smoke-tracker-on-success" => ["issues"]
