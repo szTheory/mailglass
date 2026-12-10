@@ -110,7 +110,7 @@ Other phases (1, 3, 6, 7) plan directly from synthesis — patterns are 4-of-4 c
 - Claude runs the evidence and closes UAT rows as `source: automated` with the covering test. Never present a "reply yes if this matches" checkpoint for anything a machine can observe.
 - Must-NOT copy/control prohibitions are authored `verification: test`. Leftover judgment-tier `human_needed` rows become a mutation-proven contract test (template: `mailglass_admin/test/mailglass_admin/phase175_prohibition_contract_test.exs`). They are not handed to the owner.
 - Recurring checks go into an existing merge-blocking lane. Admin tests are gated automatically by the full `mix verify.support_contract.admin`.
-- Owner hand-off is limited to ship/no-ship, brand/visual identity, secrets/credentials/interactive login, the `hex-publish` approval, and physical devices, each with a full-URL runbook.
+- Owner hand-off is limited to ship/no-ship, brand/visual identity, secrets/credentials/interactive login, and physical devices, each with a full-URL runbook.
 
 ## Decision Policy — Research-First, Decide, Escalate Rarely
 
@@ -131,7 +131,7 @@ Encoded for GSD in `~/.claude/get-shit-done/USER-PROFILE.md` (advisor mode, `ven
 
 - **Conventional Commits enforced** (PR title check). Squash-merge workflow.
 - `docs(state):` commit type for `.planning/STATE.md` updates — CI path filters skip them.
-- **Hex publish only from a protected ref**, through `publish-hex.yml`'s protected exact candidate-digest dispatch. `HEX_API_KEY` is a repository secret referenced only by the three publish steps. Ordinary auto-merge on the release PR is disarmed (see `release-please.yml` "Arm auto-merge"); the merge proceeds only via a later protected exact candidate-digest dispatch. **The publish itself is not hands-free**: the `hex-publish` environment has a `required_reviewers` rule (szTheory) and sits on one job, `approve-release`, ahead of the core→admin→inbound fan-out, so a linked release stops for one approval (it was one per package — three — before the streamlining PR). Approve in the run page or with `scripts/release_approve.sh <run-id>`. Plan a release with a human present. Removing that gate is a deliberate policy change; do not remove it to make a doc or a script true.
+- **Hex publish only from a protected ref**, through `publish-hex.yml`'s protected exact candidate-digest dispatch. `HEX_API_KEY` is a repository secret referenced only by the three publish steps. Ordinary auto-merge on the release PR is disarmed (see `release-please.yml` "Arm auto-merge"); the merge proceeds only via a later protected exact candidate-digest dispatch. **There is no manual publish approval** (owner decision, 2026-12-10, a deliberate policy change that retired the `hex-publish` environment's `required_reviewers` rule and `scripts/release_approve.sh`): after the protected dispatch, `publish-hex.yml` runs straight from `gate-ci-green` through the `approve-release` job (an automated, environment-free checkpoint kept for graph and contract continuity) to the core→admin→inbound fan-out. The automated controls remain: repository-admin protected dispatch, exact candidate digest, ledger status checks, `ensure-live-ci-runs`/`gate-ci-green`, immutable tag SHA, and idempotency gating. Do not re-add a manual gate without a new owner decision.
 - **All third-party GitHub Actions pinned to commit SHA.** Dependabot watches both `mix.lock` and `.github/workflows/`.
 
 ## Things Not To Do (the short list — full list in PITFALLS.md)

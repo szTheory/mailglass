@@ -1221,7 +1221,7 @@ defmodule Mailglass.DocsContractTest do
     # would over-constrain the prose. A positive backstop (required_reviewers +
     # approve-release) is added so that deleting the sentence outright cannot
     # pass either.
-    test "publish fan-out is described as gated, not hands-free" do
+    test "publish fan-out is described as having no manual approval" do
       maintaining = File.read!("MAINTAINING.md")
 
       refute maintaining =~ "hands-free publish fan-out",
@@ -1230,11 +1230,14 @@ defmodule Mailglass.DocsContractTest do
       refute maintaining =~ "hands-free path can never self-skip",
              "MAINTAINING.md still attributes the override guarantee to a hands-free path"
 
-      assert maintaining =~ "required_reviewers",
-             "MAINTAINING.md must name the required_reviewers approval mechanism"
+      assert maintaining =~ "no manual approval",
+             "MAINTAINING.md must state there is no manual publish approval"
 
-      assert maintaining =~ "approve-release",
-             "MAINTAINING.md must name the single approve-release gate"
+      assert maintaining =~ "2026-12-10",
+             "MAINTAINING.md must cite the owner decision date"
+
+      refute maintaining =~ "release_approve.sh <run-id>",
+             "MAINTAINING.md still points at the retired approval script"
 
       refute maintaining =~ "approval per package",
              "MAINTAINING.md still describes one approval per package (pre-approve-release)"
@@ -1331,11 +1334,11 @@ defmodule Mailglass.DocsContractTest do
       assert claude =~ "candidate-digest",
              "CLAUDE.md must name the protected exact candidate-digest dispatch"
 
-      assert claude =~ "required_reviewers",
-             "CLAUDE.md must still name the required_reviewers approval mechanism"
+      assert claude =~ "no manual publish approval",
+             "CLAUDE.md must record the owner decision removing the manual approval"
 
-      assert claude =~ "one approval",
-             "CLAUDE.md must state the single release approval"
+      refute claude =~ "release_approve.sh <run-id>",
+             "CLAUDE.md still points at the retired approval script"
 
       refute claude =~ "three approvals",
              "CLAUDE.md still states three approvals (one per package, pre-approve-release)"
