@@ -365,6 +365,7 @@ defmodule Mix.Tasks.Mailglass.Repo.Hygiene do
     release_please = read(repo, ".github/workflows/release-please.yml")
     publish_hex = read(repo, ".github/workflows/publish-hex.yml")
     smoke = read(repo, ".github/workflows/post-publish-smoke.yml")
+    publish_admin = job_block(publish_hex, "publish-admin")
 
     findings =
       []
@@ -375,14 +376,14 @@ defmodule Mix.Tasks.Mailglass.Repo.Hygiene do
       )
       |> require_text(publish_hex, "workflow_dispatch", "publish-hex keeps fallback dispatch")
       |> require_text(
-        publish_hex,
-        "needs: [gate-ci-green, publish-core]",
+        publish_admin,
+        "needs.publish-core.result == 'success'",
         "admin waits on core publish"
       )
       |> require_text(
-        publish_hex,
-        "needs.publish-core.result == 'skipped'",
-        "admin permits intentional core skip for single-package releases"
+        publish_admin,
+        "needs.approve-release.result == 'success'",
+        "admin waits on the release checkpoint"
       )
       |> require_text(smoke, "mailglass_inbound", "post-publish smoke checks inbound package")
 
@@ -394,6 +395,17 @@ defmodule Mix.Tasks.Mailglass.Repo.Hygiene do
       end
 
     check(:release_workflows, status, "Release workflow readiness checked.", %{findings: findings})
+  end
+
+  # The text of one top-level job in a workflow file: from its "  <job>:" line to
+  # the next two-space-indented job key (or end of file). A bare String.contains?
+  # over the whole file would be satisfied by any other job carrying the same
+  # expression.
+  defp job_block(source, job) do
+    case Regex.run(~r/^  #{Regex.escape(job)}:\n(?:(?!  [a-z][\w-]*:\n).*\n?)*/m, source) do
+      [block | _] -> block
+      nil -> ""
+    end
   end
 
   defp require_text(findings, source, text, label) do
