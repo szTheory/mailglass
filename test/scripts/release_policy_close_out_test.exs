@@ -451,6 +451,9 @@ defmodule Mailglass.Scripts.ReleasePolicyCloseOutTest do
       {"FAKE_HEX_CHECKSUM", @checksum}
     ]
 
-    System.cmd("bash", [@script | args], cd: @repo_root, env: env, stderr_to_stdout: true)
+    {output, status} =
+      System.cmd("bash", [@script | args], cd: @repo_root, env: env, stderr_to_stdout: true)
+
+    {Mailglass.TestSupport.MixLockNotice.strip(output), status}
   end
 end
