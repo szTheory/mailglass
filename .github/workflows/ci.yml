@@ -33,6 +33,13 @@ jobs:
           fetch-depth: 0
       - name: Compute changed-path gate
         id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         # `.planning/` is docs-only EXCEPT `.planning/publish/`: the package
         # allowlists are build inputs checked by the Mix Task Tests lane, so an
         # allowlist-only PR (e.g. #312) must run the matrix, not skip it.
@@ -40,6 +47,14 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # A dispatched release run must always execute the full matrix.
             echo "code=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "pull_request" ] && [ "$(bash scripts/release_pr_churn.sh)" = "true" ]; then
+            # release-please's daily PR rebuild that only moves the manifest,
+            # changelogs and `@version` literals. Pull_request events only: the
+            # merge commit (push) and any dispatch on the tag still run the full
+            # matrix, which is what `gate-ci-green` reads. See
+            # scripts/release_pr_churn.sh.
+            echo "release-please version/changelog churn only; skipping the matrix on this PR."
+            echo "code=false" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE="${{ github.event.pull_request.base.sha }}"
             HEAD="HEAD"
