@@ -12,7 +12,7 @@ usage() {
 Usage: preflight_postgres.sh
 
 Probe whether Postgres is reachable before the alias reaches a DB task.
-Reads POSTGRES_HOST (default localhost), POSTGRES_PORT (default 5432),
+Reads POSTGRES_HOST (default localhost), POSTGRES_PORT, then PGPORT (default 5432),
 POSTGRES_USER (default postgres). Exits 0 silently on success; on failure
 prints one actionable line and exits 1.
 EOF
@@ -24,7 +24,7 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
 fi
 
 HOST="${POSTGRES_HOST:-localhost}"
-PORT="${POSTGRES_PORT:-5432}"
+PORT="${POSTGRES_PORT:-${PGPORT:-5432}}"
 USER="${POSTGRES_USER:-postgres}"
 
 reachable=0
