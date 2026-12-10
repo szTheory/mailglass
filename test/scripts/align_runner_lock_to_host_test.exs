@@ -58,4 +58,14 @@ defmodule Mailglass.Scripts.AlignRunnerLockToHostTest do
     assert elem(host_build, 0) < elem(align, 0)
     assert elem(align, 0) < elem(boot, 0)
   end
+
+  test "the alignment helper comes from the workflow commit, not the release ref" do
+    workflow = File.read!(@workflow)
+    [_, journey] = String.split(workflow, "\n  published-trust-journey:\n", parts: 2)
+    [journey | _] = String.split(journey, "\n  retracted-check:\n", parts: 2)
+
+    assert journey =~ "ref: ${{ github.sha }}\n          path: workflow-src"
+    assert journey =~ "elixir workflow-src/scripts/align_runner_lock_to_host.exs"
+    refute journey =~ "elixir scripts/align_runner_lock_to_host.exs"
+  end
 end
