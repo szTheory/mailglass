@@ -1058,14 +1058,16 @@ jobs:
 
             core.info(`advisory-matrix.yml run ${amLatest.id} on ${sha}: both Core Full Suite gating legs green.`);
 
-  # The ONE human gate for a linked release. Before this job existed, each of
-  # publish-core, publish-admin and publish-inbound declared the `hex-publish`
-  # environment, and GitHub requires reviewer approval per job per environment,
-  # so a linked release stopped for three approvals (2.7.0). This job carries the
-  # environment and its `required_reviewers` rule once, after gate-ci-green and
-  # before the fan-out; every publish job needs its success. It holds no
-  # credential and runs no code from the tree. Approve it in the run page or with
-  # `scripts/release_approve.sh <run-id>`.
+  # Automated release-authorization checkpoint for a linked release. It used to
+  # carry the `hex-publish` environment and its `required_reviewers` rule (one
+  # manual approval per run). The owner removed that manual approval on
+  # 2026-12-10 (deliberate policy change). Authorization is now fully automated
+  # and unchanged in strength: the protected repository-admin workflow_dispatch,
+  # the exact candidate digest, the ledger status checks, ensure-live-ci-runs and
+  # gate-ci-green, and the immutable tag SHA. The job keeps its name because the
+  # publish `needs` chains and scripts/verify_published_release.sh key on it. It
+  # binds no GitHub environment, holds no credential, and runs no code from the
+  # tree.
   approve-release:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1076,15 +1078,14 @@ jobs:
       needs.prepublish-summary.outputs.authorized == 'true' &&
       github.event.inputs.candidate_digest == needs.prepublish-summary.outputs.candidate_digest &&
       github.event.inputs.package == 'all'
-    environment: hex-publish
     steps:
-      - name: Record the approved release
+      - name: Record the authorized release
         env:
           TAG_SHA: ${{ needs.prepublish-summary.outputs.tag_sha }}
           CANDIDATE_DIGEST: ${{ needs.prepublish-summary.outputs.candidate_digest }}
         run: |
           {
-            echo "### Release approved"
+            echo "### Release authorized (automated; no manual approval)"
             echo
             echo "- tag SHA: \`${TAG_SHA}\`"
             echo "- candidate digest: \`${CANDIDATE_DIGEST}\`"
@@ -1095,8 +1096,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [approve-release, gate-ci-green, prepublish-summary]
-    # No `environment:` here: approve-release is the single human gate, and
-    # HEX_API_KEY is a repository secret bound to the publish step only.
+    # No `environment:` here: there is no manual approval (owner decision
+    # 2026-12-10), and HEX_API_KEY is a repository secret bound to the publish
+    # step only.
     if: |
       github.event_name == 'workflow_dispatch' &&
       github.event.inputs.dry_run != 'true' &&

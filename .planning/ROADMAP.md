@@ -86,6 +86,6 @@ Named debt from the v2.11 audit. None blocks anything; each needs an owner call 
 - **Phase 185 deferred items 5 to 7:** owner-review findings no comment asked to change (copy nits, 375 px clipping, missing Flow states, `pw-*` seed addresses, `lib` edits needing owner OK), Full detail heading order, flaky Storybook theme test. Detail: `milestones/v2.11-phases/185-*/deferred-items.md`.
 - **Owner actions:** upload `brandbook/v2/social-card-1280x640.png` as the repository social preview (`SOCIAL-UPLOAD-CHECKLIST.md`); record the USPTO/TMview/WIPO register pass or an override before any announcement or TM symbol (record expires 2027-05-12).
 - **Unobserved by design:** favicon in real Safari tab chrome; live hex.pm/HexDocs rendering of an unpublished candidate.
-- **Release:** proposal PR #325 pre-dates #337 and #338; nothing from v2.11 is published. Publishing needs the release steps and the `hex-publish` approval.
+- **Release:** proposal PR #325 pre-dates #337 and #338; nothing from v2.11 is published. Publishing needs the release steps.
 - **Phase 184:** retired. Receipts and modified tracked files remain uncommitted owner state in the maintainer checkout; do not resume any 184 route.
 - **Insight work (INSIGHT-01..03):** next-retry time, provider reason text and per-mailer rollups remain a later milestone's scope.

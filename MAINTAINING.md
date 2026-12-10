@@ -668,17 +668,19 @@ usage, Hex/HexDocs checks, branch-protection result, and 60-minute outcome.
    and release-please skips the cut, recover with a tiny follow-up commit that
    carries a `Release-As: <intended-version>` footer. Do not hand-edit
    `.release-please-manifest.json` to force the version.
-3. **Monitor the publish fan-out — gated by one `required_reviewers` approval.**
-   The `hex-publish` environment and its `required_reviewers` rule sit on one
-   job, `approve-release`, which runs after `gate-ci-green` and before the
-   core → admin → inbound fan-out. The release stops once for one human
-   approval; every publish job needs `approve-release` to succeed. (Before
-   this, each publish job carried the environment, and a linked release
-   stopped three times.) "Hands-free" describes everything up to that gate,
-   not past it: nothing publishes to Hex without a human approving. Approve
-   in the run page, or from a terminal with
-   `scripts/release_approve.sh <run-id>`, which checks that you are an
-   allowed reviewer and asks for confirmation before it approves.
+3. **Monitor the publish fan-out — no manual approval.**
+   Owner decision, 2026-12-10 (deliberate policy change): the `hex-publish`
+   environment's `required_reviewers` approval and `scripts/release_approve.sh`
+   are retired; no human click stands between the CI gate and Hex. The
+   `approve-release` job remains only as an automated, environment-free
+   authorization checkpoint that every publish job needs. Authorization still
+   rests on automated controls, none of which were loosened: the protected
+   repository-admin `workflow_dispatch` bound to the exact candidate digest, the
+   `.planning/release-target.json` ledger status checks, `ensure-live-ci-runs`
+   and `gate-ci-green`, the immutable tag SHA, and per-package idempotency.
+   The runbook is: authorize PR merged, protected dispatch of
+   `release-please.yml`, protected dispatch of `publish-hex.yml`, verify,
+   close-out.
    Review the pre-publish summary in the workflow run page (rendered by the
    `prepublish-summary` job per D-15) after `gate-ci-green` passes and the
    publish jobs fan out. Verify the file count, total size, CHANGELOG excerpt,
@@ -723,7 +725,7 @@ usage, Hex/HexDocs checks, branch-protection result, and 60-minute outcome.
        reflexively is a gate that has been removed without anyone recording it.
    - **Fallback path:** If the Release Please tag/release exists but `publish-hex` did not fan out, dispatch `.github/workflows/publish-hex.yml` manually (with `package=all`, `dry_run=false`, and `core_full_suite_gate_skip_reason="n/a"` — that input is required on every dispatch, and `n/a` is the right answer when you are not overriding anything). **Do not dispatch from `main`**. Always use the reviewed release tag for the package being recovered so the publish run is pinned to the exact commit Release Please tagged. For an inbound-only `mailglass_inbound-v1.0.0` publish or recovery, dispatch `package=mailglass_inbound` pinned to the `mailglass_inbound-v1.0.0` tag; the fan-out skips `publish-core` and does NOT trigger `publish-admin`, so no `mailglass`/`mailglass_admin` release is forced. The `publish-inbound`/`publish-admin` success/skipped gating is a security control — do not loosen it.
 4. **Within 60 minutes of publish: smoke-install in a fresh Phoenix app.**
-   Set a literal timer when approving the deployment.
+   Set a literal timer when you dispatch the live publish.
    Run:
 
        mix archive.install hex phx_new --force

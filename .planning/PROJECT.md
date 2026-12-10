@@ -10,7 +10,7 @@ It is shipped as three sibling Hex packages: `mailglass` (core), `mailglass_admi
 
 ## Current State
 
-**v2.11 Brand v2.0 Adoption shipped and archived 2026-12-02** on `main` (through #331, #335, #337 and #338; audit `passed_with_debt`, 27/27 requirements). Nothing from v2.11 is published to Hex; the release proposal (#325) pre-dates the last two merges and publishing needs the release steps and the `hex-publish` approval. No milestone is active. The trademark caution record still blocks any announcement or TM claim until the owner records the register pass. See `.planning/STATE.md` and `.planning/milestones/v2.11-MILESTONE-AUDIT.md` for the named debt.
+**v2.11 Brand v2.0 Adoption shipped and archived 2026-12-02** on `main` (through #331, #335, #337 and #338; audit `passed_with_debt`, 27/27 requirements). Nothing from v2.11 is published to Hex; the release proposal (#325) pre-dates the last two merges and publishing needs the release steps (the manual `hex-publish` approval was retired by owner decision 2026-12-10). No milestone is active. The trademark caution record still blocks any announcement or TM claim until the owner records the register pass. See `.planning/STATE.md` and `.planning/milestones/v2.11-MILESTONE-AUDIT.md` for the named debt.
 
 The core value remains **email you can see, audit, and trust before it ships**. v2.11 aligned the repository's identity and adopter-facing surfaces with the pinned brand book without changing Mailglass's transactional-email focus. Next: `$gsd-new-milestone` with an owner-approved scope.
 

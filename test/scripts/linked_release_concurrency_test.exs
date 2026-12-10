@@ -100,9 +100,9 @@ defmodule Mailglass.Scripts.LinkedReleaseConcurrencyTest do
     refute gate =~ "createWorkflowDispatch"
   end
 
-  test "one approve-release job carries the protected environment for the whole fan-out" do
+  test "the fan-out has no manual approval: no environment anywhere, credential only in publish steps" do
     source = File.read!(@publish_path)
-    assert single_release_approval?(source)
+    assert no_manual_approval?(source)
 
     approve = extract_job!(source, "approve-release")
     assert approve =~ "needs: [gate-ci-green, prepublish-summary]"
@@ -120,39 +120,45 @@ defmodule Mailglass.Scripts.LinkedReleaseConcurrencyTest do
       assert job =~ "HEX_API_KEY: ${{ secrets.HEX_API_KEY }}"
     end)
 
-    # Negative controls: three per-job gates (the 2.7.0 shape), a publish job that
-    # can run without the approval, and a removed gate all fail.
+    # HEX_API_KEY appears in exactly the three publish steps.
+    assert length(Regex.scan(~r/secrets\.HEX_API_KEY/, source)) == 3
+
+    # Mutation controls: re-adding the environment on any job, or dropping the
+    # checkpoint from a publish job's needs, fails the contract.
+    refute no_manual_approval?(
+             String.replace(
+               source,
+               "  approve-release:\n",
+               "  approve-release:\n    environment: hex-publish\n"
+             )
+           )
+
     per_job_gates =
       Enum.reduce(["publish-core", "publish-admin", "publish-inbound"], source, fn job, acc ->
         String.replace(acc, "  #{job}:\n", "  #{job}:\n    environment: hex-publish\n")
       end)
 
-    refute single_release_approval?(per_job_gates)
+    refute no_manual_approval?(per_job_gates)
 
-    refute single_release_approval?(
+    refute no_manual_approval?(
              String.replace(
                source,
                "needs: [approve-release, gate-ci-green, prepublish-summary]\n",
                "needs: [gate-ci-green, prepublish-summary]\n"
              )
            )
-
-    refute single_release_approval?(String.replace(source, "    environment: hex-publish\n", ""))
   end
 
-  # Exactly one job declares the hex-publish environment, it is approve-release,
-  # and every publish job both needs it and requires its success.
-  defp single_release_approval?(source) do
-    environments = Regex.scan(~r/^    environment: (\S+)$/m, source, capture: :all_but_first)
-
-    environments == [["hex-publish"]] and
-      extract_job!(source, "approve-release") =~ "    environment: hex-publish\n" and
+  # No job declares any environment (owner decision 2026-12-10), and every
+  # publish job still needs the automated approve-release checkpoint's success.
+  defp no_manual_approval?(source) do
+    not (source =~ ~r/^\s+environment:/m) and
+      not (source =~ "hex-publish" and source =~ ~r/^\s+environment:\s*hex-publish/m) and
       Enum.all?(@packages, fn package ->
         job = extract_publish_job!(source, package)
 
         job =~ ~r/^    needs: \[approve-release, /m and
-          job =~ "needs.approve-release.result == 'success'" and
-          not (job =~ ~r/^    environment:/m)
+          job =~ "needs.approve-release.result == 'success'"
       end)
   end
 

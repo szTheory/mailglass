@@ -289,7 +289,8 @@ defmodule Mailglass.Scripts.ReleasePolicyContractTest do
     refute release =~ "to_entries[]"
 
     assert publish =~ "release:\n    types: [published]"
-    assert publish =~ "environment: hex-publish"
+    # Owner decision 2026-12-10: no manual publish approval, so no environment.
+    refute publish =~ ~r/^\s+environment:/m
     assert publish =~ "HEX_API_KEY: ${{ secrets.HEX_API_KEY }}"
     assert publish =~ "mix hex.publish"
     assert release =~ "googleapis/release-please-action@"
@@ -585,10 +586,12 @@ defmodule Mailglass.Scripts.ReleasePolicyContractTest do
       assert block =~ "HEX_API_KEY: ${{ secrets.HEX_API_KEY }}"
     end
 
-    # The single human gate is itself unreachable on a dry run.
+    # The automated checkpoint is itself unreachable on a dry run and binds no
+    # environment (no manual approval, owner decision 2026-12-10).
     approve = extract_job!(publish, "approve-release")
     assert approve =~ "github.event.inputs.dry_run != 'true'"
-    assert approve =~ "environment: hex-publish"
+    refute approve =~ "environment:"
+    refute approve =~ "HEX_API_KEY"
 
     prepublish = extract_job!(publish, "prepublish-summary")
     refute prepublish =~ "environment: hex-publish"
