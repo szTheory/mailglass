@@ -340,11 +340,14 @@ defmodule Mailglass.Scripts.VerifyPublishedReleaseTest do
       |> valid_env()
       |> Map.merge(Map.new(overrides, fn {key, value} -> {env_name(key), value} end))
 
-    System.cmd("bash", [@script, context.target_path],
-      cd: @repo_root,
-      env: Map.to_list(env),
-      stderr_to_stdout: true
-    )
+    {output, status} =
+      System.cmd("bash", [@script, context.target_path],
+        cd: @repo_root,
+        env: Map.to_list(env),
+        stderr_to_stdout: true
+      )
+
+    {Mailglass.TestSupport.MixLockNotice.strip(output), status}
   end
 
   defp valid_env(context) do

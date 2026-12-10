@@ -643,15 +643,13 @@ defmodule Mailglass.Scripts.ReleasePolicyTest do
   # ANSI reset Mix prefixes it with) so the assertions describe the CLI's own
   # output rather than Mix's chatter. Nothing else is filtered: the CLI's stdout
   # and stderr both still reach every assertion verbatim.
-  @mix_build_lock_notice ~r/^(?:\e\[[0-9;]*m)*Waiting for lock on the build directory[^\n]*\n/m
-
   defp run_cli(arguments) do
     {output, status} = raw_run_cli(arguments)
     {strip_mix_build_lock_notice(output), status}
   end
 
   defp strip_mix_build_lock_notice(output) do
-    String.replace(output, @mix_build_lock_notice, "")
+    Mailglass.TestSupport.MixLockNotice.strip(output)
   end
 
   defp raw_run_cli(arguments) do

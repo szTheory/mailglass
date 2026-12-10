@@ -174,11 +174,14 @@ defmodule Mailglass.Scripts.ReleaseAuthorizeTest do
       }
       |> Map.merge(overrides)
 
-    System.cmd("bash", [Path.join(ctx.root, "scripts/release_authorize.sh") | args],
-      cd: ctx.root,
-      env: Map.to_list(env),
-      stderr_to_stdout: true
-    )
+    {output, status} =
+      System.cmd("bash", [Path.join(ctx.root, "scripts/release_authorize.sh") | args],
+        cd: ctx.root,
+        env: Map.to_list(env),
+        stderr_to_stdout: true
+      )
+
+    {Mailglass.TestSupport.MixLockNotice.strip(output), status}
   end
 
   defp install!(path, body) do
