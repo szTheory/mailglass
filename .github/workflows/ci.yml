@@ -271,6 +271,20 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-${{ hashFiles('**/mix.lock') }}
           restore-keys: |
             mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-
+      - name: Cache compiled build
+        # Compiled _build (restore-keys fallback gives an incremental compile on
+        # source changes). Per-job key namespace: never shared with
+        # compile_no_optional_deps (which has no build cache) or the trust lanes.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            _build
+            mailglass_inbound/_build
+            reference/demo_app/_build
+          key: mix-build-support_contract_core-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('lib/**', 'credo_checks/**', 'dev/**', 'test/support/**', 'mix.exs', 'config/**', 'mailglass_inbound/lib/**', 'mailglass_inbound/dev/**', 'mailglass_inbound/test/support/**', 'mailglass_inbound/mix.exs', 'mailglass_inbound/config/**', 'reference/demo_app/lib/**', 'reference/demo_app/dev/**', 'reference/demo_app/test/support/**', 'reference/demo_app/mix.exs', 'reference/demo_app/config/**') }}
+          restore-keys: |
+            mix-build-support_contract_core-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-
+            mix-build-support_contract_core-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-
       - name: Install core deps
         run: bash "$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh" mix deps.get --check-locked
       - name: Install inbound deps
@@ -356,6 +370,18 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-${{ hashFiles('**/mix.lock') }}
           restore-keys: |
             mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-
+      - name: Cache compiled build
+        # Compiled _build (restore-keys fallback gives an incremental compile on
+        # source changes). Per-job key namespace: never shared with
+        # compile_no_optional_deps (which has no build cache) or the trust lanes.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            _build
+          key: mix-build-mix_task_tests-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('lib/**', 'credo_checks/**', 'dev/**', 'test/support/**', 'mix.exs', 'config/**') }}
+          restore-keys: |
+            mix-build-mix_task_tests-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-
+            mix-build-mix_task_tests-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-
       - name: Install deps
         run: mix deps.get
       - name: Wait for postgres + create test DB
@@ -436,6 +462,21 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-${{ hashFiles('**/mix.lock') }}
           restore-keys: |
             mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-
+      - name: Cache compiled build
+        # Compiled _build (restore-keys fallback gives an incremental compile on
+        # source changes). Per-job key namespace: never shared with
+        # compile_no_optional_deps (which has no build cache) or the trust lanes.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            _build
+            mailglass_inbound/_build
+            reference/host_app/_build
+            reference/demo_app/_build
+          key: mix-build-core_deterministic_suite-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('lib/**', 'credo_checks/**', 'dev/**', 'test/support/**', 'mix.exs', 'config/**', 'mailglass_inbound/lib/**', 'mailglass_inbound/dev/**', 'mailglass_inbound/test/support/**', 'mailglass_inbound/mix.exs', 'mailglass_inbound/config/**', 'reference/host_app/lib/**', 'reference/host_app/dev/**', 'reference/host_app/test/support/**', 'reference/host_app/mix.exs', 'reference/host_app/config/**', 'reference/demo_app/lib/**', 'reference/demo_app/dev/**', 'reference/demo_app/test/support/**', 'reference/demo_app/mix.exs', 'reference/demo_app/config/**') }}
+          restore-keys: |
+            mix-build-core_deterministic_suite-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-
+            mix-build-core_deterministic_suite-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-
       - name: Install core deps
         run: bash "$GITHUB_WORKSPACE/scripts/ci_lock_annotate.sh" mix deps.get --check-locked
       - name: Install inbound deps
@@ -527,6 +568,19 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-${{ hashFiles('**/mix.lock') }}
           restore-keys: |
             mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-
+      - name: Cache compiled build
+        # Compiled _build (restore-keys fallback gives an incremental compile on
+        # source changes). Per-job key namespace: never shared with
+        # compile_no_optional_deps (which has no build cache) or the trust lanes.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            _build
+            mailglass_inbound/_build
+          key: mix-build-inbound_test-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('lib/**', 'credo_checks/**', 'dev/**', 'test/support/**', 'mix.exs', 'config/**', 'mailglass_inbound/lib/**', 'mailglass_inbound/dev/**', 'mailglass_inbound/test/support/**', 'mailglass_inbound/mix.exs', 'mailglass_inbound/config/**') }}
+          restore-keys: |
+            mix-build-inbound_test-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-
+            mix-build-inbound_test-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-
       - name: Install core deps
         run: mix deps.get
       - name: Install inbound deps
@@ -940,6 +994,19 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-${{ hashFiles('**/mix.lock') }}
           restore-keys: |
             mix-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV || 'dev' }}-
+      - name: Cache compiled build
+        # Compiled _build (restore-keys fallback gives an incremental compile on
+        # source changes). Per-job key namespace: never shared with
+        # compile_no_optional_deps (which has no build cache) or the trust lanes.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            _build
+            mailglass_admin/_build
+          key: mix-build-support_contract_admin-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-${{ hashFiles('lib/**', 'credo_checks/**', 'dev/**', 'test/support/**', 'mix.exs', 'config/**', 'mailglass_admin/lib/**', 'mailglass_admin/dev/**', 'mailglass_admin/test/support/**', 'mailglass_admin/mix.exs', 'mailglass_admin/config/**', 'reference/persona_spec/**') }}
+          restore-keys: |
+            mix-build-support_contract_admin-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-${{ hashFiles('**/mix.lock') }}-
+            mix-build-support_contract_admin-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ env.MIX_ENV }}-
       - name: Install core deps
         run: mix deps.get
       - name: Install admin deps
