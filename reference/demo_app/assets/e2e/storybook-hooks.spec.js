@@ -313,9 +313,9 @@ test.describe("Phase174 hooks", () => {
     const storybookVersion = mixVersion(path.resolve(__dirname, "../../mix.lock"), "phoenix_storybook");
     const demoPlaywright = npmVersion(path.resolve(__dirname, "../package-lock.json"), "playwright");
     const adminPlaywright = npmVersion(path.resolve(__dirname, "../../../../mailglass_admin/package-lock.json"), "playwright");
-    expect(demoLiveView).toBe("1.1.35");
+    expect(demoLiveView).toBe("1.2.16");
     expect(adminLiveView).toBe("1.2.16");
-    expect(storybookVersion).toBe("1.2.0");
+    expect(storybookVersion).toBe("1.5.0");
 
     const demoCases = [];
     await loginTo(page, "/ops/mail?tenant_id=northstar&view=deliveries&provider=postmark&window_hours=168");
