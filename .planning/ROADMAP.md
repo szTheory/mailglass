@@ -55,7 +55,7 @@
 - [x] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide (completed 2026-12-11)
 - [x] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict (completed 2026-12-11)
 - [x] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - NO-GO, cut: decision record only; PREF-02/03 moved to Future Requirements (completed 2026-12-11)
-- [ ] **Phase 191: Close-Out** - JTBD docs refreshed, SEED-008 stale claims corrected, release ledger returned to `inactive`
+- [x] **Phase 191: Close-Out** - JTBD docs refreshed, SEED-008 stale claims corrected, release ledger returned to `inactive` (completed 2026-12-11)
 
 ### Phase Details
 
@@ -138,7 +138,8 @@ Plans:
   1. `guides/jobs.md` and `.planning/research/JTBD-COVERAGE.md` describe the absence signal as a job and name what is built and what is deferred.
   2. SEED-008 no longer claims that `delivered_at` is missing from the projection or that Swoosh's client can make the preflight GET.
   3. After the release is published, the close-out PR returns `.planning/release-target.json` to `inactive` and advances the published baseline of record.
-**Plans**: TBD
+**Plans**: 1/1 plans complete
+- [x] 191-01-PLAN.md
 
 ### Progress
 
@@ -149,7 +150,7 @@ Plans:
 | 188. Telemetry, Mix Task and Alerting Recipe | 3/3 | Complete    | 2026-12-11 |
 | 189. Admin Absence Surface | 5/5 | Complete    | 2026-12-11 |
 | 190. Sender-Domain Preflight (gated) | 1/1 | Complete    | 2026-12-11 |
-| 191. Close-Out | 0/TBD | Not started | - |
+| 191. Close-Out | 1/1 | Complete    | 2026-12-11 |
 
 ### Archived milestones
 
