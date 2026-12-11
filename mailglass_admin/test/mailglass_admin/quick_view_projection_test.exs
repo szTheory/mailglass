@@ -426,7 +426,7 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   end
 
   @health_overview_keys ~w(issues activity states deliveries_path inbound_path window_copy
-                           window_description observed_at)a
+                           window_description observed_at absence absence_queued)a
 
   @health_issue_testids ~w(
     operator-health-deliveries-failed
@@ -455,6 +455,8 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
     html = render_component(&HealthOverview.overview/1, assigns)
     assert html =~ ~s(data-testid="operator-health-layout")
     assert html =~ "No issues found"
+    assert scenario.absence.verdict == :confirmed_flowing
+    assert scenario.absence_queued == %{count: 0, lookback_hours: 720}
 
     for issue <- scenario.issues do
       assert html =~ ~s(data-testid="#{issue.testid}"), "#{issue.testid} row"
@@ -524,14 +526,15 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
   test "Phase 177 retained Health scenarios render their defining states through production markup" do
     # {scenario, markup that must appear, markup that must not appear}
     table = [
-      {:helios_empty, ["No mail activity in this period"], ["<ul", "Needs attention"]},
+      {:helios_empty, ["No mail activity in this period"],
+       ["<ul", "Needs attention", "No issues found"]},
       {:stale,
        [
          "Not refreshed",
          "Needs attention",
          ~r/Webhook processing wasn(&#39;|')t refreshed/,
          "Showing results from"
-       ], []},
+       ], ["No issues found"]},
       {:unavailable,
        [
          "Health check incomplete",
@@ -539,13 +542,15 @@ defmodule MailglassAdmin.QuickViewProjectionTest do
          "Inbound activity unavailable"
        ], ["No issues found"]},
       {:fjordline_long_unicode, ["48213907", "1204388", "Provider reports that match no email"],
-       []}
+       ["No issues found"]}
     ]
 
     for {id, needles, absent} <- table do
       scenario = QuickViewScenarios.health_overview(id)
       assert scenario.proof_boundary == "story-render-only"
       assert scenario.scenario_id == "health-overview-" <> String.replace("#{id}", "_", "-")
+      assert scenario.absence == nil
+      assert scenario.absence_queued == nil
 
       html =
         render_component(&HealthOverview.overview/1, Map.take(scenario, @health_overview_keys))

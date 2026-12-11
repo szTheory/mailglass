@@ -4791,11 +4791,18 @@ defmodule MailglassAdmin.OperatorLiveTest do
       refute href =~ "search="
     end
 
+    # The all-clear is withheld until a delivery-absence verdict is loaded.
     test "active mail with no recorded problems has a bounded all-clear", %{conn: conn} do
       insert_delivery!(last_event_type: :delivered)
       {:ok, view, _html} = live(operator_conn(conn), operator_path(%{"tenant_id" => @tenant_id}))
-      assert has_element?(view, "[data-testid='operator-health-status']", "No issues found")
-      assert has_element?(view, "[data-testid='operator-health-status']", "in this period")
+
+      assert has_element?(
+               view,
+               "[data-testid='operator-health-status']",
+               "No failed emails recorded"
+             )
+
+      refute has_element?(view, "[data-testid='operator-health-status']", "No issues found")
       refute has_element?(view, "[data-testid='operator-overview-health-failures']")
       refute render(view) =~ "Email delivery is healthy"
     end
@@ -4938,6 +4945,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
              "failures drill-through link must preserve tenant_id, got: #{inspect(href)}"
     end
 
+    # The all-clear is withheld until a delivery-absence verdict is loaded.
     test "Health does not read routine suppression or replay/reconciliation history", %{
       conn: conn
     } do
@@ -4949,7 +4957,8 @@ defmodule MailglassAdmin.OperatorLiveTest do
           do: OperatorFixtures.arm_reader_fault!("operator-1", operation, :unexpected)
 
       html = render_click(view, "retry_health")
-      assert html =~ "No issues found"
+      assert html =~ "No failed emails recorded"
+      refute html =~ "No issues found"
       refute html =~ "Additional records"
       refute html =~ "Active suppression records"
       refute html =~ "Replay history"
