@@ -2,13 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v2.12
 milestone_name: Delivery-Absence Signal
+current_phase: 186
+current_phase_name: Read-Model Core and Truth Fixes
 status: planning
-last_updated: "2026-12-11T03:30:00.000Z"
+stopped_at: "Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete"
+last_updated: "2026-12-11T04:33:57.174Z"
 last_activity: 2026-12-10
+last_activity_desc: v2.12 roadmap created (6 phases, 22/22 requirements mapped)
+state_head: 55f38e42a16451536207fa51fe5613d339649309
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -26,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 
 ## Current Position
 
-Phase: 186 of 191 (Read-Model Core and Truth Fixes) — not started
+Phase: 186 (Read-Model Core and Truth Fixes) — READY TO EXECUTE
 Plan: —
 Status: Roadmap created, ready to plan Phase 186
 Last activity: 2026-12-10 — v2.12 roadmap created (6 phases, 22/22 requirements mapped)

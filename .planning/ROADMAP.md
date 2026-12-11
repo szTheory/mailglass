@@ -71,8 +71,11 @@
   5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
 **Plans:** 4 plans
 Plans:
+**Wave 1**
 - [ ] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export
 - [ ] 186-02-PLAN.md — `dispatched_at` operator projection and mutation-proven mail-client defense tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 186-03-PLAN.md — isolation, no-writes and schema-prefix contract tests; Outbound moduledoc truth fix
 - [ ] 186-04-PLAN.md — EXPLAIN gate at 1M rows and recorded V07 decision
 
