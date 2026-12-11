@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v2.12
 milestone_name: Delivery-Absence Signal
 status: planning
-last_updated: "2026-12-11T03:15:34.215Z"
+last_updated: "2026-12-11T03:30:00.000Z"
 last_activity: 2026-12-10
 progress:
-  total_phases: 0
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,28 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Email you can see, audit, and trust before it ships.
-**Current focus:** v2.12 Delivery-Absence Signal — defining requirements.
+**Current focus:** v2.12 Delivery-Absence Signal — roadmap created (Phases 186-191); next is planning Phase 186.
 
 > The accumulated v2.7-era context below is historical. The v2.10 audit found no blockers; its non-blocking tech debt and nine newly acknowledged deferred records remain disclosed in this state file.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 186 of 191 (Read-Model Core and Truth Fixes) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-10 — Milestone v2.12 started
+Status: Roadmap created, ready to plan Phase 186
+Last activity: 2026-12-10 — v2.12 roadmap created (6 phases, 22/22 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/6 phases)
+
+## v2.12 Roadmap Shape
+
+- **Goal:** an operator or host can tell when delivery confirmation has stopped arriving for a tenant, and the verdict never reads as healthy when it is not. One pure read model, `Mailglass.Operator.DeliveryAbsence`, feeds every surface.
+- **Phases:** 186 Read-model core and truth fixes (ABSM-01..05, TRUTH-01, TRUTH-02) → 187 Verdict semantics and baseline (ABSV-01..05; research flagged) → 188 Telemetry, mix task, alerting recipe (ABSS-01, ABSS-02, ABSS-05) → 189 Admin absence surface (ABSS-03, ABSS-04; UI) → 190 Sender-domain preflight (PREF-01..03; gated, cuttable, research flagged) → 191 Close-out (CLOSE-01, TRUTH-03).
+- **Stop line:** no alert sender, shipped scheduler, retry/dedup/ack/snooze/history state, new tables, new `mailglass_events` rows for absence, `:delivered` status, or auto-changes to stuck deliveries.
+- **Gates:** Phase 187 needs `/gsd-research-phase` (thresholds, per-provider delivered-event availability). Phase 190 starts with a PREF-01 go/no-go and needs research; on no-go it closes with the decision record and PREF-02/03 move to Future Requirements. The V07 index ships only if Phase 186's EXPLAIN evidence at about 1M deliveries per tenant demands it.
+- **Owner confirm:** Phase 190 deliberately replaces SEED-008's boot-time refusal with an explicit mix task that fails open.
+- **Expectation to set:** a tenant with no webhooks wired yields `:unconfirmable` (exit 2), not `:stalled`; wiring webhooks converts it into a stall verdict.
+- **Verification:** D-52 zero human UAT. Commit kinds: core/admin `lib` is `feat`/`fix`; planning and docs are `docs:`/`chore:`. Do not hand-edit `release-target.json` outside the close-out PR.
 
 
 ## v2.11 Roadmap Shape (historical; shipped and archived 2026-12-02)

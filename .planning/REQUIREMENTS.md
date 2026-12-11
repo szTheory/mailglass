@@ -72,16 +72,36 @@
 
 ## Traceability
 
-Filled by the roadmapper.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| ABSM-01 | Phase 186 | Pending |
+| ABSM-02 | Phase 186 | Pending |
+| ABSM-03 | Phase 186 | Pending |
+| ABSM-04 | Phase 186 | Pending |
+| ABSM-05 | Phase 186 | Pending |
+| TRUTH-01 | Phase 186 | Pending |
+| TRUTH-02 | Phase 186 | Pending |
+| ABSV-01 | Phase 187 | Pending |
+| ABSV-02 | Phase 187 | Pending |
+| ABSV-03 | Phase 187 | Pending |
+| ABSV-04 | Phase 187 | Pending |
+| ABSV-05 | Phase 187 | Pending |
+| ABSS-01 | Phase 188 | Pending |
+| ABSS-02 | Phase 188 | Pending |
+| ABSS-05 | Phase 188 | Pending |
+| ABSS-03 | Phase 189 | Pending |
+| ABSS-04 | Phase 189 | Pending |
+| PREF-01 | Phase 190 | Pending |
+| PREF-02 | Phase 190 | Pending (gated on PREF-01 go) |
+| PREF-03 | Phase 190 | Pending (gated on PREF-01 go) |
+| TRUTH-03 | Phase 191 | Pending |
+| CLOSE-01 | Phase 191 | Pending |
 
 **Coverage:**
 - v2.12 requirements: 22 total
-- Mapped to phases: 0
-- Unmapped: 22 ⚠️
+- Mapped to phases: 22
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-10*
-*Last updated: 2026-12-10 after initial definition*
+*Last updated: 2026-12-10 after roadmap creation (traceability filled, Phases 186-191)*
