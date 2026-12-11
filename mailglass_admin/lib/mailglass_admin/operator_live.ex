@@ -1011,7 +1011,29 @@ defmodule MailglassAdmin.OperatorLive do
                         errors={@filter_errors}
                       />
                     </div>
+                    <input type="hidden" name="filters[absence]" value={@filter_params["absence"]} />
                   </.form>
+
+                  <div
+                    :if={@filter_params["absence"] in ["awaiting_report", "not_handed_off"]}
+                    data-testid="filters-absence-chip"
+                    class="mt-sm flex flex-wrap items-center gap-sm text-label text-secondary"
+                  >
+                    <span>{absence_chip_text(@filter_params["absence"])}</span>
+                    <.link
+                      patch={
+                        build_path_with_view(
+                          @base_path,
+                          Map.put(@filter_params, "absence", ""),
+                          @dark_chrome
+                        )
+                      }
+                      data-testid="filters-absence-remove"
+                      class="mg-focus-ring inline-flex min-h-11 items-center rounded-field px-sm underline"
+                    >
+                      Remove
+                    </.link>
+                  </div>
 
                   <%!-- Outside the collapsible panel so the label stays visible when the mobile
                       panel is closed. Not live-announced: the invalid field already is (D-12/D-13).
@@ -1314,6 +1336,9 @@ defmodule MailglassAdmin.OperatorLive do
       window -> window != Integer.to_string(@default_window_hours)
     end
   end
+
+  defp absence_chip_text("awaiting_report"), do: "Sent, no delivery report yet"
+  defp absence_chip_text("not_handed_off"), do: "Queued, not handed to the provider"
 
   # One label per filter the URL carried invalid, so fallback results are never unlabelled.
   defp url_invalid_notes(filter_errors) do
