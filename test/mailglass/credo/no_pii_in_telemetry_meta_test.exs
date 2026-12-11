@@ -68,6 +68,33 @@ defmodule Mailglass.Credo.NoPiiInTelemetryMetaTest do
     assert run_check(source) == []
   end
 
+  test "does not flag the absence event's verdict and reason keys" do
+    source = """
+    defmodule Demo do
+      def run do
+        :telemetry.execute([:mailglass, :delivery, :absence, :stop], %{duration: 1}, %{tenant_id: "t-1", verdict: :silent, reason: :zero_days_exceed_envelope})
+      end
+    end
+    """
+
+    assert run_check(source) == []
+  end
+
+  test "still flags recipient placed next to verdict and reason" do
+    source = """
+    defmodule Demo do
+      def run do
+        :telemetry.execute([:mailglass, :delivery, :absence, :stop], %{duration: 1}, %{tenant_id: "t-1", verdict: :silent, reason: :zero_days_exceed_envelope, recipient: "a@example.com"})
+      end
+    end
+    """
+
+    issues = run_check(source)
+
+    assert length(issues) == 1
+    assert String.contains?(hd(issues).message, ":recipient")
+  end
+
   test "does not flag dynamic map construction" do
     source = """
     defmodule Demo do

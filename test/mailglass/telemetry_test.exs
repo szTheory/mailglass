@@ -18,7 +18,7 @@ defmodule Mailglass.TelemetryTest do
   # subset check so the whitelist continues to guard real metadata keys.
 
   @whitelisted_keys ~w(tenant_id mailable provider stream status message_id delivery_id event_id
-                       latency_ms recipient_count bytes retry_count)a
+                       latency_ms recipient_count bytes retry_count verdict reason)a
 
   @telemetry_infrastructure_keys [:telemetry_span_context]
 
