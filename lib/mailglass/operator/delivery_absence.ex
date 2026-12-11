@@ -13,14 +13,38 @@ defmodule Mailglass.Operator.DeliveryAbsence do
       lookback is at most 720 hours; older rows are out of the finding by
       contract.
 
-  The result is a plain map of counts, timestamps and delivery ids. It carries
-  no verdict and no recipient, subject or metadata. Database errors and
-  timeouts raise; they are never turned into an empty result.
+  `read_tenant/1` returns a plain map of counts, timestamps and delivery ids. It
+  carries no verdict and no recipient, subject or metadata. `verdict/2` carries
+  the verdict.
+
+  ## Verdicts
+
+  `verdict/2` returns one verdict per tenant from a closed set, with a closed
+  reason for each:
+
+  | Verdict | Reasons |
+  |---|---|
+  | `:confirmed_flowing` | `:confirmations_current` |
+  | `:quiet` | `:no_recent_dispatch`, `:no_recent_confirmation`, `:too_few_unconfirmed_to_judge` |
+  | `:stalled` | `:unconfirmed_share_high`, `:confirmations_stopped` |
+  | `:silent` | `:zero_days_exceed_envelope` |
+  | `:unconfirmable` | `:no_delivered_in_horizon` |
+  | `:insufficient_data` | `:below_dispatch_floor`, `:below_active_days_floor`, `:history_too_short` |
+  | `:unavailable` | `:read_failed` |
+
+  Only `:confirmed_flowing` is positive. `:quiet` and every other verdict are
+  non-positive and must never be rendered as healthy.
+
+  Read functions raise on database errors and timeouts; they are never turned
+  into an empty result. `verdict/2` is the single place that turns a read
+  failure into `:unavailable`. Thresholds are function options of `verdict/2`,
+  not application config.
   """
 
   import Ecto.Query
 
   alias Mailglass.Clock
+  alias Mailglass.Operator.DeliveryAbsence.Verdict
   alias Mailglass.Outbound.Delivery
   alias Mailglass.Repo
   alias Mailglass.Tenancy
@@ -34,6 +58,11 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   @default_sample_limit 20
   @max_sample_limit 100
   @query_timeout_ms 5_000
+  @default_confirmation_hours 720
+  @max_confirmation_hours 720
+  @baseline_days 60
+  @default_short_hours 24
+  @default_long_hours 72
   @excluded_last_event_types [
     :bounced,
     :rejected,
@@ -60,6 +89,100 @@ defmodule Mailglass.Operator.DeliveryAbsence do
       },
       dispatched_unconfirmed: read_dispatched_unconfirmed(window),
       stuck_queued: read_stuck_queued(window)
+    }
+  end
+
+  @doc """
+  Returns one verdict for the tenant from the closed set in `verdicts/0`.
+
+  The result is `%{verdict, reason, evidence, as_of, window}`; evidence holds
+  counts, dates and booleans only. Only `:confirmed_flowing` is positive. A
+  failed read yields `:unavailable`. A blank or missing `tenant_id` raises
+  `ArgumentError`.
+  """
+  @doc since: "2.9.0"
+  @spec verdict(filters(), keyword()) :: map()
+  def verdict(filters, opts \\ []), do: Verdict.run(filters, opts)
+
+  @doc """
+  The closed list of verdicts `verdict/2` can return.
+  """
+  @doc since: "2.9.0"
+  @spec verdicts() :: [atom()]
+  def verdicts, do: Verdict.verdicts()
+
+  @doc false
+  @spec verdict_reasons() :: %{atom() => [atom()]}
+  def verdict_reasons, do: Verdict.reasons()
+
+  @doc false
+  @spec verdict_defaults() :: %{atom() => pos_integer()}
+  def verdict_defaults, do: Verdict.defaults()
+
+  @doc false
+  @spec observation_context(filters()) :: %{tenant_id: String.t(), as_of: DateTime.t()}
+  def observation_context(filters) do
+    normalized = normalize_filters(filters)
+    %{tenant_id: fetch_tenant_id!(normalized), as_of: as_of_from(normalized)}
+  end
+
+  @doc false
+  @spec confirmation_observed?(filters(), term()) :: boolean()
+  def confirmation_observed?(filters, within_hours) do
+    filters
+    |> window_context()
+    |> confirmation_query(within_hours)
+    |> Repo.one(timeout: @query_timeout_ms) ==
+      true
+  end
+
+  @doc false
+  @spec read_dispatch_baseline(filters()) :: %{
+          days: [{Date.t(), non_neg_integer()}],
+          window_start: Date.t(),
+          today: Date.t()
+        }
+  def read_dispatch_baseline(filters) do
+    window = window_context(filters)
+    today = DateTime.to_date(window.as_of)
+
+    %{
+      days: window |> baseline_query() |> Repo.all(timeout: @query_timeout_ms),
+      window_start: Date.add(today, -(@baseline_days - 1)),
+      today: today
+    }
+  end
+
+  @doc false
+  @spec read_recent_dispatches(filters()) :: %{short: non_neg_integer(), long: non_neg_integer()}
+  def read_recent_dispatches(filters) do
+    filters |> window_context() |> recent_query() |> Repo.one(timeout: @query_timeout_ms)
+  end
+
+  @doc false
+  @spec read_unconfirmed_count(filters()) :: non_neg_integer()
+  def read_unconfirmed_count(filters) do
+    filters |> window_context() |> unconfirmed_count_query() |> Repo.one(timeout: @query_timeout_ms)
+  end
+
+  @doc false
+  @spec read_judged_dispatches(filters()) :: non_neg_integer()
+  def read_judged_dispatches(filters) do
+    filters |> window_context() |> judged_count_query() |> Repo.one(timeout: @query_timeout_ms)
+  end
+
+  @doc false
+  @spec explain_verdict_queries(filters()) :: %{atom() => Ecto.Query.t()}
+  def explain_verdict_queries(filters) do
+    window = window_context(filters)
+
+    %{
+      confirmation_probe_horizon: confirmation_query(window, 720),
+      confirmation_probe_recent: confirmation_query(window, 72),
+      dispatch_baseline: baseline_query(window),
+      recent_dispatches: recent_query(window),
+      judged_dispatches: judged_count_query(window),
+      unconfirmed_count: unconfirmed_count_query(%{window | deferred_after_hours: 72})
     }
   end
 
@@ -126,25 +249,115 @@ defmodule Mailglass.Operator.DeliveryAbsence do
     |> select([d], d.id)
   end
 
-  # The single definition of a dispatched-unconfirmed delivery. The
-  # last_event_at bound lets the planner use the tenant/last_event_at index;
-  # it holds because last_event_at never precedes dispatched_at.
-  defp candidate_query(window) do
-    lookback_start = DateTime.add(window.as_of, -window.lookback_hours * 3600, :second)
-    cutoff = DateTime.add(window.as_of, -window.unconfirmed_after_hours * 3600, :second)
+  defp unconfirmed_count_query(window) do
+    window |> candidate_query() |> select([d], count(d.id))
+  end
+
+  defp judged_count_query(window) do
+    window |> dispatched_query() |> select([d], count(d.id))
+  end
+
+  defp confirmation_query(window, within_hours) do
+    hours =
+      case within_hours do
+        value when is_integer(value) and value > 0 -> min(value, @max_confirmation_hours)
+        _ -> @default_confirmation_hours
+      end
+
+    since = DateTime.add(window.as_of, -hours * 3600, :second)
     tenant_id = window.tenant_id
 
     from(d in Delivery,
       where: d.tenant_id == ^tenant_id,
-      where: d.status in [:sent, :dispatched],
-      where: not is_nil(d.dispatched_at),
-      where: d.dispatched_at >= ^lookback_start and d.dispatched_at <= ^cutoff,
-      where: d.last_event_at >= ^lookback_start,
-      where: is_nil(d.delivered_at),
-      where: d.terminal == false,
-      where: d.last_event_type not in ^@excluded_last_event_types
+      where: d.last_event_at >= ^since,
+      where: d.delivered_at >= ^since,
+      select: true,
+      limit: 1
     )
     |> Tenancy.scope(tenant_id)
+  end
+
+  defp baseline_query(window) do
+    window_start =
+      window.as_of
+      |> DateTime.to_date()
+      |> Date.add(-(@baseline_days - 1))
+      |> DateTime.new!(~T[00:00:00.000000], "Etc/UTC")
+
+    tenant_id = window.tenant_id
+
+    from(d in Delivery,
+      where: d.tenant_id == ^tenant_id,
+      where: not is_nil(d.dispatched_at),
+      where: d.dispatched_at >= ^window_start and d.dispatched_at <= ^window.as_of,
+      where: d.last_event_at >= ^window_start,
+      group_by: fragment("?::date", d.dispatched_at),
+      order_by: fragment("?::date", d.dispatched_at),
+      select: {fragment("?::date", d.dispatched_at), count(d.id)}
+    )
+    |> Tenancy.scope(tenant_id)
+  end
+
+  defp recent_query(window) do
+    long_start = DateTime.add(window.as_of, -window.long_hours * 3600, :second)
+    short_start = DateTime.add(window.as_of, -window.short_hours * 3600, :second)
+    tenant_id = window.tenant_id
+
+    from(d in Delivery,
+      where: d.tenant_id == ^tenant_id,
+      where: not is_nil(d.dispatched_at),
+      where: d.dispatched_at >= ^long_start and d.dispatched_at <= ^window.as_of,
+      where: d.last_event_at >= ^long_start,
+      select: %{
+        short: filter(count(d.id), d.dispatched_at >= ^short_start),
+        long: count(d.id)
+      }
+    )
+    |> Tenancy.scope(tenant_id)
+  end
+
+  # Every dispatched row old enough to judge, whatever its confirmation state.
+  # The last_event_at bound lets the planner use the tenant/last_event_at
+  # index; it holds because last_event_at never precedes dispatched_at.
+  defp dispatched_query(window) do
+    lookback_start = DateTime.add(window.as_of, -window.lookback_hours * 3600, :second)
+    cutoff = DateTime.add(window.as_of, -window.unconfirmed_after_hours * 3600, :second)
+    tenant_id = window.tenant_id
+
+    query =
+      from(d in Delivery,
+        where: d.tenant_id == ^tenant_id,
+        where: not is_nil(d.dispatched_at),
+        where: d.dispatched_at >= ^lookback_start and d.dispatched_at <= ^cutoff,
+        where: d.last_event_at >= ^lookback_start
+      )
+
+    query
+    |> deferral_clause(window)
+    |> Tenancy.scope(tenant_id)
+  end
+
+  defp deferral_clause(query, %{deferred_after_hours: nil}), do: query
+
+  defp deferral_clause(query, window) do
+    hours = max(window.deferred_after_hours, window.unconfirmed_after_hours)
+    deferred_cutoff = DateTime.add(window.as_of, -hours * 3600, :second)
+
+    where(
+      query,
+      [d],
+      d.last_event_type != :deferred or d.dispatched_at <= ^deferred_cutoff
+    )
+  end
+
+  # The single definition of a dispatched-unconfirmed delivery.
+  defp candidate_query(window) do
+    window
+    |> dispatched_query()
+    |> where([d], d.status in [:sent, :dispatched])
+    |> where([d], is_nil(d.delivered_at))
+    |> where([d], d.terminal == false)
+    |> where([d], d.last_event_type not in ^@excluded_last_event_types)
   end
 
   # The single definition of a stuck queued delivery, on its own lookback.
@@ -165,15 +378,12 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   defp window_context(filters) do
     normalized = normalize_filters(filters)
 
-    as_of =
-      case Map.get(normalized, :as_of) do
-        %DateTime{} = as_of -> as_of
-        _ -> Clock.utc_now()
-      end
-
     %{
       tenant_id: fetch_tenant_id!(normalized),
-      as_of: as_of,
+      as_of: as_of_from(normalized),
+      deferred_after_hours: positive(normalized, :deferred_after_hours, nil),
+      short_hours: positive(normalized, :short_hours, @default_short_hours),
+      long_hours: positive(normalized, :long_hours, @default_long_hours),
       lookback_hours:
         clamped(normalized, :lookback_hours, @default_lookback_hours, @max_lookback_hours),
       queued_lookback_hours:
@@ -189,6 +399,13 @@ defmodule Mailglass.Operator.DeliveryAbsence do
         positive(normalized, :queued_after_minutes, @default_queued_after_minutes),
       sample_limit: clamped(normalized, :sample_limit, @default_sample_limit, @max_sample_limit)
     }
+  end
+
+  defp as_of_from(normalized) do
+    case Map.get(normalized, :as_of) do
+      %DateTime{} = as_of -> as_of
+      _ -> Clock.utc_now()
+    end
   end
 
   defp normalize_filters(filters) when is_list(filters), do: Map.new(filters)
