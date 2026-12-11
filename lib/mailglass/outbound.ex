@@ -51,7 +51,9 @@ defmodule Mailglass.Outbound do
   not currently auto-reconciled. `Mailglass.Events.Reconciler` resolves a
   distinct failure class — orphan webhook `Event` rows with no matching
   Delivery — not a Delivery stuck at `:queued` with no matching event. A
-  stuck `:queued` row today requires manual operator intervention.
+  stuck `:queued` Delivery is detected by the stuck-queued finding of
+  `Mailglass.Operator.DeliveryAbsence.read_tenant/1`, reported separately
+  from dispatched-unconfirmed deliveries. Repair remains an operator action.
 
   ## Return shapes
 
