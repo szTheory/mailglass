@@ -125,4 +125,181 @@ defmodule MailglassAdmin.Operator.AbsenceLiveTest do
       assert map_size(q) == 2
     end
   end
+
+  describe "failure shapes fail closed" do
+    for {name, {_reader, _opts}} <- failure_readers() do
+      test "a verdict read that #{name} shows the unavailable card and keeps the overview", %{
+        conn: conn
+      } do
+        {reader, opts} = Keyword.fetch!(failure_readers(), unquote(name))
+        insert_delivery!(last_event_type: :delivered)
+        OperatorFixtures.arm_absence_reader!(reader, [queue_reader: queue_result(0)] ++ opts)
+
+        {:ok, view, _html} = open(conn)
+        html = render_async(view)
+        card = view |> element(@card) |> render()
+
+        assert card |> Floki.parse_fragment!() |> Floki.text() =~ "Can't check right now"
+        refute card =~ "text-success"
+        refute html =~ "No issues found"
+        refute html =~ "Delivery reports are arriving"
+        assert has_element?(view, @status)
+        assert has_element?(view, "[data-testid='operator-health-activity']")
+        assert has_element?(view, "button[phx-click='retry_health']")
+      end
+    end
+
+    for {name, {_reader, _opts}} <- queue_failure_readers() do
+      test "a queue read that #{name} withholds the all-clear and claims nothing queued", %{
+        conn: conn
+      } do
+        {queue_reader, opts} = Keyword.fetch!(queue_failure_readers(), unquote(name))
+        insert_delivery!(last_event_type: :delivered)
+
+        OperatorFixtures.arm_absence_reader!(
+          flowing_verdict(),
+          [queue_reader: queue_reader] ++ opts
+        )
+
+        {:ok, view, _html} = open(conn)
+        html = render_async(view)
+
+        assert has_element?(view, @card, "Delivery reports are arriving")
+        refute html =~ "No issues found"
+        assert has_element?(view, @status, "No failed emails recorded")
+        assert has_element?(view, @status, "The check for queued emails has not finished.")
+        refute html =~ "still queued"
+        refute html =~ "View queued emails"
+        assert has_element?(view, "[data-testid='operator-health-activity']")
+        assert has_element?(view, "button[phx-click='retry_health']")
+      end
+    end
+  end
+
+  describe "no Account, no read" do
+    defp arm_recording! do
+      OperatorFixtures.arm_absence_reader!(
+        recording_reader(self(), flowing_verdict()),
+        queue_reader: recording_queue_reader(self(), queue_result(0))
+      )
+    end
+
+    test "two Accounts and no tenant_id shows the chooser and reads nothing", %{conn: conn} do
+      insert_delivery!(tenant_id: "alpha-tenant", provider_message_id: "pm-alpha")
+      insert_delivery!(tenant_id: "beta-tenant", provider_message_id: "pm-beta")
+      arm_recording!()
+
+      {:ok, view, html} = live(operator_conn(conn), "/ops/mail")
+      html = html <> render_async(view)
+
+      assert html =~ "Choose an Account"
+      refute has_element?(view, @card)
+      refute_receive {:absence_read, _, _}, 100
+      refute_receive {:absence_queue_read, _}, 100
+    end
+
+    test "zero Accounts shows no card and reads nothing", %{conn: conn} do
+      arm_recording!()
+
+      {:ok, view, _html} = live(operator_conn(conn), "/ops/mail")
+      render_async(view)
+
+      refute has_element?(view, @card)
+      refute_receive {:absence_read, _, _}, 100
+      refute_receive {:absence_queue_read, _}, 100
+    end
+  end
+
+  describe "Account scoping" do
+    test "the selected Account is the only one read, with the documented filters", %{conn: conn} do
+      insert_delivery!(tenant_id: "alpha-tenant", provider_message_id: "pm-alpha")
+      insert_delivery!(tenant_id: "beta-tenant", provider_message_id: "pm-beta")
+
+      OperatorFixtures.arm_absence_reader!(
+        recording_reader(self(), flowing_verdict()),
+        queue_reader: recording_queue_reader(self(), queue_result(0))
+      )
+
+      {:ok, view, _html} =
+        live(operator_conn(conn), operator_path(%{"tenant_id" => "beta-tenant"}))
+
+      render_async(view)
+
+      assert_received {:absence_read, %{tenant_id: "beta-tenant"} = filters, []}
+      assert map_size(filters) == 1
+      assert_received {:absence_queue_read, %{tenant_id: "beta-tenant", sample_limit: 1} = q}
+      assert map_size(q) == 2
+      refute_received {:absence_read, _, _}
+      refute_received {:absence_queue_read, _}
+    end
+  end
+
+  describe "stale results" do
+    test "a result arriving after the Account was cleared is not applied", %{conn: conn} do
+      insert_delivery!(tenant_id: "alpha-tenant", provider_message_id: "pm-alpha")
+      insert_delivery!(provider_message_id: "pm-selected")
+
+      OperatorFixtures.arm_absence_reader!(
+        blocking_reader(self(), :verdict, flowing_verdict()),
+        queue_reader: blocking_queue_reader(self(), :queue, queue_result(0))
+      )
+
+      {:ok, view, _html} = open(conn)
+      assert_receive {:blocked, :verdict, verdict_pid}
+      assert_receive {:blocked, :queue, queue_pid}
+
+      html = render_patch(view, "/ops/mail")
+      assert html =~ "Choose an Account"
+
+      send(verdict_pid, :release)
+      send(queue_pid, :release)
+      html = render_async(view)
+
+      assigns = :sys.get_state(view.pid).socket.assigns
+      assert assigns.absence == nil
+      assert assigns.absence_queued == nil
+      assert assigns.absence_for == nil
+      assert html =~ "Choose an Account"
+      refute has_element?(view, @card)
+    end
+  end
+
+  describe "refresh coalescing" do
+    test "a second delivery update inside 30 seconds reuses the result; Refresh re-reads", %{
+      conn: conn
+    } do
+      insert_delivery!(last_event_type: :delivered)
+
+      OperatorFixtures.arm_absence_reader!(
+        recording_reader(self(), flowing_verdict()),
+        queue_reader: recording_queue_reader(self(), queue_result(0))
+      )
+
+      {:ok, view, _html} = open(conn)
+      render_async(view)
+      assert_received {:absence_read, _, _}
+      assert_received {:absence_queue_read, _}
+
+      broadcast = fn ->
+        Phoenix.PubSub.broadcast(
+          Mailglass.PubSub,
+          Mailglass.PubSub.Topics.events(tenant_id()),
+          {:delivery_updated, Ecto.UUID.generate(), :delivered, %{tenant_id: tenant_id()}}
+        )
+
+        render(view)
+        render_async(view)
+      end
+
+      broadcast.()
+      broadcast.()
+      refute_receive {:absence_read, _, _}, 100
+      refute_receive {:absence_queue_read, _}, 100
+
+      render_click(view, "retry_health")
+      render_async(view)
+      assert_receive {:absence_read, _, _}
+      assert_receive {:absence_queue_read, _}
+    end
+  end
 end
