@@ -352,6 +352,9 @@ For the canonical support workflow, read
 there keeps provider lifecycle facts, replay facts, and reconcile facts
 separate. This section is the webhook-specific telemetry reference.
 
+Delivery-absence alerting, for a tenant whose dispatches are never confirmed, has
+its own recipe guide: [delivery-absence-alerting.md](./delivery-absence-alerting.md).
+
 mailglass emits six webhook events. All metadata complies with the
 telemetry PII policy — no `:ip`, `:user_agent`, `:remote_ip`, `:raw_body`,
 `:headers`, `:body`, `:to`, `:from`, `:subject`, `:recipient`,

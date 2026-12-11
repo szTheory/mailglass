@@ -196,3 +196,4 @@ the stable router/auth/session/replay semantics referenced by this guide.
 - Webhook setup and provider notes: [webhooks.md](./webhooks.md)
 - Webhook shim: [webhook-troubleshooting.md](./webhook-troubleshooting.md)
 - Manual reconcile fallback: `mix mailglass.reconcile`
+- Delivery absence alerting: [delivery-absence-alerting.md](./delivery-absence-alerting.md)
