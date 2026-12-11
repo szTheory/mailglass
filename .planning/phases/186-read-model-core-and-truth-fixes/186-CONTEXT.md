@@ -48,6 +48,13 @@ Decided under CLAUDE.md Decision Policy (research-first, lock, escalate rarely) 
 - Use `Mailglass.Clock.Frozen`; watch the Clock global-impl async leak (empty time-window results are its signature). Local toolchain: `export ASDF_ERLANG_VERSION=27.3.4.13 ASDF_ELIXIR_VERSION=1.18.4-otp-27`.
 - Commit kinds: `feat:` for the read model and projection, `test:` for the assertions, `docs:`/`chore:` for planning artifacts.
 
+### Research amendments (2026-12-10, from 186-RESEARCH.md)
+- MG-REQ-B asserts the fluid container defense (`width="100%"` plus `max-width:600px;width:100%`) because the rendered output has no `width="600"`; the component is NOT changed (a fixed width would regress mobile layout). `text-decoration` and `mso-line-height-rule` are asserted at their real call sites in `components.ex`. Mutation proof strips or alters the defense in the rendered HTML and asserts the predicate flips and the string changed. — **Reversibility:** reversible (test-only)
+- The EXPLAIN gate runs from `dev/` as a Mix task or SQL script, not behind a new ExUnit exclusion tag (`test/support/suite_floor.ex` has a closed exclusion-tag allowlist). Research evidence on local Postgres 14 at 1.2M rows: about 54-83 ms warm, bitmap scan on `mailglass_deliveries_tenant_recent_idx`, V07 gave no improvement, so the default decision is skip V07; the executor re-runs the gate on the real Ecto schema and writes `EXPLAIN-186.md`. Keep the `last_event_at >= lookback_start` pre-filter (without it the planner seq-scans).
+- The query timeout is the client-side `Repo` `timeout:` option; a server-side `statement_timeout` is not added in this phase. — **Reversibility:** reversible (internal option)
+- Test fixtures: new `test/support/absence_fixtures.ex` with a GetFluent-shape builder; always pass an explicit `as_of` in tests (avoids the Clock async leak); backdate `inserted_at` and `last_event_at` together; hand-seeded rows keep `last_event_at >= dispatched_at`.
+- Add one assertion to `test/mailglass/schema_isolation_integration_test.exs` exercising the new module on the `mailglass` schema leg.
+
 ### Decided autonomously
 - [Read model] Q: "Where does the module live and what shape does it take?" → Selected: "operator/delivery_absence.ex, SupportSummary-shaped, as_of input" — reversible by a rename inside one package before Phase 187 consumes it
 - [Read model] Q: "Sample id cap" → Selected: "20 ids, option override" — a constant behind an option
