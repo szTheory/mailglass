@@ -74,6 +74,7 @@ defmodule Mailglass.StabilityContractTest do
     test "stable public Mix tasks are annotated at the module level" do
       assert_module_since(Mix.Tasks.Mailglass.Install, "0.1.0")
       assert_module_since(Mix.Tasks.Mailglass.Reconcile, "0.3.0")
+      assert_module_since(Mix.Tasks.Mailglass.Absence, "2.9.0")
       assert_module_since(Mix.Tasks.Mail.Doctor, "0.4.0")
       assert_module_since(Mix.Tasks.Mailglass.Publish.Check, "0.2.0")
       assert_module_since(Mix.Tasks.Mailglass.Docs.Check, "0.3.0")
