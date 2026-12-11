@@ -100,6 +100,7 @@ defmodule Mailglass do
         Operator.Timeline,
         Operator.Suppressions,
         Operator.SupportSummary,
+        Operator.DeliveryAbsence,
         Adapter,
         Adapters.Fake,
         Adapters.Swoosh,
