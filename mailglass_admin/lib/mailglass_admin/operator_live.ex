@@ -796,6 +796,15 @@ defmodule MailglassAdmin.OperatorLive do
                   observed_at={@health_observed_at}
                   absence={@absence}
                   absence_queued={@absence_queued}
+                  absence_links={
+                    absence_links(
+                      @absence,
+                      @absence_queued,
+                      @base_path,
+                      @filter_params,
+                      @dark_chrome
+                    )
+                  }
                 />
               </div>
             <% else %>
@@ -3075,6 +3084,44 @@ defmodule MailglassAdmin.OperatorLive do
     default_filter_params()
     |> Map.merge(Map.take(params, ["tenant_id", "window_hours"]))
   end
+
+  # Drill-in links for the delivery-absence card. The path carries only the
+  # server-held Account, the finding's own window and a closed filter kind; the
+  # card decides whether a link is eligible to show.
+  defp absence_links(absence, queued, base_path, filter_params, dark_chrome) do
+    [
+      {:awaiting_report, absence_unconfirmed(absence), absence_stall_window(absence)},
+      {:not_handed_off, queued_count(queued), queued_window(queued)}
+    ]
+    |> Enum.map(fn {kind, count, window} ->
+      filters =
+        health_filters(filter_params)
+        |> Map.put("absence", absence_kind_string(kind))
+        |> put_absence_window(window)
+
+      %{kind: kind, path: build_path_with_view(base_path, filters, dark_chrome), count: count}
+    end)
+  end
+
+  defp absence_kind_string(:awaiting_report), do: "awaiting_report"
+  defp absence_kind_string(:not_handed_off), do: "not_handed_off"
+
+  defp put_absence_window(filters, hours) when is_integer(hours) and hours > 0,
+    do: Map.put(filters, "window_hours", Integer.to_string(hours))
+
+  defp put_absence_window(filters, _hours), do: filters
+
+  defp absence_unconfirmed(%{evidence: %{unconfirmed: n}}) when is_integer(n), do: n
+  defp absence_unconfirmed(_absence), do: nil
+
+  defp absence_stall_window(%{window: %{stall_lookback_hours: hours}}), do: hours
+  defp absence_stall_window(_absence), do: nil
+
+  defp queued_count(%{count: n}) when is_integer(n), do: n
+  defp queued_count(_queued), do: nil
+
+  defp queued_window(%{lookback_hours: hours}), do: hours
+  defp queued_window(_queued), do: nil
 
   defp health_inbound_path(path, params, outcome \\ nil) do
     uri = URI.parse(path)
