@@ -68,7 +68,7 @@
   2. A host asking for a tenant's unconfirmed deliveries past N over a bounded lookback gets the dispatched-unconfirmed rows, with terminal, suppressed, failed, bounced, opened and clicked rows excluded, and deliveries stuck in `:queued` returned as a separate named finding.
   3. With two tenants in the fixture, tenant A's stalled deliveries never appear in tenant B's result, and the read model performs no writes.
   4. The EXPLAIN evidence at about 1M deliveries per tenant is recorded, along with the decision to add or skip the V07 index.
-  5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, `max-width`/`width="600"`, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
+  5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
 **Plans:** 4 plans
 Plans:
 - [ ] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export

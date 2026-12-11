@@ -34,7 +34,7 @@
 ### Truth fixes (TRUTH)
 
 - [ ] **TRUTH-01**: The `Outbound` moduledoc no longer claims `Events.Reconciler` reconciles orphan `:queued` rows, and a contract test pins the claim to a real mechanism.
-- [ ] **TRUTH-02**: Mail-client override defenses (`text-decoration`, `max-width`/`width="600"`, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests (MG-REQ-B).
+- [ ] **TRUTH-02**: Mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests (MG-REQ-B).
 - [ ] **TRUTH-03**: SEED-008's stale claims (the `delivered_at` projection and the Swoosh client suggestion) are corrected.
 
 ### Sender-domain preflight (PREF, gated; may be cut at go/no-go)

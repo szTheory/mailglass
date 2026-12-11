@@ -290,12 +290,12 @@ No ecosystem change relevant. `:delivered` stays out of `@status_values`; confir
 | A3 | `Repo.one(q, timeout: ms)` is accepted as the "statement timeout" per CONTEXT (client-side DBConnection timeout) `[ASSUMED]` | Pattern 2 | If a true server `statement_timeout` is wanted, wrap in `Repo.transact` with `SET LOCAL statement_timeout` (precedent mentioned in `repo.ex:193-196`); tell Phase 187 |
 | A4 | A `dev/` Mix task/SQL script is an acceptable home for the EXPLAIN gate (Claude's Discretion) `[ASSUMED]` | Pitfall 3 | Low; the alternative needs allowlist edits |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **`width="600"` wording**
+1. **`width="600"` wording** (RESOLVED: assert the fluid container defense, component unchanged; recorded in CONTEXT research amendments and plan 186-02 must_haves)
    - Known: no such attribute is rendered; fluid defense is.
    - Recommendation: planner records the deviation in the plan's must-haves (A1) and proceeds; no owner escalation needed under the Decision Policy (test-only, reversible).
-2. **Stuck-queued lower bound column**
+2. **Stuck-queued lower bound column** (RESOLVED: `inserted_at` is the age test, `last_event_at` the index pre-filter; implemented in plan 186-01)
    - `inserted_at` is the age column, `last_event_at` the index pre-filter; they differ by ms for real rows. Recommendation: keep both bounds as measured and document the edge.
 
 ## Environment Availability
