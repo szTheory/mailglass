@@ -99,6 +99,15 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   counts, dates and booleans only. Only `:confirmed_flowing` is positive. A
   failed read yields `:unavailable`. A blank or missing `tenant_id` raises
   `ArgumentError`.
+
+  Threshold options must be positive integers; an unknown key or a value that
+  is not a positive integer raises `ArgumentError`. `proof_horizon_hours` is
+  capped at 720, `stall_lookback_hours` at 168, and `stall_recent_hours` at
+  `proof_horizon_hours`; `window` reports the capped values used.
+
+  With a past `:as_of`, the confirmation probe and the dispatch baseline are
+  bounded at `:as_of`, but the unconfirmed and judged counts read each
+  delivery's current status, not its status at `:as_of`.
   """
   @doc since: "2.9.0"
   @spec verdict(filters(), keyword()) :: map()
@@ -270,7 +279,7 @@ defmodule Mailglass.Operator.DeliveryAbsence do
     from(d in Delivery,
       where: d.tenant_id == ^tenant_id,
       where: d.last_event_at >= ^since,
-      where: d.delivered_at >= ^since,
+      where: d.delivered_at >= ^since and d.delivered_at <= ^window.as_of,
       select: true,
       limit: 1
     )

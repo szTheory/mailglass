@@ -2,7 +2,7 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   @moduledoc false
   # One verdict per tenant. `run/2` gathers six bounded reads through
   # `Mailglass.Operator.DeliveryAbsence` (or the module given as `:reader`, a
-  # test seam), then hands plain values to the pure `decide/2`.
+  # test-only seam, not part of the public contract), then hands plain values to the pure `decide/2`.
   #
   # The guard in `guarded/3` is the only place in the read path that rescues.
   # `decide/2` runs outside it so a defect in the table raises instead of being
@@ -33,6 +33,11 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   @positive [:confirmed_flowing]
 
   @baseline_days 60
+
+  # Ceilings the reads enforce on their own. Clamping here once means `window`
+  # reports the values the verdict was actually judged with.
+  @max_proof_horizon_hours 720
+  @max_stall_lookback_hours 168
 
   @defaults %{
     unconfirmed_after_hours: 24,
@@ -352,11 +357,26 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
     thresholds =
       Map.new(@defaults, fn {key, default} ->
         case Map.get(opts, key, default) do
-          value when is_integer(value) and value > 0 -> {key, value}
-          _ -> {key, default}
+          value when is_integer(value) and value > 0 ->
+            {key, value}
+
+          value ->
+            raise ArgumentError,
+                  "verdict option #{inspect(key)} must be a positive integer, got: #{inspect(value)}"
         end
       end)
 
-    {reader, thresholds}
+    {reader, clamp(thresholds)}
+  end
+
+  defp clamp(t) do
+    proof_horizon = min(t.proof_horizon_hours, @max_proof_horizon_hours)
+
+    %{
+      t
+      | proof_horizon_hours: proof_horizon,
+        stall_lookback_hours: min(t.stall_lookback_hours, @max_stall_lookback_hours),
+        stall_recent_hours: min(t.stall_recent_hours, proof_horizon)
+    }
   end
 end
