@@ -141,6 +141,7 @@ defmodule Mailglass.Operator.Deliveries do
       delivery_confirmed: not is_nil(delivery.delivered_at),
       bounced_at: delivery.bounced_at,
       terminal: delivery.terminal,
+      dispatched_at: delivery.dispatched_at,
       delivered_at: delivery.delivered_at,
       complained_at: delivery.complained_at,
       suppressed_at: delivery.suppressed_at,
