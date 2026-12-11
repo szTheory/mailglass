@@ -596,6 +596,8 @@ horizon (30 days by default), not per provider. The read helpers other than
 `read_dispatch_baseline/1`, `read_recent_dispatches/1`,
 `read_judged_dispatches/1` and `read_tenant/1`) are sibling-package-only
 read-model surfaces. `read_tenant/1` carries no verdict.
+`mailglass_admin` calls `read_tenant/1` for the health overview's count of queued
+emails that were not handed to the provider; hosts should not build on it.
 
 ## Absence CLI Contract
 

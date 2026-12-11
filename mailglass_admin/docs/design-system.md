@@ -232,12 +232,24 @@ suppression policy, replay history, and reconciliation activity belong to record
 investigation and are neither fetched nor displayed on this overview.
 
 When all checks are current, active mail with no recorded problems shows “No issues
-found”, explicitly limited to the observation period. No activity shows a neutral
+found”, explicitly limited to the observation period, only when the Delivery reports
+card says delivery reports are arriving and no emails are still queued and unsent to
+the provider. Otherwise Health says “No failed emails recorded”, which is not a
+confirmation that emails are arriving. No activity shows a neutral
 “No mail activity in this period”. Stale or unavailable reads must never produce an
 all-clear; retain known problems and identify the data that could not be refreshed.
 Small outbound/inbound activity counts provide context without implying successful
 delivery. Health ignores provider, status, search, and paging parameters inherited
 from investigation links. Hide inbound activity and checks when inbound is absent.
+
+The Delivery reports card sits between the observation group and the status
+headline. Its status is the heading word, with the icon and colour supporting it. It
+shows one of seven verdicts, or a loading state, each with a reason and a next step.
+Loading and “Can't check right now” are never an all-clear. The card is read for the
+selected Account only and never across Accounts. It links to the emails behind a
+finding with the `absence` filter (sent with no delivery report yet, or queued and not
+handed to the provider) and has no link where nothing can be listed. Storybook shows
+every state at 375 px first (`delivery_absence` under Areas).
 
 All custom help, stat hints, and copyable timestamp tooltips use the shared
 `mg-field-help` implementation. Help belongs to its icon/label trigger rather than
