@@ -372,6 +372,27 @@ defmodule Mailglass.Operator.DeliveryAbsenceVerdictDecisionTest do
     end
   end
 
+  describe "confirmation guards" do
+    test "no dispatch inside the proof horizon is neither unconfirmable nor stalled" do
+      # The envelope is widened by configuration so silence does not take over:
+      # the last dispatch is 44 days back, outside the 30-day proof horizon.
+      # Unconfirmable needs a dispatch inside the horizon and stalled needs a
+      # confirmation inside it, so each row guards its own condition.
+      inputs =
+        healthy(
+          days: days_at([50, 48, 46, 44]),
+          confirmed_horizon: false,
+          confirmed_recent: false,
+          unconfirmed: 3,
+          judged: 20
+        )
+
+      result = decide(inputs, %{envelope_floor_days: 60, envelope_cap_days: 60})
+
+      assert_verdict(result, :quiet, :no_recent_confirmation)
+    end
+  end
+
   # ------------------------------------------------------------------
   # Test 7: quiet and the single positive
   # ------------------------------------------------------------------
