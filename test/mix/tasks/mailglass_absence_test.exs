@@ -201,6 +201,174 @@ defmodule Mix.Tasks.Mailglass.AbsenceTest do
     end
   end
 
+  describe "misuse" do
+    for {name, argv, fragment} <- [
+          {"no flags", [], "--tenant is required"},
+          {"empty tenant", ["--tenant", ""], "must not be blank"},
+          {"blank tenant", ["--tenant", "  "], "must not be blank"},
+          {"tenant without value", ["--tenant"], "unknown or incomplete"},
+          {"two tenants", ~w(--tenant a --tenant b), "more than once"},
+          {"two windows", ~w(--tenant a --window 72h --window 96h), "more than once"},
+          {"two formats", ~w(--tenant a --format json --format text), "more than once"},
+          {"two as-of", ~w(--tenant a --as-of 2026-06-15T12:00:00Z --as-of 2026-06-16T12:00:00Z),
+           "more than once"},
+          {"format xml", ~w(--tenant a --format xml), "text or json"},
+          {"window 0h", ~w(--tenant a --window 0h), "<n>h"},
+          {"window 12h", ~w(--tenant a --window 12h), "greater than 48h"},
+          {"window 24h", ~w(--tenant a --window 24h), "greater than 48h"},
+          {"window 48h", ~w(--tenant a --window 48h), "greater than 48h"},
+          {"window 2d", ~w(--tenant a --window 2d), "greater than 48h"},
+          {"window 7", ~w(--tenant a --window 7), "<n>h"},
+          {"window 7w", ~w(--tenant a --window 7w), "<n>h"},
+          {"window -1h", ~w(--tenant a --window -1h), "<n>h"},
+          {"as-of word", ~w(--tenant a --as-of yesterday), "ISO 8601"},
+          {"as-of without offset", ~w(--tenant a --as-of 2026-06-15T12:00:00), "UTC offset"},
+          {"unknown flag", ~w(--tenent acme), "unknown or incomplete"},
+          {"positional argument", ~w(--tenant a extra), "positional"}
+        ] do
+      test "#{name} raises before any read" do
+        Mix.Task.reenable("mailglass.absence")
+
+        error = assert_raise Mix.Error, ~r/blocked/, fn -> AbsenceTask.run(unquote(argv)) end
+        assert error.message =~ unquote(fragment)
+      end
+    end
+
+    test "49h is the boundary and is accepted" do
+      seed_healthy!("abs-49h")
+      {code, stdout} = run_task(~w(--tenant abs-49h --window 49h --as-of #{@as_of_iso}))
+
+      assert code == 0
+      assert stdout =~ "window: 49 hours"
+    end
+  end
+
+  describe "exit matrix" do
+    # Literal expectation table, independent of lib.
+    @expected [
+      confirmed_flowing: 0,
+      quiet: 0,
+      stalled: 1,
+      silent: 1,
+      unconfirmable: 2,
+      insufficient_data: 2,
+      unavailable: 2
+    ]
+
+    defp tenant_for(_prefix, :unavailable), do: "tenant\0nul"
+    defp tenant_for(prefix, verdict), do: "#{prefix}-#{verdict}"
+    defp positive?(verdict), do: verdict in [:confirmed_flowing]
+
+    defp daily_plan(zero_days, n, count, kind) do
+      last = zero_days + 1
+      for d <- last..(last + n - 1), do: {d, count, kind}
+    end
+
+    defp seed_for!(:confirmed_flowing, tenant), do: seed_healthy!(tenant)
+
+    defp seed_for!(:quiet, tenant),
+      do: AbsenceFixtures.daily_traffic!(tenant, @as_of, daily_plan(2, 30, 10, :confirmed))
+
+    defp seed_for!(:stalled, tenant) do
+      plan = for(d <- 4..33, do: {d, 10, :confirmed}) ++ for(d <- 0..3, do: {d, 100, :unconfirmed})
+      AbsenceFixtures.daily_traffic!(tenant, @as_of, plan)
+    end
+
+    defp seed_for!(:silent, tenant),
+      do: AbsenceFixtures.daily_traffic!(tenant, @as_of, daily_plan(12, 30, 10, :confirmed))
+
+    defp seed_for!(:unconfirmable, tenant), do: seed_getfluent!(tenant)
+    defp seed_for!(:insufficient_data, _tenant), do: :ok
+    defp seed_for!(:unavailable, _tenant), do: :ok
+
+    for {verdict, code} <- @expected do
+      test "#{verdict} exits #{code} through the task" do
+        verdict = unquote(verdict)
+        expected_code = unquote(code)
+        tenant = tenant_for("abs-matrix", verdict)
+        seed_for!(verdict, tenant)
+
+        # Non-vacuity: the fixture really produces the intended verdict.
+        real =
+          Mailglass.Operator.DeliveryAbsence.verdict(%{tenant_id: tenant, as_of: @as_of})
+
+        assert real.verdict == verdict
+
+        {code, stdout} = run_task(["--tenant", tenant, "--format", "json", "--as-of", @as_of_iso])
+        decoded = stdout |> last_line() |> Jason.decode!()
+
+        assert code == expected_code
+        assert decoded["exit_code"] == expected_code
+        assert decoded["verdict"] == Atom.to_string(verdict)
+
+        assert Mailglass.Operator.DeliveryAbsence.exit_code(real.verdict) == expected_code
+        assert decoded["positive"] == positive?(verdict)
+      end
+    end
+
+    test "--tenant scopes the read: A stalled, B flowing" do
+      seed_for!(:stalled, "abs-scope-a")
+      seed_healthy!("abs-scope-b")
+
+      assert {1, _} = run_task(~w(--tenant abs-scope-a --as-of #{@as_of_iso}))
+      assert {0, _} = run_task(~w(--tenant abs-scope-b --as-of #{@as_of_iso}))
+    end
+  end
+
+  describe "text prohibitions" do
+    test "a non-positive verdict is never worded as healthy; the positive one names confirmed flowing" do
+      for {verdict, _} <- @expected do
+        tenant = tenant_for("abs-text", verdict)
+        seed_for!(verdict, tenant)
+        {_code, stdout} = run_task(["--tenant", tenant, "--as-of", @as_of_iso])
+
+        if verdict == :confirmed_flowing do
+          assert stdout =~ "confirmed flowing"
+        else
+          for banned <- [
+                ~r/\bhealthy\b/i,
+                ~r/\bok\b/i,
+                ~r/\ball clear\b/i,
+                ~r/\bno issues found\b/i
+              ] do
+            refute stdout =~ banned, "#{verdict} text matched #{inspect(banned)}"
+          end
+        end
+      end
+    end
+  end
+
+  describe "structural exit-code scan" do
+    test "the real task has no integer exit literal and no System.halt" do
+      source = File.read!("lib/mix/tasks/mailglass.absence.ex")
+      assert exit_violations(source) == []
+    end
+
+    test "the scanner has teeth" do
+      assert exit_violations("defmodule M do\n def run(_), do: exit({:shutdown, 2})\nend") != []
+      assert exit_violations("defmodule M do\n def run(_), do: System.halt(1)\nend") != []
+      assert exit_violations("defmodule M do\n def run(_), do: exit({:shutdown, code})\nend") == []
+    end
+
+    defp exit_violations(source) do
+      {:ok, ast} = Code.string_to_quoted(source)
+
+      {_ast, found} =
+        Macro.prewalk(ast, [], fn
+          {:shutdown, n} = node, acc when is_integer(n) ->
+            {node, [{:shutdown, n} | acc]}
+
+          {{:., _, [{:__aliases__, _, [:System]}, :halt]}, _, _} = node, acc ->
+            {node, [:halt | acc]}
+
+          node, acc ->
+            {node, acc}
+        end)
+
+      found
+    end
+  end
+
   # ---- helpers ----
 
   defp leaves(value, path \\ [])
