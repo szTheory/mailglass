@@ -559,6 +559,15 @@ with. Match on the keys you use.
 Thresholds are options of `verdict/2` (and of the read functions it calls). They
 are not `Mailglass.Config` keys. The baseline window is fixed at 60 UTC days.
 
+Every option must be a positive integer. An unknown option or a value that is
+not a positive integer raises `ArgumentError`; nothing falls back to a default
+silently. `proof_horizon_hours` is capped at 720, `stall_lookback_hours` at 168
+and `stall_recent_hours` at `proof_horizon_hours`, and `window` reports the
+capped values the verdict was judged with. With a past `as_of`, the
+confirmation probe ignores delivered events after `as_of`, but the unconfirmed
+and judged counts reflect each delivery's current status. The `:reader` option
+is a test-only seam and is not part of the contract.
+
 | Option | Default |
 |---|---|
 | `unconfirmed_after_hours` | 24 |
