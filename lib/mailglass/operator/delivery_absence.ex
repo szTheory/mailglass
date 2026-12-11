@@ -39,6 +39,30 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   into an empty result. `verdict/2` is the single place that turns a read
   failure into `:unavailable`. Thresholds are function options of `verdict/2`,
   not application config.
+
+  ## Exit codes
+
+  `exit_code/1` is the one mapping from a verdict to a process exit code. The
+  Mix task and the alerting guide read it; nothing else defines a second table.
+
+  | Verdict | Exit code |
+  |---|---|
+  | `:confirmed_flowing` | 0 |
+  | `:quiet` | 0 |
+  | `:stalled` | 1 |
+  | `:silent` | 1 |
+  | `:unconfirmable` | 2 |
+  | `:insufficient_data` | 2 |
+  | `:unavailable` | 2 |
+
+  ## Telemetry
+
+  `verdict/2` called with `telemetry: true` emits one
+  `[:mailglass, :delivery, :absence, :stop]` event per call and nothing
+  otherwise. Measurements are `duration`, `dispatched_unconfirmed_count`,
+  `stuck_queued_count`, `oldest_unconfirmed_age_seconds` and `zero_days_now`;
+  metadata is `tenant_id`, `verdict` and `reason`. It carries no recipient,
+  subject or header.
   """
 
   import Ecto.Query
@@ -100,18 +124,46 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   failed read yields `:unavailable`. A blank or missing `tenant_id` raises
   `ArgumentError`.
 
-  Threshold options must be positive integers; an unknown key or a value that
-  is not a positive integer raises `ArgumentError`. `proof_horizon_hours` is
+  Every threshold option must be a positive integer; an unknown key or a
+  threshold that is not a positive integer raises `ArgumentError`. The
+  `:telemetry` option is a boolean, not a threshold, and any value other than
+  `true` or `false` raises `ArgumentError`. `proof_horizon_hours` is
   capped at 720, `stall_lookback_hours` at 168, and `stall_recent_hours` at
   `proof_horizon_hours`; `window` reports the capped values used.
 
   With a past `:as_of`, the confirmation probe and the dispatch baseline are
   bounded at `:as_of`, but the unconfirmed and judged counts read each
   delivery's current status, not its status at `:as_of`.
+
+  With `telemetry: true` the call emits the `[:mailglass, :delivery, :absence, :stop]`
+  event once, after the verdict is decided. It defaults to `false`, adds one
+  bounded read, and a failed telemetry read is itself an `:unavailable`
+  verdict. On an `:unavailable` verdict the event carries counts of 0 and nil
+  ages; branch on the verdict, never on the counts.
   """
   @doc since: "2.9.0"
   @spec verdict(filters(), keyword()) :: map()
   def verdict(filters, opts \\ []), do: Verdict.run(filters, opts)
+
+  @doc """
+  Maps a verdict to a process exit code.
+
+    * `0` - `:confirmed_flowing` or `:quiet`
+    * `1` - `:stalled` or `:silent`
+    * `2` - the verdict cannot tell: `:unconfirmable`, `:insufficient_data` or
+      `:unavailable`
+
+  `:unavailable` is 2 and never 0. An atom that is not a verdict is also 2, so
+  an unknown future verdict never reads as success. This is the single mapping
+  the Mix task and the documentation use.
+  """
+  @doc since: "2.9.0"
+  @spec exit_code(atom()) :: 0 | 1 | 2
+  def exit_code(verdict), do: Verdict.exit_code(verdict)
+
+  @doc false
+  @spec exit_codes() :: %{atom() => 0 | 1 | 2}
+  def exit_codes, do: Verdict.exit_codes()
 
   @doc """
   The closed list of verdicts `verdict/2` can return.

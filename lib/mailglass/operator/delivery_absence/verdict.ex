@@ -1,6 +1,7 @@
 defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   @moduledoc false
-  # One verdict per tenant. `run/2` gathers six bounded reads through
+  # One verdict per tenant. `run/2` gathers six bounded reads (a seventh when
+  # telemetry is on) through
   # `Mailglass.Operator.DeliveryAbsence` (or the module given as `:reader`, a
   # test-only seam, not part of the public contract), then hands plain values to the pure `decide/2`.
   #
@@ -31,6 +32,18 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   }
 
   @positive [:confirmed_flowing]
+
+  # One code per verdict: 0 healthy or quiet, 1 act, 2 cannot tell. Anything
+  # not listed is 2, so an unknown verdict never reads as success.
+  @exit_codes %{
+    confirmed_flowing: 0,
+    quiet: 0,
+    stalled: 1,
+    silent: 1,
+    unconfirmable: 2,
+    insufficient_data: 2,
+    unavailable: 2
+  }
 
   @baseline_days 60
 
@@ -69,16 +82,50 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   @spec defaults() :: %{atom() => pos_integer()}
   def defaults, do: @defaults
 
+  @spec exit_codes() :: %{atom() => 0 | 1 | 2}
+  def exit_codes, do: @exit_codes
+
+  @spec exit_code(atom()) :: 0 | 1 | 2
+  def exit_code(verdict) when is_atom(verdict), do: Map.get(@exit_codes, verdict, 2)
+
   @spec run(map() | keyword(), keyword()) :: map()
   def run(filters, opts \\ []) do
-    {reader, thresholds} = parse_opts!(opts)
+    started = System.monotonic_time()
+    {reader, telemetry?, thresholds} = parse_opts!(opts)
     %{tenant_id: tenant_id, as_of: as_of} = reader.observation_context(filters)
 
-    case gather(reader, tenant_id, as_of, thresholds) do
-      {:ok, inputs} -> decide(inputs, thresholds)
-      {:error, leg} -> unavailable(leg, as_of, thresholds)
-    end
+    {result, snapshot} =
+      case gather(reader, tenant_id, as_of, thresholds, telemetry?) do
+        {:ok, inputs} -> {decide(inputs, thresholds), Map.get(inputs, :snapshot)}
+        {:error, leg} -> {unavailable(leg, as_of, thresholds), nil}
+      end
+
+    if telemetry?, do: emit(result, tenant_id, snapshot, started)
+    result
   end
+
+  # One-shot event, not a span. `:telemetry.execute/3` isolates raising
+  # handlers. Metadata is a literal map of identifiers and closed atoms only.
+  defp emit(result, tenant_id, snapshot, started) do
+    measurements = %{
+      duration: System.monotonic_time() - started,
+      dispatched_unconfirmed_count: if(snapshot, do: snapshot.unconfirmed_count, else: 0),
+      stuck_queued_count: if(snapshot, do: snapshot.stuck_queued_count, else: 0),
+      oldest_unconfirmed_age_seconds: oldest_age(snapshot, result.as_of),
+      zero_days_now: Map.get(result.evidence, :zero_days_now)
+    }
+
+    :telemetry.execute([:mailglass, :delivery, :absence, :stop], measurements, %{
+      tenant_id: tenant_id,
+      verdict: result.verdict,
+      reason: result.reason
+    })
+  end
+
+  defp oldest_age(%{oldest_unconfirmed_at: %DateTime{} = oldest}, as_of),
+    do: DateTime.diff(as_of, oldest)
+
+  defp oldest_age(_snapshot, _as_of), do: nil
 
   @doc """
   Pure decision table. First match wins; the final clause raises.
@@ -262,7 +309,7 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
     }
   end
 
-  defp gather(reader, tenant_id, as_of, t) do
+  defp gather(reader, tenant_id, as_of, t, telemetry?) do
     base = %{tenant_id: tenant_id, as_of: as_of}
 
     count_filters =
@@ -294,20 +341,55 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
          {:ok, baseline} <-
            guarded(:baseline, fn -> reader.read_dispatch_baseline(base) end, &baseline?/1),
          {:ok, recent} <-
-           guarded(:recent, fn -> reader.read_recent_dispatches(recent_filters) end, &recent?/1) do
-      {:ok,
-       %{
-         as_of: as_of,
-         days: Enum.sort_by(baseline.days, &elem(&1, 0), Date),
-         confirmed_horizon: confirmed_horizon,
-         confirmed_recent: confirmed_recent,
-         dispatched_short: recent.short,
-         dispatched_long: recent.long,
-         unconfirmed: unconfirmed,
-         judged: judged
-       }}
+           guarded(:recent, fn -> reader.read_recent_dispatches(recent_filters) end, &recent?/1),
+         {:ok, snapshot} <- snapshot_leg(reader, telemetry?, count_filters) do
+      inputs = %{
+        as_of: as_of,
+        days: Enum.sort_by(baseline.days, &elem(&1, 0), Date),
+        confirmed_horizon: confirmed_horizon,
+        confirmed_recent: confirmed_recent,
+        dispatched_short: recent.short,
+        dispatched_long: recent.long,
+        unconfirmed: unconfirmed,
+        judged: judged
+      }
+
+      {:ok, if(snapshot, do: Map.put(inputs, :snapshot, snapshot), else: inputs)}
     end
   end
+
+  # Only read when the caller opted into telemetry: stuck-queued count and the
+  # oldest unconfirmed dispatch are not part of the verdict's own evidence.
+  defp snapshot_leg(_reader, false, _filters), do: {:ok, nil}
+
+  defp snapshot_leg(reader, true, filters) do
+    guarded(
+      :snapshot,
+      fn -> reader.read_tenant(Map.put(filters, :sample_limit, 1)) end,
+      &snapshot?/1
+    )
+    |> case do
+      {:ok, read} ->
+        {:ok,
+         %{
+           unconfirmed_count: read.dispatched_unconfirmed.count,
+           oldest_unconfirmed_at: read.dispatched_unconfirmed.oldest_dispatched_at,
+           stuck_queued_count: read.stuck_queued.count
+         }}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  defp snapshot?(%{dispatched_unconfirmed: unconfirmed, stuck_queued: stuck}) do
+    is_map(unconfirmed) and is_map(stuck) and count?(Map.get(unconfirmed, :count)) and
+      (Map.get(unconfirmed, :oldest_dispatched_at) == nil or
+         match?(%DateTime{}, Map.get(unconfirmed, :oldest_dispatched_at))) and
+      count?(Map.get(stuck, :count))
+  end
+
+  defp snapshot?(_), do: false
 
   # The single rescue site of the read path. Never logs or returns the
   # exception: only the name of the failed leg leaves this function.
@@ -345,6 +427,12 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   defp parse_opts!(opts) do
     opts = Map.new(opts)
     {reader, opts} = Map.pop(opts, :reader, DeliveryAbsence)
+    {telemetry?, opts} = Map.pop(opts, :telemetry, false)
+
+    unless is_boolean(telemetry?) do
+      raise ArgumentError,
+            "verdict option :telemetry must be true or false, got: #{inspect(telemetry?)}"
+    end
 
     case Map.keys(opts) -- Map.keys(@defaults) do
       [] ->
@@ -366,7 +454,7 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
         end
       end)
 
-    {reader, clamp(thresholds)}
+    {reader, telemetry?, clamp(thresholds)}
   end
 
   defp clamp(t) do
