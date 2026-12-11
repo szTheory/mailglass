@@ -9,11 +9,11 @@
 
 ### Read model (ABSM)
 
-- [ ] **ABSM-01**: Operator delivery rows include `dispatched_at` alongside the already-projected `delivered_at`.
-- [ ] **ABSM-02**: An operator or host can read, per tenant, the deliveries dispatched more than N ago with no delivery confirmation, over a bounded lookback, excluding terminal, suppressed, failed, bounced, opened and clicked rows.
-- [ ] **ABSM-03**: Deliveries stuck in `:queued` are reported as a separate named finding from dispatched-unconfirmed ones.
-- [ ] **ABSM-04**: The read model is read-only, scoped by tenant, and never mixes tenants; a two-tenant fixture proves one tenant's stall is invisible to the other.
-- [ ] **ABSM-05**: Query cost is measured with EXPLAIN at about 1M deliveries per tenant, and the index (V07) decision is recorded with the evidence.
+- [x] **ABSM-01**: Operator delivery rows include `dispatched_at` alongside the already-projected `delivered_at`.
+- [x] **ABSM-02**: An operator or host can read, per tenant, the deliveries dispatched more than N ago with no delivery confirmation, over a bounded lookback, excluding terminal, suppressed, failed, bounced, opened and clicked rows.
+- [x] **ABSM-03**: Deliveries stuck in `:queued` are reported as a separate named finding from dispatched-unconfirmed ones.
+- [x] **ABSM-04**: The read model is read-only, scoped by tenant, and never mixes tenants; a two-tenant fixture proves one tenant's stall is invisible to the other.
+- [x] **ABSM-05**: Query cost is measured with EXPLAIN at about 1M deliveries per tenant, and the index (V07) decision is recorded with the evidence.
 
 ### Verdicts (ABSV)
 
@@ -33,8 +33,8 @@
 
 ### Truth fixes (TRUTH)
 
-- [ ] **TRUTH-01**: The `Outbound` moduledoc no longer claims `Events.Reconciler` reconciles orphan `:queued` rows, and a contract test pins the claim to a real mechanism.
-- [ ] **TRUTH-02**: Mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests (MG-REQ-B).
+- [x] **TRUTH-01**: The `Outbound` moduledoc no longer claims `Events.Reconciler` reconciles orphan `:queued` rows, and a contract test pins the claim to a real mechanism.
+- [x] **TRUTH-02**: Mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests (MG-REQ-B).
 - [ ] **TRUTH-03**: SEED-008's stale claims (the `delivered_at` projection and the Swoosh client suggestion) are corrected.
 
 ### Sender-domain preflight (PREF, gated; may be cut at go/no-go)
@@ -74,13 +74,13 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ABSM-01 | Phase 186 | Pending |
-| ABSM-02 | Phase 186 | Pending |
-| ABSM-03 | Phase 186 | Pending |
-| ABSM-04 | Phase 186 | Pending |
-| ABSM-05 | Phase 186 | Pending |
-| TRUTH-01 | Phase 186 | Pending |
-| TRUTH-02 | Phase 186 | Pending |
+| ABSM-01 | Phase 186 | Complete |
+| ABSM-02 | Phase 186 | Complete |
+| ABSM-03 | Phase 186 | Complete |
+| ABSM-04 | Phase 186 | Complete |
+| ABSM-05 | Phase 186 | Complete |
+| TRUTH-01 | Phase 186 | Complete |
+| TRUTH-02 | Phase 186 | Complete |
 | ABSV-01 | Phase 187 | Pending |
 | ABSV-02 | Phase 187 | Pending |
 | ABSV-03 | Phase 187 | Pending |

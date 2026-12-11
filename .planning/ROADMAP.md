@@ -50,7 +50,7 @@
 
 **Commit kinds:** core and admin `lib` changes are `feat(...)`/`fix(...)`; planning, docs and guides are `docs:`/`chore:`. Do not hand-edit `.planning/release-target.json` outside the close-out PR. Verification follows D-52 (zero human UAT): every criterion below is closed by an automated, mutation-proven test or a machine-run check.
 
-- [ ] **Phase 186: Read-Model Core and Truth Fixes** - Per-tenant stall query, `dispatched_at` projection, EXPLAIN-backed index decision, and the false moduledoc and mail-client claims corrected
+- [x] **Phase 186: Read-Model Core and Truth Fixes** - Per-tenant stall query, `dispatched_at` projection, EXPLAIN-backed index decision, and the false moduledoc and mail-client claims corrected (completed 2026-12-10)
 - [ ] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged)
 - [ ] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide
 - [ ] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict
@@ -69,15 +69,15 @@
   3. With two tenants in the fixture, tenant A's stalled deliveries never appear in tenant B's result, and the read model performs no writes.
   4. The EXPLAIN evidence at about 1M deliveries per tenant is recorded, along with the decision to add or skip the V07 index.
   5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 Plans:
 **Wave 1**
-- [ ] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export
-- [ ] 186-02-PLAN.md — `dispatched_at` operator projection and mutation-proven mail-client defense tests
+- [x] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export
+- [x] 186-02-PLAN.md — `dispatched_at` operator projection and mutation-proven mail-client defense tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 186-03-PLAN.md — isolation, no-writes and schema-prefix contract tests; Outbound moduledoc truth fix
-- [ ] 186-04-PLAN.md — EXPLAIN gate at 1M rows and recorded V07 decision
+- [x] 186-03-PLAN.md — isolation, no-writes and schema-prefix contract tests; Outbound moduledoc truth fix
+- [x] 186-04-PLAN.md — EXPLAIN gate at 1M rows and recorded V07 decision
 
 ### Phase 187: Verdict Semantics and Baseline
 **Goal**: Every tenant gets exactly one verdict from a closed, documented set in which silence, missing webhooks and read failures can never render as healthy.
@@ -140,7 +140,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 186. Read-Model Core and Truth Fixes | 0/TBD | Not started | - |
+| 186. Read-Model Core and Truth Fixes | 4/4 | Complete    | 2026-12-10 |
 | 187. Verdict Semantics and Baseline | 0/TBD | Not started | - |
 | 188. Telemetry, Mix Task and Alerting Recipe | 0/TBD | Not started | - |
 | 189. Admin Absence Surface | 0/TBD | Not started | - |

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.12
 milestone_name: Delivery-Absence Signal
-current_phase: 186
-current_phase_name: Read-Model Core and Truth Fixes
+current_phase: 187
+current_phase_name: Verdict Semantics and Baseline
 status: planning
-stopped_at: "Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete"
-last_updated: "2026-12-11T04:33:57.174Z"
+stopped_at: Phase 186 complete, ready to plan Phase 187
+last_updated: "2026-12-11T04:45:05.827Z"
 last_activity: 2026-12-10
-last_activity_desc: v2.12 roadmap created (6 phases, 22/22 requirements mapped)
-state_head: 55f38e42a16451536207fa51fe5613d339649309
+last_activity_desc: Phase 186 complete, transitioned to Phase 187
+state_head: 89ace6fc1f967ff7357a5c4d0a08e7bedb543d02
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 0
-  percent: 0
+  completed_plans: 4
+  percent: 17
 ---
 
 # Project State
@@ -31,12 +31,12 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 
 ## Current Position
 
-Phase: 186 (Read-Model Core and Truth Fixes) — READY TO EXECUTE
-Plan: —
-Status: Roadmap created, ready to plan Phase 186
-Last activity: 2026-12-10 — v2.12 roadmap created (6 phases, 22/22 requirements mapped)
+Phase: 187 — Verdict Semantics and Baseline
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-10 — Phase 186 complete, transitioned to Phase 187
 
-Progress: [░░░░░░░░░░] 0% (0/6 phases)
+Progress: [██░░░░░░░░] 17% (0/6 phases)
 
 ## v2.12 Roadmap Shape
 
@@ -178,7 +178,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 
 **Velocity:**
 
-- Total plans completed: 209
+- Total plans completed: 213
 - Average duration: 14m
 - Total execution time: 72m
 
@@ -207,6 +207,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 | 181 | 4 | - | - |
 | 182 | 6 | - | - |
 | 183 | 3 | - | - |
+| 186 | 4 | - | - |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -875,7 +876,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 ## Session Continuity
 
 Last session: 2026-12-02T04:08:00.482Z
-Stopped at: Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete
+Stopped at: Phase 186 complete, ready to plan Phase 187
 Resume file: None
 
 Previous stop: Phase 184 recovery loop, stopped by the owner-approved course correction (see .planning/V2.11-BACK-ON-TRACK.md). Older Plan 56, D-66 and Plan50-audit-status text in this file is historical.
