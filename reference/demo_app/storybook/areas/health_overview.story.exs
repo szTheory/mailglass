@@ -79,6 +79,9 @@ defmodule Storybook.Areas.HealthOverview do
         window_copy={@window_copy}
         window_description={@window_description}
         observed_at={@observed_at}
+        absence={@absence}
+        absence_queued={@absence_queued}
+        absence_links={[]}
       />
     </div>
     """

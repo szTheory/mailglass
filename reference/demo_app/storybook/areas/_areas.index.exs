@@ -24,6 +24,7 @@ defmodule Storybook.Areas do
   def folder_index, do: 2
 
   def entry("account_scope"), do: [name: "Account scope"]
+  def entry("delivery_absence"), do: [name: "Delivery reports"]
   def entry("delivery_investigation"), do: [name: "Delivery investigation"]
   def entry("health_overview"), do: [name: "Health overview"]
   def entry("inbound_evidence"), do: [name: "Inbound evidence"]
