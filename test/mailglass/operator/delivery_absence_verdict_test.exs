@@ -73,4 +73,69 @@ defmodule Mailglass.Operator.DeliveryAbsenceVerdictTest do
                [:lookback_hours, :queued_lookback_hours, :unconfirmed_after_hours]
     end
   end
+
+  describe "options" do
+    test "out-of-range thresholds are clamped once and window reports the values used" do
+      getfluent_500!("tenant-clamp")
+
+      result =
+        DeliveryAbsence.verdict(%{tenant_id: "tenant-clamp", as_of: @as_of},
+          proof_horizon_hours: 2000,
+          stall_lookback_hours: 500,
+          stall_recent_hours: 1500
+        )
+
+      assert result.window.proof_horizon_hours == 720
+      assert result.window.stall_lookback_hours == 168
+      assert result.window.stall_recent_hours == 720
+    end
+
+    test "stall_recent_hours never exceeds a shortened proof horizon" do
+      getfluent_500!("tenant-clamp-recent")
+
+      result =
+        DeliveryAbsence.verdict(%{tenant_id: "tenant-clamp-recent", as_of: @as_of},
+          proof_horizon_hours: 48
+        )
+
+      assert result.window.proof_horizon_hours == 48
+      assert result.window.stall_recent_hours == 48
+    end
+
+    test "a threshold that is not a positive integer raises instead of defaulting" do
+      filters = %{tenant_id: "tenant-opts", as_of: @as_of}
+
+      for bad <- [0, -3, 1.5, nil, "10"] do
+        assert_raise ArgumentError, ~r/min_dispatches.*positive integer/, fn ->
+          DeliveryAbsence.verdict(filters, min_dispatches: bad)
+        end
+      end
+
+      assert_raise ArgumentError, ~r/unknown verdict option/, fn ->
+        DeliveryAbsence.verdict(filters, nope: 1)
+      end
+    end
+  end
+
+  describe "historical as_of" do
+    test "a delivered event after as_of does not confirm the earlier moment" do
+      getfluent_500!("tenant-replay")
+
+      later = DateTime.add(@as_of, 3600, :second)
+
+      AbsenceFixtures.insert_delivery!(%{
+        tenant_id: "tenant-replay",
+        last_event_type: :delivered,
+        dispatched_at: DateTime.add(@as_of, -7200, :second),
+        delivered_at: later,
+        last_event_at: later
+      })
+
+      result = verdict("tenant-replay")
+
+      assert result.evidence.confirmed_horizon == false
+      assert result.evidence.confirmed_recent == false
+      refute result.verdict == :confirmed_flowing
+    end
+  end
 end

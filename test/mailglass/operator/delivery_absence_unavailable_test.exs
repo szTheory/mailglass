@@ -128,8 +128,14 @@ defmodule Mailglass.Operator.DeliveryAbsenceUnavailableTest do
       assert_raise ArgumentError, ~r/unknown verdict option/, fn -> run(min_dispatchs: 5) end
     end
 
-    test "an invalid option value falls back to the default" do
-      assert run(min_dispatches: -1, stall_min_percent: "x").verdict == :confirmed_flowing
+    test "an invalid option value raises instead of falling back to the default" do
+      assert_raise ArgumentError, ~r/min_dispatches.*positive integer/, fn ->
+        run(min_dispatches: -1)
+      end
+
+      assert_raise ArgumentError, ~r/stall_min_percent.*positive integer/, fn ->
+        run(stall_min_percent: "x")
+      end
     end
 
     test "a hole in the decision table raises and is not reported as unavailable" do
