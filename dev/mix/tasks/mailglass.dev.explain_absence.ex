@@ -85,36 +85,31 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
   defp fmt(n) when is_float(n), do: :erlang.float_to_binary(n, decimals: 2)
   defp fmt(n), do: to_string(n)
 
+  # Pairs every `Rows Removed by Filter` line with the `rows=` of the plan node it
+  # belongs to (the nearest node line above it), then reports the pair of the node
+  # with the largest removal. Both numbers are per-loop figures from one node, so
+  # the ratio is never computed over mixed populations.
   @doc false
   def parse_filter_stats(text) when is_binary(text) do
-    lines = String.split(text, "\n")
+    {pairs, _} =
+      text
+      |> String.split("\n")
+      |> Enum.reduce({[], nil}, fn line, {acc, node_rows} ->
+        cond do
+          m = Regex.run(~r/actual time=[\d.]+\.\.[\d.]+ rows=(\d+)/, line) ->
+            {acc, String.to_integer(List.last(m))}
 
-    removed =
-      lines
-      |> Enum.flat_map(fn line ->
-        case Regex.run(~r/Rows Removed by Filter:\s*(\d+)/, line) do
-          [_, n] -> [String.to_integer(n)]
-          _ -> []
+          m = Regex.run(~r/Rows Removed by Filter:\s*(\d+)/, line) ->
+            {[%{removed: String.to_integer(List.last(m)), rows: node_rows} | acc], node_rows}
+
+          true ->
+            {acc, node_rows}
         end
       end)
 
-    case Enum.find_index(lines, &String.contains?(&1, "Rows Removed by Filter")) do
-      nil ->
-        %{removed: nil, rows: nil}
-
-      idx ->
-        rows =
-          lines
-          |> Enum.take(idx)
-          |> Enum.reverse()
-          |> Enum.find_value(fn line ->
-            case Regex.run(~r/actual time=[\d.]+\.\.[\d.]+ rows=(\d+)/, line) do
-              [_, n] -> String.to_integer(n)
-              _ -> nil
-            end
-          end)
-
-        %{removed: Enum.sum(removed), rows: rows}
+    case pairs do
+      [] -> %{removed: nil, rows: nil}
+      _ -> Enum.max_by(pairs, & &1.removed)
     end
   end
 
@@ -463,7 +458,7 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
     # EXPLAIN-186: delivery absence read model cost
 
     server_version: #{results.server_version}
-    date: #{Date.utc_today()}
+    date: #{Mailglass.Clock.utc_now() |> DateTime.to_date()}
     requested tenant-a rows: #{rows}; runs per query: #{runs}
     as_of: #{DateTime.to_iso8601(@as_of)}
 

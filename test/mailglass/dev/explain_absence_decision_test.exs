@@ -40,6 +40,23 @@ defmodule Mailglass.Dev.ExplainAbsenceDecisionTest do
              Gate.parse_filter_stats("Seq Scan on x (actual time=0.1..0.2 rows=3 loops=1)")
   end
 
+  test "parse_filter_stats pairs removed and rows from the same node in a multi-node plan" do
+    plan = """
+    Gather  (cost=1.00..2.00 rows=10 width=8) (actual time=1.0..9.0 rows=500 loops=1)
+      ->  Parallel Seq Scan on a  (cost=0.00..1.00 rows=5 width=8) (actual time=0.1..8.0 rows=100 loops=3)
+            Filter: (x)
+            Rows Removed by Filter: 40
+      ->  Parallel Bitmap Heap Scan on b  (cost=0.00..1.00 rows=5 width=8) (actual time=0.1..8.0 rows=7000 loops=3)
+            Filter: (y)
+            Rows Removed by Filter: 9000
+            ->  Bitmap Index Scan on i  (cost=0.00..1.00 rows=5 width=0) (actual time=0.1..0.2 rows=16000 loops=1)
+    """
+
+    # Summed removed (9040) over the first node's rows (100) would give ratio 0.99;
+    # the consistent pair is the largest-removal node: 9000 removed vs 7000 rows.
+    assert %{removed: 9_000, rows: 7_000} = Gate.parse_filter_stats(plan)
+  end
+
   test "database guard" do
     refute Gate.safe_database?("mailglass_test")
     refute Gate.safe_database?("production")
