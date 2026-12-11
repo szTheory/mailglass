@@ -254,6 +254,140 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
     end
   end
 
+  # ------------------------------------------------------------------
+  # Cross-links and the telemetry guide row.
+  # ------------------------------------------------------------------
+
+  @event "[:mailglass, :delivery, :absence, :stop]"
+  @linking_guides ~w(guides/telemetry.md guides/webhooks.md guides/operator-incident-support.md)
+
+  defp backticked_list(cell) do
+    cell
+    |> String.replace("`", "")
+    |> String.split(",", trim: true)
+    |> Enum.map(&String.trim/1)
+    |> MapSet.new()
+  end
+
+  defp telemetry_row(guide) do
+    guide
+    |> String.split("\n")
+    |> Enum.find(&String.contains?(&1, "| `" <> @event <> "`"))
+  end
+
+  defp stability_keys(doc, first_column) do
+    [_, rest] = String.split(doc, "\n## Absence Telemetry Contract\n", parts: 2)
+    [section | _] = String.split(rest, "\n## ", parts: 2)
+
+    for line <- String.split(section, "\n"),
+        [_, key] <- [Regex.run(~r/^\| `(\w+)` \|/, line)],
+        in_table?(section, line, first_column),
+        into: MapSet.new(),
+        do: key
+  end
+
+  # A key row belongs to the table whose header row starts with first_column.
+  defp in_table?(section, line, first_column) do
+    section
+    |> String.split("\n\n")
+    |> Enum.any?(fn block ->
+      String.starts_with?(block, "| #{first_column} |") and String.contains?(block, line)
+    end)
+  end
+
+  defp telemetry_violations(guide, doc) do
+    case telemetry_row(guide) do
+      nil ->
+        [{:no_row, @event}]
+
+      row ->
+        cells = row |> String.split("|") |> Enum.map(&String.trim/1)
+        measurements = backticked_list(Enum.at(cells, 3, ""))
+        metadata = backticked_list(Enum.at(cells, 4, ""))
+
+        for {name, got, want} <- [
+              {:measurements, measurements, stability_keys(doc, "Measurement")},
+              {:metadata, metadata, stability_keys(doc, "Metadata")}
+            ],
+            got != want,
+            do: {:key_mismatch, name}
+    end ++
+      for s <- ["`telemetry: true`", "defaults to off", "the counts are 0", "branch on the verdict"],
+          not String.contains?(guide, s),
+          do: {:missing_text, s}
+  end
+
+  defp link_violations(guides) do
+    for {path, text} <- guides,
+        not String.contains?(text, "](./#{@guide_file})"),
+        do: {:no_link, path}
+  end
+
+  defp whitelist_violations(guide) do
+    for k <- ["- `verdict`", "- `reason`"], not String.contains?(guide, k), do: {:no_bullet, k}
+  end
+
+  describe "cross-links and the telemetry guide" do
+    test "telemetry, webhooks and incident guides each link to the guide, which exists" do
+      guides = for path <- @linking_guides, do: {path, File.read!(path)}
+      assert link_violations(guides) == []
+      assert File.exists?("guides/#{@guide_file}")
+    end
+
+    test "the telemetry guide row key sets equal the stability tables" do
+      guide = File.read!("guides/telemetry.md")
+      doc = File.read!("docs/api_stability.md")
+
+      assert telemetry_violations(guide, doc) == []
+      assert whitelist_violations(guide) == []
+      assert MapSet.size(stability_keys(doc, "Measurement")) == 5
+      assert MapSet.size(stability_keys(doc, "Metadata")) == 3
+    end
+
+    test "the new webhooks link sits in the telemetry recipes section" do
+      webhooks = File.read!("guides/webhooks.md")
+      [before_section, section] = String.split(webhooks, "\n## 3. Telemetry recipes\n", parts: 2)
+
+      assert section =~ "](./#{@guide_file})"
+      refute before_section =~ "](./#{@guide_file})"
+
+      assert length(String.split(before_section, "### Delivered events must be enabled")) == 2
+      [pre, _] = String.split(before_section, "## 2. Multi-tenant patterns")
+      assert pre =~ "### Delivered events must be enabled"
+    end
+
+    test "teeth: each drift kind is flagged" do
+      guide = File.read!("guides/telemetry.md")
+      doc = File.read!("docs/api_stability.md")
+      assert telemetry_violations(guide, doc) == []
+
+      drops_measurement = String.replace(guide, "`duration, ", "`")
+
+      extra_metadata =
+        String.replace(guide, "`tenant_id, verdict, reason`", "`tenant_id, verdict, reason, to`")
+
+      no_opt_in = String.replace(guide, "`telemetry: true`", "an option")
+
+      for {label, mutated} <- [
+            {"missing measurement key", drops_measurement},
+            {"extra metadata key", extra_metadata},
+            {"missing opt-in sentence", no_opt_in}
+          ] do
+        assert mutated != guide, label
+        assert telemetry_violations(mutated, doc) != [], "not flagged: #{label}"
+      end
+
+      for path <- @linking_guides do
+        text = File.read!(path)
+        stripped = String.replace(text, "](./#{@guide_file})", "](./other.md)")
+        assert link_violations([{path, stripped}]) != [], "link drop not flagged: #{path}"
+        assert link_violations([{path, text}]) == []
+      end
+
+      assert whitelist_violations(String.replace(guide, "- `reason`", "- `why`")) != []
+    end
+  end
+
   defp drop_line(text, prefix) do
     text
     |> String.split("\n")
