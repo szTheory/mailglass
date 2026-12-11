@@ -22,11 +22,22 @@ defmodule Mailglass.Telemetry do
       — Measurements on `:stop`: `%{duration: native_time}`
       — Metadata: `%{tenant_id: string, mailable: atom}`
 
+  ### Delivery absence
+
+    * `[:mailglass, :delivery, :absence, :stop]` is a one-shot event, not a
+      span: there is no `:start` or `:exception`. It is emitted once per call
+      to `Mailglass.Operator.DeliveryAbsence.verdict/2`, and only when that
+      call passes `telemetry: true`.
+      — Measurements: `%{duration: native_time, dispatched_unconfirmed_count:
+      integer, stuck_queued_count: integer, oldest_unconfirmed_age_seconds:
+      integer | nil, zero_days_now: integer | nil}`
+      — Metadata: `%{tenant_id: string, verdict: atom, reason: atom}`
+
   ## Metadata Policy
 
   **Whitelisted keys:** `:tenant_id, :mailable, :provider, :stream, :status,
   :message_id, :delivery_id, :event_id, :latency_ms, :recipient_count,
-  :bytes, :retry_count`.
+  :bytes, :retry_count, :verdict, :reason`.
 
   **Forbidden (PII):** `:to, :from, :body, :html_body, :subject, :headers,
   :recipient, :email`.
