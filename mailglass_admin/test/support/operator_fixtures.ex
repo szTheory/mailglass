@@ -12,6 +12,7 @@ defmodule MailglassAdmin.TestSupport.OperatorFixtures do
 
   @tenant_id "browser-tenant"
   @reader_faults_key {__MODULE__, :reader_faults}
+  @absence_reader_key {__MODULE__, :absence_reader}
 
   def seed_browser_scenario!(opts \\ []) do
     reset!()
@@ -962,6 +963,38 @@ defmodule MailglassAdmin.TestSupport.OperatorFixtures do
     kind
   end
 
+  @doc """
+  Arms the delivery-absence readers for every LiveView that mounts afterwards.
+
+  `reader` is a two-arity function or a verdict map returned for any call.
+  Options: `:queue_reader` (a one-arity function or a `read_tenant`-shaped map)
+  and `:timeout_ms`. Only what is armed replaces the production default. The
+  registry is global because the readers run in async tasks, not in the
+  LiveView or test process; callers are `async: false` and clear it on exit.
+  """
+  def arm_absence_reader!(reader, opts \\ []) do
+    armed =
+      %{reader: wrap_absence_reader(reader, 2)}
+      |> put_unless_nil(:queue_reader, wrap_absence_reader(opts[:queue_reader], 1))
+      |> put_unless_nil(:timeout_ms, opts[:timeout_ms])
+
+    :persistent_term.put(@absence_reader_key, armed)
+    :ok
+  end
+
+  def clear_absence_reader!, do: :persistent_term.erase(@absence_reader_key)
+
+  @doc false
+  def armed_absence_readers, do: :persistent_term.get(@absence_reader_key, %{})
+
+  defp wrap_absence_reader(nil, _arity), do: nil
+  defp wrap_absence_reader(fun, arity) when is_function(fun, arity), do: fun
+  defp wrap_absence_reader(result, 2) when is_map(result), do: fn _filters, _opts -> result end
+  defp wrap_absence_reader(result, 1) when is_map(result), do: fn _filters -> result end
+
+  defp put_unless_nil(map, _key, nil), do: map
+  defp put_unless_nil(map, key, value), do: Map.put(map, key, value)
+
   def clear_reader_faults! do
     with_reader_faults(fn _faults -> %{} end)
   end
@@ -989,6 +1022,7 @@ defmodule MailglassAdmin.TestSupport.OperatorFixtures do
 
   def reset! do
     clear_reader_faults!()
+    clear_absence_reader!()
 
     TestRepo.query!(
       "TRUNCATE TABLE mailglass_inbound_replay_runs, mailglass_inbound_evidence, mailglass_inbound_records, mailglass_webhook_events, mailglass_events, mailglass_suppressions, mailglass_deliveries RESTART IDENTITY CASCADE"

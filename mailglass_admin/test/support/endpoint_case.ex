@@ -361,6 +361,24 @@ defmodule MailglassAdmin.TestOperatorHook do
       end
     end
 
+    armed = MailglassAdmin.TestSupport.OperatorFixtures.armed_absence_readers()
+
+    socket =
+      Enum.reduce(
+        [
+          reader: :absence_reader,
+          queue_reader: :absence_queue_reader,
+          timeout_ms: :absence_timeout_ms
+        ],
+        socket,
+        fn {key, assign_key}, acc ->
+          case Map.fetch(armed, key) do
+            {:ok, value} -> assign(acc, assign_key, value)
+            :error -> acc
+          end
+        end
+      )
+
     {:cont,
      socket
      |> assign(:operator_hook, :audit)
