@@ -301,5 +301,80 @@ defmodule MailglassAdmin.Operator.AbsenceLiveTest do
       assert_receive {:absence_read, _, _}
       assert_receive {:absence_queue_read, _}
     end
+
+    test "delivery updates while a read is in flight keep it: one read per leg, then it settles",
+         %{conn: conn} do
+      insert_delivery!(last_event_type: :delivered)
+
+      OperatorFixtures.arm_absence_reader!(
+        blocking_reader(self(), :verdict, flowing_verdict()),
+        queue_reader: blocking_queue_reader(self(), :queue, queue_result(0))
+      )
+
+      {:ok, view, _html} = open(conn)
+      assert_receive {:blocked, :verdict, verdict_pid}
+      assert_receive {:blocked, :queue, queue_pid}
+
+      for _ <- 1..5 do
+        Phoenix.PubSub.broadcast(
+          Mailglass.PubSub,
+          Mailglass.PubSub.Topics.events(tenant_id()),
+          {:delivery_updated, Ecto.UUID.generate(), :delivered, %{tenant_id: tenant_id()}}
+        )
+
+        html = render(view)
+        assert html =~ "Checking delivery reports"
+        refute html =~ "No issues found"
+      end
+
+      refute_receive {:blocked, :verdict, _}, 100
+      refute_receive {:blocked, :queue, _}, 100
+      assert :sys.get_state(view.pid).socket.assigns.absence == :loading
+
+      send(verdict_pid, :release)
+      send(queue_pid, :release)
+      html = render_async(view)
+
+      assert html =~ "No issues found"
+      assert has_element?(view, @card, "Delivery reports are arriving")
+    end
+
+    test "an Account change during a read discards the old read and starts a new one", %{
+      conn: conn
+    } do
+      insert_delivery!(tenant_id: "alpha-tenant", provider_message_id: "pm-alpha")
+      insert_delivery!(provider_message_id: "pm-selected")
+
+      test_pid = self()
+
+      OperatorFixtures.arm_absence_reader!(
+        fn %{tenant_id: id}, _opts ->
+          send(test_pid, {:blocked, {:verdict, id}, self()})
+
+          receive do
+            :release ->
+              if id == "alpha-tenant", do: insufficient_verdict(), else: flowing_verdict()
+          after
+            5_000 -> flowing_verdict()
+          end
+        end,
+        queue_reader: queue_result(0)
+      )
+
+      {:ok, view, _html} = open(conn)
+      assert_receive {:blocked, {:verdict, "test-tenant"}, old_pid}
+
+      render_patch(view, operator_path(%{"tenant_id" => "alpha-tenant"}))
+      assert_receive {:blocked, {:verdict, "alpha-tenant"}, new_pid}
+
+      send(old_pid, :release)
+      send(new_pid, :release)
+      html = render_async(view)
+
+      assigns = :sys.get_state(view.pid).socket.assigns
+      assert assigns.absence_for == "alpha-tenant"
+      assert assigns.absence.verdict == :insufficient_data
+      refute html =~ "No issues found"
+    end
   end
 end
