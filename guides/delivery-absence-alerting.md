@@ -53,12 +53,25 @@ STATUS=$?
 # The JSON object is the last line of stdout.
 RESULT=$(printf '%s\n' "$OUTPUT" | tail -n 1)
 
+# Exit 1 is also what Mix returns for a typo, a crash or a boot failure.
+# Trust the status only when the result parsed and carries a verdict.
+if ! VERDICT=$(printf '%s' "$RESULT" | jq -er '.verdict'); then
+  my_ticket open "delivery absence check failed to run (exit $STATUS): $OUTPUT"
+  exit 0
+fi
+
 case "$STATUS" in
   0) ;;                                                   # nothing to do
-  1) my_pager trigger "delivery absence: $RESULT" ;;      # stalled or silent
+  1) my_pager trigger "delivery absence $VERDICT: $RESULT" ;;  # stalled or silent
   *) my_ticket open "delivery absence needs a look: $RESULT" ;;
 esac
 ```
+
+Exit 1 is not proof of a stall. Mix also exits 1 for misuse, for an
+exception and for an application that fails to boot, and none of those print a
+verdict. Parse the JSON and confirm `verdict` is present before you treat exit
+1 as an absence finding, as the `jq -e` check above does. A run that prints no
+verdict is a failed check, so it opens a ticket and never pages.
 
 `--window` sets the lookback as `<n>h` or `<n>d`. The value must be greater
 than 48h, because the unconfirmed-after threshold is 24h and a shorter window
@@ -118,32 +131,47 @@ If a job already calls `verdict/2` with `telemetry: true`, a handler on the
 event keeps the routing in one place:
 
 ```elixir
+defmodule MyApp.Absence do
+  alias Mailglass.Operator.DeliveryAbsence
+
+  def handle(_event, _measurements, %{tenant_id: tenant_id, verdict: verdict}, _config) do
+    route(tenant_id, verdict, DeliveryAbsence.exit_code(verdict))
+  end
+
+  # Healthy and quiet readings need no action: exit code 0.
+  defp route(_tenant_id, :confirmed_flowing, 0), do: :ok
+  defp route(_tenant_id, :quiet, 0), do: :ok
+
+  # Exit code 1: page.
+  defp route(tenant_id, :stalled, 1), do: MyApp.Pager.trigger(tenant_id, :stalled)
+  defp route(tenant_id, :silent, 1), do: MyApp.Pager.trigger(tenant_id, :silent)
+
+  # Exit code 2: open a ticket, and treat a failed read as a pipeline problem.
+  defp route(tenant_id, :unavailable, 2), do: MyApp.Alerts.pipeline_problem(tenant_id)
+  defp route(tenant_id, :unconfirmable, 2), do: MyApp.Tickets.open(tenant_id, :unconfirmable)
+  defp route(tenant_id, :insufficient_data, 2), do: MyApp.Tickets.open(tenant_id, :insufficient_data)
+
+  # A verdict added in a future release exits 2 and lands here.
+  defp route(tenant_id, verdict, 2), do: MyApp.Tickets.open(tenant_id, verdict)
+end
+```
+
+Attach it with a named function capture:
+
+```elixir
 :telemetry.attach(
   "my-app-delivery-absence",
   [:mailglass, :delivery, :absence, :stop],
-  fn _event, _measurements, metadata, _config ->
-    case metadata.verdict do
-      verdict when verdict in [:stalled, :silent] ->
-        MyApp.Pager.trigger(metadata.tenant_id, verdict)
-
-      verdict when verdict in [:unconfirmable, :insufficient_data] ->
-        MyApp.Tickets.open(metadata.tenant_id, verdict)
-
-      :unavailable ->
-        MyApp.Alerts.pipeline_problem(metadata.tenant_id)
-
-      other ->
-        code = Mailglass.Operator.DeliveryAbsence.exit_code(other)
-        MyApp.Tickets.open(metadata.tenant_id, other, exit_code: code)
-    end
-  end,
+  &MyApp.Absence.handle/4,
   nil
 )
 ```
 
-The final clause catches a verdict added in a future release and uses
-`exit_code/1`, so your routing shares the library's mapping instead of keeping
-its own copy.
+The handler routes on `exit_code/1`, so it shares the library's mapping instead
+of keeping its own copy. Every verdict has its own clause, and the only
+catch-all is guarded to exit code 2, so `:confirmed_flowing` and `:quiet` can
+never raise an alert. A named capture also avoids the `:telemetry` warning for
+local functions.
 
 The event carries only the tenant id, the verdict, the reason, counts and ages;
 it carries no recipient data. On `:unavailable` the counts are 0, so route on
