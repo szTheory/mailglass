@@ -107,7 +107,7 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
             {"DeliveryAbsence.verdict(", :recipe2},
             {"telemetry: true", :recipe2},
             {"[:mailglass, :delivery, :absence, :stop]", :recipe3},
-            {"metadata.verdict", :recipe3}
+            {"&MyApp.Absence.handle/4", :recipe3}
           ],
           not String.contains?(guide, needle),
           do: {:recipe_missing, kind, needle}
@@ -203,7 +203,7 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
       assert guide =~ "Mailglass.Operator.DeliveryAbsence.verdict("
       assert guide =~ "telemetry: true"
       assert guide =~ "[:mailglass, :delivery, :absence, :stop]"
-      assert guide =~ "metadata.verdict"
+      assert guide =~ "&MyApp.Absence.handle/4"
     end
 
     test "carries no internal id and never calls quiet or unavailable healthy" do
@@ -251,6 +251,141 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
                List.delete(docs[:extras], "guides/delivery-absence-alerting.md"),
                docs[:groups_for_extras][:Guides]
              ) != []
+    end
+  end
+
+  # ------------------------------------------------------------------
+  # Recipe behaviour: the handler recipe is evaluated, not just pinned.
+  # ------------------------------------------------------------------
+
+  @stubs """
+  defmodule MyApp.Pager do
+    def trigger(tenant, verdict), do: send(self(), {:alert, :page, tenant, verdict})
+  end
+
+  defmodule MyApp.Tickets do
+    def open(tenant, verdict), do: send(self(), {:alert, :ticket, tenant, verdict})
+  end
+
+  defmodule MyApp.Alerts do
+    def pipeline_problem(tenant), do: send(self(), {:alert, :pipeline, tenant, :unavailable})
+  end
+  """
+
+  defp handler_block(guide) do
+    Enum.find(elixir_blocks(guide), &String.contains?(&1, "defmodule MyApp.Absence"))
+  end
+
+  # Compiles stubs and the guide's handler module, calls handle/4 once per
+  # verdict and returns %{verdict => alerts received}.
+  defp route_all(guide) do
+    block = handler_block(guide) || flunk("no handler recipe block")
+    modules = Code.compile_string(@stubs) ++ Code.compile_string(block)
+
+    try do
+      for v <- DeliveryAbsence.verdicts(), into: %{} do
+        MyApp.Absence.handle(
+          [:mailglass, :delivery, :absence, :stop],
+          %{},
+          %{tenant_id: "t1", verdict: v},
+          nil
+        )
+
+        {v, drain([])}
+      end
+    after
+      for {mod, _} <- modules do
+        :code.purge(mod)
+        :code.delete(mod)
+      end
+    end
+  end
+
+  defp drain(acc) do
+    receive do
+      {:alert, kind, _t, _v} -> drain([kind | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
+  defp recipe1_violations(guide) do
+    [_, rest] = String.split(guide, "\n## Recipe 1:", parts: 2)
+    [recipe | _] = String.split(rest, "\n## Recipe 2:", parts: 2)
+    parse_at = with {at, _} <- :binary.match(recipe, "jq -er"), do: at
+    {case_at, _} = :binary.match(recipe, ~s(case "$STATUS"))
+
+    for {ok?, label} <- [
+          {is_integer(parse_at) and parse_at < case_at, :verdict_parsed_before_case},
+          {String.contains?(recipe, "Mix also exits 1"), :exit_one_ambiguity_stated},
+          {String.contains?(recipe, "confirm `verdict` is present"), :verdict_presence_required}
+        ],
+        not ok?,
+        do: label
+  end
+
+  describe "recipe behaviour" do
+    test "every recipe code block parses" do
+      blocks = elixir_blocks(File.read!(@guide_path))
+      assert length(blocks) >= 4
+      for b <- blocks, do: assert({:ok, _} = Code.string_to_quoted(b))
+    end
+
+    test "the handler never alerts on :confirmed_flowing or :quiet, and alerts on the rest" do
+      result = route_all(File.read!(@guide_path))
+
+      assert result[:confirmed_flowing] == []
+      assert result[:quiet] == []
+      assert result[:stalled] == [:page]
+      assert result[:silent] == [:page]
+      assert result[:unconfirmable] == [:ticket]
+      assert result[:insufficient_data] == [:ticket]
+      assert result[:unavailable] == [:pipeline]
+      assert map_size(result) == 7
+    end
+
+    test "the handler is attached as a named capture, not an anonymous function" do
+      guide = File.read!(@guide_path)
+      attach = Enum.find(elixir_blocks(guide), &String.contains?(&1, ":telemetry.attach("))
+      assert attach =~ "&MyApp.Absence.handle/4"
+      refute attach =~ "fn "
+    end
+
+    test "teeth: a catch-all handler that alerts on healthy readings is detected" do
+      guide = File.read!(@guide_path)
+
+      mutated =
+        String.replace(
+          guide,
+          "  defp route(_tenant_id, :confirmed_flowing, 0), do: :ok\n",
+          "  defp route(t, v, _), do: MyApp.Tickets.open(t, v)\n  defp route(_tenant_id, :confirmed_flowing, 0), do: :ok\n"
+        )
+
+      assert mutated != guide
+      assert route_all(mutated)[:confirmed_flowing] != []
+    end
+
+    test "recipe 1 requires a parsed verdict before treating exit 1 as a stall" do
+      guide = File.read!(@guide_path)
+      assert recipe1_violations(guide) == []
+
+      for {label, from, to} <- [
+            {"parse moved after case", "jq -er", "jq -r"},
+            {"ambiguity prose removed", "Mix also exits 1", "Mix exits"},
+            {"presence prose removed", "confirm `verdict` is present", "check it"}
+          ] do
+        mutated = String.replace(guide, from, to)
+        assert mutated != guide, label
+        assert recipe1_violations(mutated) != [], "not flagged: #{label}"
+      end
+    end
+
+    test "mix.exs lists the guide exactly once in extras and in the Guides group" do
+      docs = Mix.Project.config()[:docs]
+      path = "guides/#{@guide_file}"
+
+      assert Enum.count(docs[:extras], &(&1 == path)) == 1
+      assert Enum.count(docs[:groups_for_extras][:Guides], &(&1 == path)) == 1
     end
   end
 
