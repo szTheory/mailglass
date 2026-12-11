@@ -260,6 +260,9 @@ defmodule Mailglass.Operator.DeliveryAbsence do
     }
   end
 
+  # The awaiting-report list follows `read_tenant/1` and applies no deferral
+  # clause, so it can include recently deferred rows that the verdict excludes
+  # from its evidence; it therefore prints no count.
   @doc false
   @spec restrict(Ecto.Queryable.t(), :awaiting_report | :not_handed_off, keyword() | map()) ::
           Ecto.Query.t()

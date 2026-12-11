@@ -248,7 +248,9 @@ shows one of seven verdicts, or a loading state, each with a reason and a next s
 Loading and “Can't check right now” are never an all-clear. The card is read for the
 selected Account only and never across Accounts. It links to the emails behind a
 finding with the `absence` filter (sent with no delivery report yet, or queued and not
-handed to the provider) and has no link where nothing can be listed. Storybook shows
+handed to the provider) and has no link where nothing can be listed. The list
+for sent-with-no-report can include recently deferred emails that the verdict leaves
+out of its evidence, so the card prints no count beside the link. Storybook shows
 every state at 375 px first (`delivery_absence` under Areas).
 
 All custom help, stat hints, and copyable timestamp tooltips use the shared
