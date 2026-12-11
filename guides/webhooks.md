@@ -222,6 +222,42 @@ taxonomy:
 | `email.bounced` | `:bounced` |
 | `email.complained` | `:complained` |
 
+### Delivered events must be enabled
+
+mailglass can only report delivery confirmation it has observed. A provider
+webhook that carries bounces and complaints does not necessarily carry
+delivered events; the delivered event is a separate subscription.
+
+Each provider event below normalizes to `:delivered`:
+
+| Provider | Delivered event |
+|----------|-----------------|
+| Postmark | `Delivery` |
+| SendGrid | `delivered` |
+| Mailgun | `delivered` |
+| Resend | `email.delivered` |
+| SES | `Delivery` |
+
+Enabling that event is host-side setup, and the steps vary by provider and
+by account. mailglass cannot see provider-side configuration, so check your
+provider's own current documentation for the delivered event. For SES this
+includes a configuration set event destination that publishes delivery
+events, then the SNS subscription.
+
+Mailgun, SES, and Resend are not mounted by default (only Postmark and
+SendGrid are), and the events of an unmounted provider never arrive. A Swoosh
+adapter that returns no message id gets a synthetic id that no webhook can
+match, so those deliveries stay unconfirmed.
+
+When a tenant is still sending and has enough history, but no delivered event
+has been observed for it in 30 days,
+`Mailglass.Operator.DeliveryAbsence.verdict/2` returns `:unconfirmable`
+instead of a healthy or stalled verdict. A tenant with too little history
+reads `:insufficient_data`, and one that has stopped sending for longer than
+its own pattern explains reads `:silent`; those rules come first. See the
+Delivery Absence Verdict Contract section in
+[`docs/api_stability.md`](../docs/api_stability.md).
+
 ## 2. Multi-tenant patterns
 
 mailglass resolves the tenant AFTER the signature verifies ("verify-first,
