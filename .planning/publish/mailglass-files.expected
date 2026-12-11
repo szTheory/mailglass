@@ -9,6 +9,7 @@ guides/authoring-mailables.md
 guides/b2c-first-adopter.md
 guides/compatibility-and-deprecations.md
 guides/components.md
+guides/delivery-absence-alerting.md
 guides/dkim-setup.md
 guides/errors-and-troubleshooting.md
 guides/getting-started.md
@@ -100,6 +101,8 @@ lib/mailglass/migrations/postgres/v04.ex
 lib/mailglass/migrations/postgres/v05.ex
 lib/mailglass/migrations/postgres/v06.ex
 lib/mailglass/operator/deliveries.ex
+lib/mailglass/operator/delivery_absence.ex
+lib/mailglass/operator/delivery_absence/verdict.ex
 lib/mailglass/operator/replay_history.ex
 lib/mailglass/operator/replay_targets.ex
 lib/mailglass/operator/support_summary.ex
@@ -188,6 +191,7 @@ lib/mailglass/webhook/telemetry.ex
 lib/mailglass/webhook/verified_request.ex
 lib/mailglass/webhook/webhook_event.ex
 lib/mix/tasks/mail.doctor.ex
+lib/mix/tasks/mailglass.absence.ex
 lib/mix/tasks/mailglass.docs.check.ex
 lib/mix/tasks/mailglass.doctor.ex
 lib/mix/tasks/mailglass.gen.inbound_route.ex
