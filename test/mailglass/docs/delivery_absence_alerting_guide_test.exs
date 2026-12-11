@@ -1,0 +1,263 @@
+defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
+  use ExUnit.Case, async: true
+
+  alias Mailglass.Operator.DeliveryAbsence
+
+  @guide_path "guides/delivery-absence-alerting.md"
+  @guide_file "delivery-absence-alerting.md"
+
+  @headings [
+    "# Delivery absence alerting",
+    "## What mailglass does and does not do",
+    "## Exit codes",
+    "## Recipe 1: exit code from cron or CI",
+    "## Recipe 2: a scheduled job that calls verdict/2",
+    "## Recipe 3: a telemetry handler that routes to your pager",
+    "## Reading each verdict",
+    "## What this guide does not promise"
+  ]
+
+  @sentence_alert "mailglass sends no alert itself"
+  @sentence_notifier "mailglass ships no notifier, scheduler or alert sender"
+
+  # ------------------------------------------------------------------
+  # Pure checker: returns a list of violations for a guide string.
+  # ------------------------------------------------------------------
+
+  defp check(guide, exit_codes, verdicts, extras, groups) do
+    heading_violations(guide) ++
+      sentence_violations(guide) ++
+      table_violations(guide, exit_codes, verdicts) ++
+      block_violations(guide) ++
+      id_violations(guide) ++
+      healthy_violations(guide) ++
+      registration_violations(extras, groups)
+  end
+
+  defp heading_violations(guide) do
+    found = headings(guide)
+
+    for h <- @headings, Enum.count(found, &(&1 == h)) != 1, do: {:heading, h}
+  end
+
+  defp headings(guide) do
+    guide
+    |> String.replace(~r/```.*?```/s, "")
+    |> String.split("\n")
+    |> Enum.filter(&String.match?(&1, ~r/^(#|##) /))
+  end
+
+  defp sentence_violations(guide) do
+    for s <- [@sentence_alert, @sentence_notifier],
+        not String.contains?(guide, s),
+        do: {:sentence, s}
+  end
+
+  defp exit_section(guide) do
+    case String.split(guide, "\n## Exit codes\n", parts: 2) do
+      [_, rest] -> rest |> String.split("\n## ", parts: 2) |> hd()
+      _ -> ""
+    end
+  end
+
+  defp table_rows(section) do
+    for line <- String.split(section, "\n"),
+        [_, verdict, code] <- [Regex.run(~r/^\| `:(\w+)` \| (\d+) \|/, line)],
+        do: {String.to_atom(verdict), String.to_integer(code)}
+  end
+
+  defp table_violations(guide, exit_codes, verdicts) do
+    section = exit_section(guide)
+    rows = table_rows(section)
+    row_verdicts = Enum.map(rows, &elem(&1, 0))
+
+    missing = for v <- verdicts, v not in row_verdicts, do: {:missing_row, v}
+    extra = for v <- row_verdicts, v not in verdicts, do: {:extra_row, v}
+    dupes = for {v, n} <- Enum.frequencies(row_verdicts), n > 1, do: {:duplicate_row, v}
+
+    wrong =
+      for {v, code} <- rows,
+          Map.has_key?(exit_codes, v),
+          exit_codes[v] != code,
+          do: {:wrong_code, v}
+
+    prose =
+      for s <- ["Only `:confirmed_flowing` is positive", "`:unavailable` is never 0"],
+          not String.contains?(section, s),
+          do: {:exit_prose, s}
+
+    missing ++ extra ++ dupes ++ wrong ++ prose
+  end
+
+  defp elixir_blocks(guide) do
+    Regex.scan(~r/```elixir\n(.*?)```/s, guide, capture: :all_but_first) |> List.flatten()
+  end
+
+  defp block_violations(guide) do
+    blocks = elixir_blocks(guide)
+
+    parse =
+      for b <- blocks, match?({:error, _}, Code.string_to_quoted(b)), do: {:unparsable_block, b}
+
+    needs =
+      for {needle, kind} <- [
+            {"mix mailglass.absence", :recipe1},
+            {"--format json", :recipe1},
+            {"Mailglass.Operator.DeliveryAbsence", :recipe2},
+            {"DeliveryAbsence.verdict(", :recipe2},
+            {"telemetry: true", :recipe2},
+            {"[:mailglass, :delivery, :absence, :stop]", :recipe3},
+            {"metadata.verdict", :recipe3}
+          ],
+          not String.contains?(guide, needle),
+          do: {:recipe_missing, kind, needle}
+
+    parse ++ needs
+  end
+
+  defp id_violations(guide) do
+    for {name, re} <- [
+          {:decision, ~r/\bD-\d{2,3}\b/},
+          {:lint, ~r/\bLINT-\d{2}\b/},
+          {:requirement, ~r/ABSS-/},
+          {:phase, ~r/Phase 18\d/}
+        ],
+        Regex.match?(re, guide),
+        do: {:internal_id, name}
+  end
+
+  defp healthy_violations(guide) do
+    down = String.downcase(guide)
+
+    bad =
+      for p <- ["quiet is healthy", "quiet means healthy", "unavailable means healthy"],
+          String.contains?(down, p),
+          do: {:healthy_claim, p}
+
+    counts =
+      if String.contains?(guide, "the counts are 0"), do: [], else: [{:missing, :counts_are_zero}]
+
+    bad ++ counts
+  end
+
+  defp registration_violations(extras, groups) do
+    for {name, list} <- [extras: extras, groups: groups],
+        "guides/#{@guide_file}" not in list,
+        do: {:unregistered, name}
+  end
+
+  defp real_check(guide \\ File.read!(@guide_path)) do
+    docs = Mix.Project.config()[:docs]
+
+    check(
+      guide,
+      DeliveryAbsence.exit_codes(),
+      DeliveryAbsence.verdicts(),
+      docs[:extras],
+      docs[:groups_for_extras][:Guides]
+    )
+  end
+
+  describe "guide contract" do
+    test "the real guide passes every check" do
+      assert real_check() == []
+    end
+
+    test "has the H1 and seven H2 headings, each once, in order" do
+      guide = File.read!(@guide_path)
+
+      found = headings(guide)
+
+      assert found == @headings
+      assert length(found) == 8
+    end
+
+    test "states the no-notifier sentences, in the guide and the task moduledoc" do
+      guide = File.read!(@guide_path)
+      assert guide =~ @sentence_alert
+      assert guide =~ @sentence_notifier
+
+      {:docs_v1, _, _, _, %{"en" => moduledoc}, _, _} =
+        Code.fetch_docs(Mix.Tasks.Mailglass.Absence)
+
+      assert moduledoc =~ @sentence_alert
+    end
+
+    test "the exit-code table has seven rows equal to exit_codes/0" do
+      rows = "guides/delivery-absence-alerting.md" |> File.read!() |> exit_section() |> table_rows()
+
+      assert Enum.map(rows, &elem(&1, 0)) == DeliveryAbsence.verdicts()
+      assert Map.new(rows) == DeliveryAbsence.exit_codes()
+      assert length(rows) == 7
+    end
+
+    test "every elixir block parses and each recipe names its real surface" do
+      guide = File.read!(@guide_path)
+      blocks = elixir_blocks(guide)
+      assert length(blocks) >= 3
+
+      for b <- blocks, do: assert({:ok, _} = Code.string_to_quoted(b))
+
+      assert guide =~ "mix mailglass.absence"
+      assert guide =~ "--format json"
+      assert guide =~ "Mailglass.Operator.DeliveryAbsence.verdict("
+      assert guide =~ "telemetry: true"
+      assert guide =~ "[:mailglass, :delivery, :absence, :stop]"
+      assert guide =~ "metadata.verdict"
+    end
+
+    test "carries no internal id and never calls quiet or unavailable healthy" do
+      guide = File.read!(@guide_path)
+      assert id_violations(guide) == []
+      assert healthy_violations(guide) == []
+      assert guide =~ "the counts are 0"
+    end
+
+    test "is registered in the docs extras and the Guides group" do
+      docs = Mix.Project.config()[:docs]
+      assert "guides/delivery-absence-alerting.md" in docs[:extras]
+      assert "guides/delivery-absence-alerting.md" in docs[:groups_for_extras][:Guides]
+    end
+
+    test "teeth: each kind of drift is flagged" do
+      guide = File.read!(@guide_path)
+      assert real_check(guide) == []
+
+      mutations = [
+        {"alert sentence removed", &String.replace(&1, @sentence_alert, "mailglass tells you")},
+        {"notifier sentence removed", &String.replace(&1, @sentence_notifier, "x")},
+        {"exit code changed",
+         &String.replace(&1, "| `:unavailable` | 2 |", "| `:unavailable` | 0 |")},
+        {"verdict row dropped", &drop_line(&1, "| `:silent` | 1 |")},
+        {"heading removed", &String.replace(&1, "## Reading each verdict\n", "")},
+        {"syntax error in block",
+         &String.replace(&1, "```elixir\n", "```elixir\n(((\n", global: false)},
+        {"internal id added", &(&1 <> "\nSee D-06 for details.\n")},
+        {"healthy claim added", &(&1 <> "\nQuiet is healthy.\n")}
+      ]
+
+      for {label, mutate} <- mutations do
+        mutated = mutate.(guide)
+        assert mutated != guide, "mutation did not change the guide: #{label}"
+        assert real_check(mutated) != [], "not flagged: #{label}"
+      end
+
+      docs = Mix.Project.config()[:docs]
+
+      assert check(
+               guide,
+               DeliveryAbsence.exit_codes(),
+               DeliveryAbsence.verdicts(),
+               List.delete(docs[:extras], "guides/delivery-absence-alerting.md"),
+               docs[:groups_for_extras][:Guides]
+             ) != []
+    end
+  end
+
+  defp drop_line(text, prefix) do
+    text
+    |> String.split("\n")
+    |> Enum.reject(&String.starts_with?(&1, prefix))
+    |> Enum.join("\n")
+  end
+end
