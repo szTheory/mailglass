@@ -8,6 +8,20 @@
 
 It is shipped as three sibling Hex packages: `mailglass` (core), `mailglass_admin` (mountable LiveView dashboard), and `mailglass_inbound` (Action Mailbox equivalent — post-`v1.0`).
 
+## Current Milestone: v2.12 Delivery-Absence Signal
+
+**Goal:** An adopter with no webhooks wired can learn that mail was dispatched but never confirmed, through a queryable signal rather than a notifier.
+
+**Target features:**
+- Read-model over existing `dispatched_at` / `delivered_at` columns: deliveries dispatched more than N ago with no delivery confirmation, no schema change.
+- Per-tenant volume baseline so quiet weekends and low-volume tenants do not trip the signal.
+- Opt-in telemetry event and a mix task for the signal; no alert delivery (multi-channel stays out of scope).
+- Operator row projection exposes `dispatched_at` / `delivered_at`, and the admin shows the signal.
+- Opt-in, fail-open sender-domain provider preflight, only if research shows it is cheap.
+- Truth fixes: the orphan-`:queued` moduledoc claim and the missing mail-client override assertions (MG-REQ-B).
+
+**Source:** SEED-008 (confirmed adopter pull). **Stop line:** signal and surfaces only; no notifier, no boot-time network dependency by default.
+
 ## Current State
 
 **v2.11 Brand v2.0 Adoption shipped and archived 2026-12-02** on `main` (through #331, #335, #337 and #338; audit `passed_with_debt`, 27/27 requirements). Nothing from v2.11 is published to Hex; the release proposal (#325) pre-dates the last two merges and publishing needs the release steps (the manual `hex-publish` approval was retired by owner decision 2026-12-10). No milestone is active. The trademark caution record still blocks any announcement or TM claim until the owner records the register pass. See `.planning/STATE.md` and `.planning/milestones/v2.11-MILESTONE-AUDIT.md` for the named debt.
@@ -281,7 +295,7 @@ All 31 v2.10 requirements are validated in the archived [requirements record](mi
 
 ## Next Milestone Goals
 
-No milestone is active; v2.11 shipped 2026-12-02. The queue in `.planning/ROLLING-ROADMAP.md` applies: delivery-absence signal (SEED-008), then Fractal Storybook depth (SEED-009). Preserve the convergence posture: broader feature work needs concrete adopter pull or a contract gap.
+v2.12 is active (see Current Milestone). v2.11 shipped 2026-12-02. The queue in `.planning/ROLLING-ROADMAP.md` applies: delivery-absence signal (SEED-008), then Fractal Storybook depth (SEED-009). Preserve the convergence posture: broader feature work needs concrete adopter pull or a contract gap.
 
 ## Validated Requirements: v2.9 (SHIPPED 2026-10-26)
 
@@ -1249,7 +1263,7 @@ This document evolves at phase transitions and milestone boundaries.
 **Release-cadence rule (added 2026-05-06 — see ROADMAP.md):** Each milestone closes with a release ceremony to Hex.pm before the next milestone implementation starts. Convention: a `Phase X.5` numbered between the last feature phase of milestone N and the first feature phase of milestone N+1 (e.g. Phase 44.5 between v1.1 and v1.2). The 4-milestone-deep gap that accumulated between `v0.3.2` and `1.0.0` (v0.5 + v0.6 + v1.0 + v1.1 all unreleased on Hex while milestone planning labels marched forward) is the failure mode this rule prevents. Milestone "shipped" status now requires both planning-archive completion AND Hex publish — not just one.
 
 ---
-*Last updated: 2026-12-02 after the v2.11 milestone archive.*
+*Last updated: 2026-12-10 after opening milestone v2.12 Delivery-Absence Signal.*
 <!-- prior footer: 2026-11-17 after Phase 183 completion. -->
 <!-- prior footer: 2026-11-02 after the v2.10 milestone closeout review. -->
 <!-- prior footer: 2026-10-09 UTC after Phase 172 verification. -->

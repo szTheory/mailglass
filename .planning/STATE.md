@@ -1,39 +1,36 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.11
-status: Awaiting next milestone
-stopped_at: "Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete"
-last_updated: "2026-12-02T05:06:45.584Z"
-last_activity: 2026-12-02
-state_head: 94b9e057eae56658fe7cdac1e81d4bdc5869a7f7
+milestone: v2.12
+milestone_name: Delivery-Absence Signal
+status: planning
+last_updated: "2026-12-11T03:15:34.215Z"
+last_activity: 2026-12-10
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 27
-  completed_plans: 27
-milestone_name: Brand v2.0 Adoption
-current_phase: null
-current_phase_name: null
-last_activity_desc: Milestone v2.11 completed and archived
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-17)
+See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Email you can see, audit, and trust before it ships.
-**Current focus:** None. v2.11 is archived; next is `$gsd-new-milestone` with an owner-approved scope.
+**Current focus:** v2.12 Delivery-Absence Signal — defining requirements.
 
 > The accumulated v2.7-era context below is historical. The v2.10 audit found no blockers; its non-blocking tech debt and nine newly acknowledged deferred records remain disclosed in this state file.
 
 ## Current Position
 
-Phase: Milestone v2.11 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-02
+Status: Defining requirements
+Last activity: 2026-12-10 — Milestone v2.12 started
+
 
 ## v2.11 Roadmap Shape (historical; shipped and archived 2026-12-02)
 

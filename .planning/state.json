@@ -1,12 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.11",
+  "milestone": "v2.12",
   "phases": [],
   "next": {
-    "command": "/gsd-new-milestone",
-    "label": "Start the next milestone",
-    "reason": "v2.11 is complete and archived; no live phases"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-06T01:54:12.507Z"
+  "updated_at": "2026-12-11T03:15:34.220Z"
 }
