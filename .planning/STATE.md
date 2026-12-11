@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.12
 milestone_name: Delivery-Absence Signal
-current_phase: 190
-current_phase_name: Sender-Domain Preflight (gated, cuttable)
+current_phase: 191
+current_phase_name: Close-Out
 status: planning
-stopped_at: Phase 189 complete, ready to plan Phase 190
-last_updated: "2026-12-11T07:59:32.044Z"
+stopped_at: Phase 190 complete, ready to plan Phase 191
+last_updated: "2026-12-11T08:04:11.548Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 189 complete, transitioned to Phase 190
-state_head: 61e72d0f050c485bb2868d34100fbdb6c43ab834
+last_activity_desc: Phase 190 complete, transitioned to Phase 191
+state_head: 92cdfa6116886bb0b451ccdb63d4994608894246
 progress:
   total_phases: 6
-  completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
-  percent: 67
+  completed_phases: 5
+  total_plans: 17
+  completed_plans: 17
+  percent: 83
 ---
 
 # Project State
@@ -31,12 +31,12 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 
 ## Current Position
 
-Phase: 190 — Sender-Domain Preflight (gated, cuttable)
+Phase: 191 — Close-Out
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 — Phase 189 complete, transitioned to Phase 190
+Last activity: 2026-12-11 — Phase 190 complete, transitioned to Phase 191
 
-Progress: [███████░░░] 67% (0/6 phases)
+Progress: [████████░░] 83% (0/6 phases)
 
 ## v2.12 Roadmap Shape
 
@@ -178,7 +178,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 
 **Velocity:**
 
-- Total plans completed: 225
+- Total plans completed: 226
 - Average duration: 14m
 - Total execution time: 72m
 
@@ -211,6 +211,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 | 187 | 4 | - | - |
 | 188 | 3 | - | - |
 | 189 | 5 | - | - |
+| 190 | 1 | - | - |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -879,7 +880,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 ## Session Continuity
 
 Last session: 2026-12-02T04:08:00.482Z
-Stopped at: Phase 189 complete, ready to plan Phase 190
+Stopped at: Phase 190 complete, ready to plan Phase 191
 Resume file: None
 
 Previous stop: Phase 184 recovery loop, stopped by the owner-approved course correction (see .planning/V2.11-BACK-ON-TRACK.md). Older Plan 56, D-66 and Plan50-audit-status text in this file is historical.

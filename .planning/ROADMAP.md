@@ -148,7 +148,7 @@ Plans:
 | 187. Verdict Semantics and Baseline | 4/4 | Complete    | 2026-12-11 |
 | 188. Telemetry, Mix Task and Alerting Recipe | 3/3 | Complete    | 2026-12-11 |
 | 189. Admin Absence Surface | 5/5 | Complete    | 2026-12-11 |
-| 190. Sender-Domain Preflight (gated) | 0/TBD | Not started | - |
+| 190. Sender-Domain Preflight (gated) | 1/1 | Complete    | 2026-12-11 |
 | 191. Close-Out | 0/TBD | Not started | - |
 
 ### Archived milestones
