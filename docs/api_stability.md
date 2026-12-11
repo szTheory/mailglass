@@ -87,7 +87,7 @@ them requires a major-version change.
   Operator read-model maps may gain keys in a minor release; match on the
   keys you use, not the whole map.
 - Stable Mix tasks: `mix mailglass.install`, `mix mailglass.gen.migration`,
-  `mix mailglass.reconcile`,
+  `mix mailglass.reconcile`, `mix mailglass.absence`,
   `mix mail.doctor`, `mix mailglass.publish.check`,
   `mix mailglass.docs.check`, and `mix mailglass.stability.check`.
 - Stable errors and closed atom/type sets documented below, including
@@ -185,6 +185,7 @@ If a root-exported module is not called out here as `stable`, treat it as
 - `mix mailglass.gen.migration` — Repo-explicit initial and additive upgrade
   wrapper generation contract
 - `mix mailglass.reconcile` — stable reconciliation operator task
+- `mix mailglass.absence` — one-tenant delivery-absence verdict as an exit code or JSON
 - `mix mail.doctor` — DNS-only deliverability doctor contract
 - `mix mailglass.publish.check` — release-facing publish drift check
 - `mix mailglass.docs.check` — light docs-contract drift check
@@ -202,6 +203,8 @@ The stable telemetry contract is semantic and family-based:
   `[:mailglass, :delivery, :feedback, :stop]`, with measurements `%{count: 1}`
   and metadata keys `tenant_id`, `delivery_id`, `provider`, `stream`,
   `mailable`, and `status`
+- opt-in delivery-absence verdict at `[:mailglass, :delivery, :absence, :stop]`
+  (see Absence Telemetry Contract)
 - webhook ingest spans and events under `[:mailglass, :webhook, ...]`
 - render/tracking/compliance-related events under documented
   `[:mailglass, ...]` names in this file
@@ -559,7 +562,8 @@ with. Match on the keys you use.
 Thresholds are options of `verdict/2` (and of the read functions it calls). They
 are not `Mailglass.Config` keys. The baseline window is fixed at 60 UTC days.
 
-Every option must be a positive integer. An unknown option or a value that is
+Every threshold option must be a positive integer. The `telemetry` option is a
+boolean and is not a threshold. An unknown option or a value that is
 not a positive integer raises `ArgumentError`; nothing falls back to a default
 silently. `proof_horizon_hours` is capped at 720, `stall_lookback_hours` at 168
 and `stall_recent_hours` at `proof_horizon_hours`, and `window` reports the
@@ -592,6 +596,84 @@ horizon (30 days by default), not per provider. The read helpers other than
 `read_dispatch_baseline/1`, `read_recent_dispatches/1`,
 `read_judged_dispatches/1` and `read_tenant/1`) are sibling-package-only
 read-model surfaces. `read_tenant/1` carries no verdict.
+
+## Absence CLI Contract
+
+`mix mailglass.absence` is a stable `v2.x` task that reads one tenant's
+delivery-absence verdict once and reports it as an exit status or as JSON.
+
+| Flag | Meaning |
+|---|---|
+| `--tenant <id>` | Required. One tenant per run; there is no all-tenants mode. |
+| `--window <n>h\|<n>d` | The lookback in which unconfirmed deliveries are judged. Default 168 hours. The value must be greater than 48h (valid range 49h to 168h): 48h or less is misuse because the unconfirmed-after threshold is 24h and a shorter window would judge nothing. Above 168 hours it is capped at 168 and the shown value is the capped one. |
+| `--format text\|json` | Default `text`. |
+| `--as-of <iso8601>` | Read as of an instant that carries a UTC offset. |
+
+The exit status comes from `Mailglass.Operator.DeliveryAbsence.exit_code/1`.
+
+| Verdict | Exit code |
+|---|---|
+| `:confirmed_flowing` | 0 |
+| `:quiet` | 0 |
+| `:stalled` | 1 |
+| `:silent` | 1 |
+| `:unconfirmable` | 2 |
+| `:insufficient_data` | 2 |
+| `:unavailable` | 2 |
+
+An unknown future verdict exits 2, and `:unavailable` is never 0.
+
+With `--format json` the task prints one JSON object on a single line. It is
+the last line of stdout, so compile or boot output on stdout must be filtered
+(run `mix compile` first or take the last line). Keys are sorted at every level.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `as_of` | string | ISO 8601 UTC instant the verdict was read as of. |
+| `evidence` | object | Counts, dates, booleans and a failed read name only. |
+| `exit_code` | integer | The exit status of the run. |
+| `positive` | boolean | True only for `:confirmed_flowing`. |
+| `reason` | string | The closed reason for the verdict. |
+| `schema` | integer | Currently 1. |
+| `tenant_id` | string | The tenant that was read. |
+| `verdict` | string | One verdict from the closed set. |
+| `window` | object | The thresholds the verdict was judged with. |
+
+Adding a key is a minor change and does not change `schema`. Removing or
+renaming a key, or changing what one means, changes `schema` and is a major
+change. Consumers match the keys they use.
+
+Text output is for humans and is not a stable contract. Misuse (a missing
+tenant, an unknown or repeated flag, a window of 48h or less or otherwise
+malformed, a bad format or as-of) raises and exits non-zero without a verdict.
+mailglass sends no alert itself.
+
+## Absence Telemetry Contract
+
+`Mailglass.Operator.DeliveryAbsence.verdict/2` emits
+`[:mailglass, :delivery, :absence, :stop]` once per call, only when called with
+`telemetry: true`. The option defaults to off, so the library stays silent on
+its own. The event is one-shot: there is no `:start` and no `:exception` event,
+because a read failure is the `:unavailable` verdict.
+
+| Measurement | Type | Meaning |
+|---|---|---|
+| `duration` | integer | Native time units the call took. |
+| `dispatched_unconfirmed_count` | integer | Dispatched deliveries with no confirmation after the unconfirmed-after threshold. |
+| `oldest_unconfirmed_age_seconds` | integer or nil | Age of the oldest unconfirmed delivery. |
+| `stuck_queued_count` | integer | Deliveries stuck in `:queued`. |
+| `zero_days_now` | integer or nil | Consecutive UTC days without a dispatch, when judged. |
+
+| Metadata | Meaning |
+|---|---|
+| `tenant_id` | The tenant that was read. |
+| `verdict` | One verdict from the closed set. |
+| `reason` | The closed reason for the verdict. |
+
+On `:unavailable` the counts are 0 and the nilable measurements are nil, so
+alert routing branches on the verdict, never on the counts. The metadata
+carries no recipient, subject, header or body data. A failed read made for the
+event is itself `:unavailable`.
 
 ## §Telemetry Extensions (Phase 3)
 
