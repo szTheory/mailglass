@@ -13,6 +13,7 @@ defmodule MailglassAdmin.OperatorLiveTest do
   alias MailglassAdmin.Operator.DeliveriesList
   alias MailglassAdmin.Operator.DetailHeader
   alias MailglassAdmin.Operator.SuppressionCard
+  alias MailglassAdmin.TestSupport.AbsenceLive
   alias MailglassAdmin.TestSupport.OperatorFixtures
   alias MailglassAdmin.TestRepo
   alias Mailglass.Webhook.WebhookEvent
@@ -20,6 +21,15 @@ defmodule MailglassAdmin.OperatorLiveTest do
   @tenant_id "test-tenant"
   @base_path "/ops/mail"
   @theme_cookie MailglassAdmin.Theme.cookie_name()
+
+  # Arms a flowing verdict and a zero stuck-queued count for the mount that follows.
+  defp arm_earned_all_clear! do
+    on_exit(&OperatorFixtures.clear_absence_reader!/0)
+
+    OperatorFixtures.arm_absence_reader!(AbsenceLive.flowing_verdict(),
+      queue_reader: AbsenceLive.queue_result(0)
+    )
+  end
 
   describe "operator surface" do
     test "refreshes the current tenant delivery list from PubSub without a page reload", %{
@@ -4791,18 +4801,14 @@ defmodule MailglassAdmin.OperatorLiveTest do
       refute href =~ "search="
     end
 
-    # The all-clear is withheld until a delivery-absence verdict is loaded.
     test "active mail with no recorded problems has a bounded all-clear", %{conn: conn} do
+      arm_earned_all_clear!()
       insert_delivery!(last_event_type: :delivered)
       {:ok, view, _html} = live(operator_conn(conn), operator_path(%{"tenant_id" => @tenant_id}))
+      render_async(view)
 
-      assert has_element?(
-               view,
-               "[data-testid='operator-health-status']",
-               "No failed emails recorded"
-             )
-
-      refute has_element?(view, "[data-testid='operator-health-status']", "No issues found")
+      assert has_element?(view, "[data-testid='operator-health-status']", "No issues found")
+      assert has_element?(view, "[data-testid='operator-health-status']", "in this period")
       refute has_element?(view, "[data-testid='operator-overview-health-failures']")
       refute render(view) =~ "Email delivery is healthy"
     end
@@ -4822,6 +4828,35 @@ defmodule MailglassAdmin.OperatorLiveTest do
         |> hd()
 
       refute href =~ "event=failed"
+    end
+
+    test "active mail without an earned verdict or with queued emails keeps the all-clear withheld",
+         %{conn: conn} do
+      on_exit(&OperatorFixtures.clear_absence_reader!/0)
+      insert_delivery!(last_event_type: :delivered)
+
+      cases = [
+        {AbsenceLive.insufficient_verdict(), AbsenceLive.queue_result(0)},
+        {AbsenceLive.flowing_verdict(), AbsenceLive.queue_result(2)}
+      ]
+
+      for {verdict, queue} <- cases do
+        OperatorFixtures.arm_absence_reader!(verdict, queue_reader: queue)
+
+        {:ok, view, _html} =
+          live(operator_conn(conn), operator_path(%{"tenant_id" => @tenant_id}))
+
+        render_async(view)
+
+        assert has_element?(
+                 view,
+                 "[data-testid='operator-health-status']",
+                 "No failed emails recorded"
+               )
+
+        refute has_element?(view, "[data-testid='operator-health-status']", "No issues found")
+        refute render(view) =~ "No issues found"
+      end
     end
 
     @tag :phase177
@@ -4945,20 +4980,22 @@ defmodule MailglassAdmin.OperatorLiveTest do
              "failures drill-through link must preserve tenant_id, got: #{inspect(href)}"
     end
 
-    # The all-clear is withheld until a delivery-absence verdict is loaded.
     test "Health does not read routine suppression or replay/reconciliation history", %{
       conn: conn
     } do
       on_exit(&OperatorFixtures.clear_reader_faults!/0)
+      arm_earned_all_clear!()
       insert_delivery!(last_event_type: :delivered)
       {:ok, view, _html} = live(operator_conn(conn), operator_path(%{"tenant_id" => @tenant_id}))
+      render_async(view)
 
       for operation <- ["active_suppressions", "replay_outcomes", "reconcile_facts"],
           do: OperatorFixtures.arm_reader_fault!("operator-1", operation, :unexpected)
 
-      html = render_click(view, "retry_health")
-      assert html =~ "No failed emails recorded"
-      refute html =~ "No issues found"
+      render_click(view, "retry_health")
+      render_async(view)
+      html = render(view)
+      assert html =~ "No issues found"
       refute html =~ "Additional records"
       refute html =~ "Active suppression records"
       refute html =~ "Replay history"
