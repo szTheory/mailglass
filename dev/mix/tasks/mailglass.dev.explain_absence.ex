@@ -28,6 +28,15 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
   removes more than half of the rows fetched. Otherwise skip. The stuck-queued
   figures are reported and never change the decision.
 
+  ## Verdict target
+
+  `--target verdict` measures the six Phase 187 verdict queries in three
+  scenarios (365-day spread, 30-day pack, 30-day pack with zero delivered rows)
+  and writes `EXPLAIN-187.md`. Add the `(tenant_id, delivered_at DESC) WHERE
+  delivered_at IS NOT NULL` index only when the worst-scenario confirmation probe
+  p50 exceeds 250 ms; the baseline p50 above 1000 ms records an add for a
+  `(tenant_id, dispatched_at DESC)` index. The default target stays `absence`.
+
   Both outcomes exit 0; the decision lives in the report line. Non-zero exit is
   reserved for failures. The `Cleanup:` report line is local self-attested
   evidence: this task dropped the database and then queried `pg_database` from a
@@ -43,6 +52,17 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
   @p50_threshold_ms 250
   @removal_threshold 0.5
   @default_out ".planning/research/v2.12-delivery-absence/EXPLAIN-186.md"
+  @default_out_verdict ".planning/research/v2.12-delivery-absence/EXPLAIN-187.md"
+  @probe_threshold_ms 250
+  @baseline_threshold_ms 1000
+  @verdict_keys [
+    :confirmation_probe_horizon,
+    :confirmation_probe_recent,
+    :dispatch_baseline,
+    :recent_dispatches,
+    :judged_dispatches,
+    :unconfirmed_count
+  ]
   @query_keys [
     :dispatched_unconfirmed_count,
     :dispatched_unconfirmed_sample,
@@ -71,6 +91,49 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
            "#{ratio_text(ratio)} <= #{@removal_threshold}; stuck-queued ratio " <>
            "#{ratio_text(stuck_ratio)} (informational only)"}
     end
+  end
+
+  @doc false
+  def parse_target(nil), do: :absence
+  def parse_target("absence"), do: :absence
+  def parse_target("verdict"), do: :verdict
+  def parse_target(other), do: {:error, "unknown --target #{inspect(other)}; use absence or verdict"}
+
+  # Takes one scenario measurement map or a list of them; the worst (highest p50)
+  # is taken per query, not per scenario. Only :probe and :baseline decide.
+  @doc false
+  def decide_verdict(%{} = single), do: decide_verdict([single])
+
+  def decide_verdict(scenarios) when is_list(scenarios) do
+    probe = worst_p50(scenarios, :probe)
+    baseline = worst_p50(scenarios, :baseline)
+
+    tripped =
+      Enum.reject(
+        [
+          probe > @probe_threshold_ms &&
+            "probe p50 #{fmt(probe)} ms > #{@probe_threshold_ms} ms: index (tenant_id, delivered_at DESC) WHERE delivered_at IS NOT NULL",
+          baseline > @baseline_threshold_ms &&
+            "baseline p50 #{fmt(baseline)} ms > #{@baseline_threshold_ms} ms: index (tenant_id, dispatched_at DESC) WHERE dispatched_at IS NOT NULL"
+        ],
+        &(&1 == false)
+      )
+
+    case tripped do
+      [] ->
+        {:skip,
+         "worst probe p50 #{fmt(probe)} ms <= #{@probe_threshold_ms} ms and worst baseline p50 " <>
+           "#{fmt(baseline)} ms <= #{@baseline_threshold_ms} ms"}
+
+      _ ->
+        {:add_v07, Enum.join(tripped, "; ")}
+    end
+  end
+
+  defp worst_p50(scenarios, key) do
+    scenarios
+    |> Enum.map(fn s -> s |> Map.get(key, %{}) |> Map.get(:p50_ms, 0) end)
+    |> Enum.max(fn -> 0 end)
   end
 
   defp removal_ratio(%{removed: removed, rows: rows})
@@ -144,14 +207,21 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
           noise_rows: :integer,
           runs: :integer,
           out: :string,
-          keep_db: :boolean
+          keep_db: :boolean,
+          target: :string
         ]
       )
+
+    target =
+      case parse_target(Keyword.get(opts, :target)) do
+        {:error, msg} -> fail!(msg)
+        t -> t
+      end
 
     rows = Keyword.get(opts, :rows, 1_000_000)
     noise = Keyword.get(opts, :noise_rows, 200_000)
     runs = opts |> Keyword.get(:runs, 5) |> max(3)
-    out = Keyword.get(opts, :out, @default_out)
+    out = Keyword.get(opts, :out, default_out(target))
     keep_db? = Keyword.get(opts, :keep_db, false)
 
     Mix.Task.run("app.config")
@@ -168,7 +238,7 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
 
     unless safe_database?(name) do
       fail!(
-        "refusing to run against database #{inspect(name)}; use MIX_TEST_PARTITION=_explain_186"
+        "refusing to run against database #{inspect(name)}; use MIX_TEST_PARTITION=_explain_187"
       )
     end
 
@@ -193,18 +263,18 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
 
         server_version = sql!(repo, "SHOW server_version").rows |> hd() |> hd()
 
-        Enum.map([{:a, 365}, {:b, 30}], fn {scenario, span_days} ->
+        Enum.map(scenarios(target), fn {scenario, span_days, shape} ->
           sql!(repo, "TRUNCATE mailglass_deliveries")
-          seed(repo, rows, noise, span_days)
+          seed(repo, rows, noise, span_days, shape)
           sql!(repo, "VACUUM ANALYZE mailglass_deliveries")
-          measure(repo, scenario, span_days, runs)
+          measure(repo, target, scenario, span_days, runs)
         end)
         |> then(&%{server_version: server_version, scenarios: &1})
       end)
 
-    outcome = decide(candidate_measure(results))
+    outcome = outcome_for(target, results)
 
-    report = render(results, outcome, rows, runs)
+    report = render(target, results, outcome, rows, runs)
     File.mkdir_p!(Path.dirname(out))
     File.write!(out, report)
 
@@ -231,6 +301,31 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
       0 -> :ok
       n -> exit({:shutdown, n})
     end
+  end
+
+  defp default_out(:absence), do: @default_out
+  defp default_out(:verdict), do: @default_out_verdict
+
+  defp scenarios(:absence), do: [{:a, 365, :default}, {:b, 30, :default}]
+
+  defp scenarios(:verdict),
+    do: [{:a, 365, :default}, {:b, 30, :default}, {:c, 30, :zero_delivered}]
+
+  defp outcome_for(:absence, results), do: decide(candidate_measure(results))
+
+  defp outcome_for(:verdict, %{scenarios: scenarios}) do
+    scenarios
+    |> Enum.map(fn s ->
+      q = s.queries
+
+      %{
+        probe: %{
+          p50_ms: max(q.confirmation_probe_horizon.p50_ms, q.confirmation_probe_recent.p50_ms)
+        },
+        baseline: %{p50_ms: q.dispatch_baseline.p50_ms}
+      }
+    end)
+    |> decide_verdict()
   end
 
   defp fail!(msg) do
@@ -291,9 +386,16 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
 
   # ---- seeding ----
 
-  defp seed(repo, rows, noise, span_days) do
+  defp seed(repo, rows, noise, span_days, shape) do
     total = rows + noise
     as_of = "TIMESTAMP '2026-12-10 12:00'"
+
+    # The zero-delivered shape marks every row dispatched and never confirmed.
+    stalled_expr =
+      case shape do
+        :default -> "(t > #{as_of} - interval '12 days' AND g % 10 <> 0)"
+        :zero_delivered -> "true"
+      end
 
     repo.checkout(
       fn ->
@@ -323,7 +425,7 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
             CASE WHEN st OR g % 50 = 0 THEN NULL ELSE t + interval '5 seconds' END,
             '{}', t - interval '1 second', t, 'sent'
           FROM (SELECT g, t,
-                  (t > #{as_of} - interval '12 days' AND g % 10 <> 0) AS st
+                  #{stalled_expr} AS st
                 FROM explain_seed_s) x
           """
         )
@@ -351,11 +453,23 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
 
   # ---- measurement ----
 
-  defp measure(repo, scenario, span_days, runs) do
-    queries = Mailglass.Operator.DeliveryAbsence.explain_queries(tenant_id: @tenant, as_of: @as_of)
+  defp query_set(:absence),
+    do:
+      {Mailglass.Operator.DeliveryAbsence.explain_queries(tenant_id: @tenant, as_of: @as_of),
+       @query_keys}
+
+  defp query_set(:verdict),
+    do:
+      {Mailglass.Operator.DeliveryAbsence.explain_verdict_queries(
+         tenant_id: @tenant,
+         as_of: @as_of
+       ), @verdict_keys}
+
+  defp measure(repo, target, scenario, span_days, runs) do
+    {queries, keys} = query_set(target)
 
     per_query =
-      Map.new(@query_keys, fn key ->
+      Map.new(keys, fn key ->
         query = Map.fetch!(queries, key)
         prefixed = Ecto.Query.put_query_prefix(query, Mailglass.Config.schema())
 
@@ -375,17 +489,26 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
          })}
       end)
 
-    read_times =
-      for _ <- 1..runs,
-          do:
-            time_ms(fn ->
-              Mailglass.Operator.DeliveryAbsence.read_tenant(tenant_id: @tenant, as_of: @as_of)
-            end)
+    end_to_end = fn
+      :absence ->
+        fn ->
+          Mailglass.Operator.DeliveryAbsence.read_tenant(tenant_id: @tenant, as_of: @as_of)
+        end
+
+      :verdict ->
+        fn ->
+          Mailglass.Operator.DeliveryAbsence.verdict(tenant_id: @tenant, as_of: @as_of)
+        end
+    end
+
+    read_times = for _ <- 1..runs, do: time_ms(end_to_end.(target))
 
     %{
       scenario: scenario,
       span_days: span_days,
       tenant_rows: count!(repo, "WHERE tenant_id = '#{@tenant}'"),
+      tenant_delivered:
+        count!(repo, "WHERE tenant_id = '#{@tenant}' AND delivered_at IS NOT NULL"),
       total_rows: count!(repo, ""),
       queries: per_query,
       read_tenant_ms: read_times
@@ -396,8 +519,17 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
     sql!(repo, "SELECT count(*) FROM mailglass_deliveries #{where}").rows |> hd() |> hd()
   end
 
-  defp run_query(key, query) when key in [:dispatched_unconfirmed_count, :stuck_queued_count],
-    do: Mailglass.Repo.one(query, timeout: @generous_timeout)
+  defp run_query(key, query)
+       when key in [
+              :dispatched_unconfirmed_count,
+              :stuck_queued_count,
+              :confirmation_probe_horizon,
+              :confirmation_probe_recent,
+              :recent_dispatches,
+              :judged_dispatches,
+              :unconfirmed_count
+            ],
+       do: Mailglass.Repo.one(query, timeout: @generous_timeout)
 
   defp run_query(_key, query), do: Mailglass.Repo.all(query, timeout: @generous_timeout)
 
@@ -420,39 +552,39 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
 
   # ---- report ----
 
-  defp render(results, {kind, why}, rows, runs) do
+  defp render(:verdict, results, {kind, why}, rows, runs) do
+    decision_word = if kind == :skip, do: "skip", else: "add"
+    scenario_sections = scenario_sections(results.scenarios, @verdict_keys, "delivered")
+
+    """
+    # EXPLAIN-187: delivery absence verdict query cost
+
+    server_version: #{results.server_version}
+    date: #{Mailglass.Clock.utc_now() |> DateTime.to_date()}
+    requested tenant-a rows: #{rows}; runs per query: #{runs}
+    as_of: #{DateTime.to_iso8601(@as_of)}
+
+    V07 decision: #{decision_word} (rule: add if worst probe p50 > #{@probe_threshold_ms} ms (delivered_at index) or worst baseline p50 > #{@baseline_threshold_ms} ms (dispatched_at index); #{why})
+
+    ## Measurements
+
+    #{scenario_sections}
+    ## Caveats
+
+    - Single local server, warm cache, no concurrent write load.
+    - Numbers are indicative: local Postgres version above; CI uses Postgres 16.
+    - Rows removed and rows are per-loop figures from EXPLAIN ANALYZE; parallel plans report per-worker averages.
+    - Scenario C has no delivered rows, the never-confirmed worst case for the probe; the decision takes the highest p50 per query across A, B and C.
+    - The recent counts, judged and unconfirmed queries are reported and never change the decision.
+    - No migration ships from this phase under either outcome; an add is recorded as a todo.
+    - The Cleanup line below is local self-attested evidence (the task that dropped the database also wrote it); it is not CI-attested.
+    """
+  end
+
+  defp render(:absence, results, {kind, why}, rows, runs) do
     decision_word = if kind == :skip, do: "skip", else: "add"
 
-    scenario_sections =
-      Enum.map_join(results.scenarios, "\n", fn s ->
-        query_sections =
-          Enum.map_join(@query_keys, "\n", fn key ->
-            q = s.queries[key]
-
-            """
-            #### #{key}
-
-            - runs (ms): #{Enum.map_join(q.runs_ms, ", ", &fmt/1)}
-            - cold first run (ms): #{fmt(q.cold_ms)}
-            - warm p50 (ms): #{fmt(q.p50_ms)}
-            - rows removed by filter vs returned: #{inspect(q.removed)} vs #{inspect(q.rows)}
-
-            ```
-            #{q.plan}
-            ```
-            """
-          end)
-
-        """
-        ### Scenario #{String.upcase(to_string(s.scenario))} (spread over #{s.span_days} days)
-
-        - tenant-a rows: #{s.tenant_rows}
-        - total rows: #{s.total_rows}
-        - read_tenant/1 end to end (ms): #{Enum.map_join(s.read_tenant_ms, ", ", &fmt/1)}
-
-        #{query_sections}
-        """
-      end)
+    scenario_sections = scenario_sections(results.scenarios, @query_keys, nil)
 
     """
     # EXPLAIN-186: delivery absence read model cost
@@ -476,4 +608,48 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
     - The Cleanup line below is local self-attested evidence (the task that dropped the database also wrote it); it is not CI-attested.
     """
   end
+
+  defp scenario_sections(scenarios, keys, delivered_line) do
+    Enum.map_join(scenarios, "\n", fn s ->
+      query_sections =
+        Enum.map_join(keys, "\n", fn key ->
+          q = s.queries[key]
+
+          """
+          #### #{key}
+
+          - runs (ms): #{Enum.map_join(q.runs_ms, ", ", &fmt/1)}
+          - cold first run (ms): #{fmt(q.cold_ms)}
+          - warm p50 (ms): #{fmt(q.p50_ms)}
+          - rows removed by filter vs returned: #{inspect(q.removed)} vs #{inspect(q.rows)}
+
+          ```
+          #{q.plan}
+          ```
+          """
+        end)
+
+      delivered =
+        if delivered_line, do: "- tenant-a delivered rows: #{s.tenant_delivered}\n", else: ""
+
+      """
+      ### Scenario #{String.upcase(to_string(s.scenario))} (#{scenario_label(s)})
+
+      - tenant-a rows: #{s.tenant_rows}
+      #{delivered}- total rows: #{s.total_rows}
+      - #{end_to_end_label(delivered_line)} end to end (ms): #{Enum.map_join(s.read_tenant_ms, ", ", &fmt/1)}
+
+      #{query_sections}
+      """
+    end)
+  end
+
+  defp scenario_label(%{scenario: :c, span_days: d}),
+    do: "packed into #{d} days, zero delivered rows"
+
+  defp scenario_label(%{span_days: 365}), do: "spread over 365 days"
+  defp scenario_label(%{span_days: d}), do: "spread over #{d} days"
+
+  defp end_to_end_label(nil), do: "read_tenant/1"
+  defp end_to_end_label(_), do: "verdict/2"
 end
