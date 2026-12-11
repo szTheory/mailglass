@@ -11,6 +11,10 @@ defmodule Mailglass.Operator.DeliveryAbsenceContractTest do
 
   @as_of ~U[2026-06-15 12:00:00.000000Z]
   @source Path.expand("../../../lib/mailglass/operator/delivery_absence.ex", __DIR__)
+  @verdict_source Path.expand(
+                    "../../../lib/mailglass/operator/delivery_absence/verdict.ex",
+                    __DIR__
+                  )
 
   @repo_writes ~w(insert insert! insert_all update update! update_all delete delete! delete_all transact transaction multi)a
   @events_appends ~w(append append! append_multi)a
@@ -85,6 +89,47 @@ defmodule Mailglass.Operator.DeliveryAbsenceContractTest do
       end)
 
     Enum.reverse(acc)
+  end
+
+  # Verdict module scanner: no Repo call of any kind, no append, no Multi, no
+  # write; the guard (try, rescue, catch) must be present.
+  defp repo_calls(source) do
+    {:ok, ast} = Code.string_to_quoted(source)
+
+    {_ast, acc} =
+      Macro.prewalk(ast, [], fn
+        {{:., _, [{:__aliases__, _, mods}, fun]}, _, _} = node, acc when is_atom(fun) ->
+          if List.last(mods) == :Repo, do: {node, [{:repo_call, fun} | acc]}, else: {node, acc}
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    Enum.reverse(acc)
+  end
+
+  defp verdict_violations(source) do
+    guard = [{:try, :try}, {:rescue, :rescue}, {:catch, :catch}]
+    repo_calls(source) ++ Enum.reject(violations(source), &(&1 in guard))
+  end
+
+  defp guard_missing(source) do
+    found = violations(source)
+    Enum.reject([{:try, :try}, {:rescue, :rescue}, {:catch, :catch}], &(&1 in found))
+  end
+
+  defp guard_files do
+    root = Path.expand("../../../lib/mailglass/operator", __DIR__)
+
+    (Path.wildcard(Path.join(root, "delivery_absence*.ex")) ++
+       Path.wildcard(Path.join(root, "delivery_absence/*.ex")))
+    |> Enum.uniq()
+  end
+
+  defp files_with_guard(files) do
+    for {path, source} <- files,
+        Enum.any?(violations(source), &(elem(&1, 0) in [:rescue, :catch])),
+        do: Path.basename(path)
   end
 
   describe "tenant isolation" do
@@ -223,6 +268,61 @@ defmodule Mailglass.Operator.DeliveryAbsenceContractTest do
       assert result.dispatched_unconfirmed.count == 1
       assert result.stuck_queued.count == 1
       assert snapshot.() == before
+    end
+  end
+
+  describe "verdict module structure" do
+    test "the real verdict module makes no Repo, event append, Multi or write call" do
+      assert verdict_violations(File.read!(@verdict_source)) == []
+    end
+
+    test "the real verdict module still holds the guard" do
+      assert guard_missing(File.read!(@verdict_source)) == []
+    end
+
+    test "verdict.ex is the only file under delivery_absence with a rescue or catch" do
+      files = for path <- guard_files(), do: {path, File.read!(path)}
+
+      assert Path.basename(@verdict_source) in Enum.map(files, &Path.basename(elem(&1, 0)))
+      assert length(files) >= 2
+      assert files_with_guard(files) == ["verdict.ex"]
+    end
+
+    test "scanner flags a Repo call in a verdict source" do
+      src = """
+      defmodule X do
+        def f(q), do: Mailglass.Repo.one(q)
+      end
+      """
+
+      assert {:repo_call, :one} in verdict_violations(src)
+    end
+
+    test "scanner flags a verdict source without the guard" do
+      src = """
+      defmodule X do
+        def f(q), do: q
+      end
+      """
+
+      assert guard_missing(src) == [{:try, :try}, {:rescue, :rescue}, {:catch, :catch}]
+    end
+
+    test "scanner flags a second file with a rescue" do
+      second = """
+      defmodule Y do
+        def f(q) do
+          try do
+            q.()
+          rescue
+            _ -> nil
+          end
+        end
+      end
+      """
+
+      files = [{"verdict.ex", File.read!(@verdict_source)}, {"second.ex", second}]
+      assert files_with_guard(files) == ["verdict.ex", "second.ex"]
     end
   end
 end
