@@ -82,7 +82,8 @@ them requires a major-version change.
 - Stable operator/read-model query surfaces used by adopters and sibling
   packages: `Mailglass.Operator.Deliveries`,
   `Mailglass.Operator.ReplayHistory`, `Mailglass.Operator.ReplayTargets`,
-  `Mailglass.Operator.Timeline`, and `Mailglass.Operator.Suppressions`.
+  `Mailglass.Operator.Timeline`, `Mailglass.Operator.Suppressions`, and
+  `Mailglass.Operator.DeliveryAbsence.verdict/2`.
   Operator read-model maps may gain keys in a minor release; match on the
   keys you use, not the whole map.
 - Stable Mix tasks: `mix mailglass.install`, `mix mailglass.gen.migration`,
@@ -528,6 +529,60 @@ mailglass-internal atoms:
 - `:webhook_replay_requested`
 - `:webhook_replay_succeeded`
 - `:webhook_replay_failed`
+
+## Delivery Absence Verdict Contract
+
+`Mailglass.Operator.DeliveryAbsence.verdict/2` returns one verdict per tenant
+from a closed set. The set is stable for `v2.x`. Adding a verdict or a reason
+is a documented minor change; removing or renaming one is a major change.
+Surfaces must treat an unknown future atom as non-positive.
+
+| Verdict | Positive | Meaning | Reasons |
+|---|---|---|---|
+| `:confirmed_flowing` | yes | Recent dispatches have delivered confirmations observed and few are unconfirmed. | `:confirmations_current` |
+| `:quiet` | no | Inside the tenant's own normal pattern with nothing to judge. Neutral; never "No issues found". | `:no_recent_dispatch`, `:no_recent_confirmation`, `:too_few_unconfirmed_to_judge` |
+| `:stalled` | no | Confirmations were observed before and have stopped, or are missing for a high share of dispatches. | `:unconfirmed_share_high`, `:confirmations_stopped` |
+| `:silent` | no | No dispatches for longer than this tenant's own history explains. | `:zero_days_exceed_envelope` |
+| `:unconfirmable` | no | The tenant is still sending and has enough history, but no delivered confirmation has been observed within the horizon, so mailglass cannot tell. | `:no_delivered_in_horizon` |
+| `:insufficient_data` | no | Not enough history to judge. | `:below_dispatch_floor`, `:below_active_days_floor`, `:history_too_short` |
+| `:unavailable` | no | A read failed or timed out. | `:read_failed` |
+
+Only `:confirmed_flowing` is positive. Every other verdict, `:quiet` and
+`:unavailable` included, must never be rendered as healthy, "No issues found"
+or an all-clear.
+
+The result is a map with the keys `verdict`, `reason`, `evidence`, `as_of`
+and `window`. `evidence` carries counts, dates and booleans only and may gain
+keys in a minor release. `window` lists the thresholds the verdict was judged
+with. Match on the keys you use.
+
+Thresholds are options of `verdict/2` (and of the read functions it calls). They
+are not `Mailglass.Config` keys. The baseline window is fixed at 60 UTC days.
+
+| Option | Default |
+|---|---|
+| `unconfirmed_after_hours` | 24 |
+| `deferred_after_hours` | 72 |
+| `stall_lookback_hours` | 168 |
+| `stall_recent_hours` | 72 |
+| `proof_horizon_hours` | 720 |
+| `min_dispatches` | 10 |
+| `min_active_days` | 3 |
+| `min_history_days` | 7 |
+| `gap_outage_days` | 7 |
+| `envelope_floor_days` | 2 |
+| `envelope_multiplier` | 2 |
+| `envelope_cap_days` | 10 |
+| `stall_min_candidates` | 3 |
+| `stall_min_percent` | 10 |
+| `stall_min_recent_dispatches` | 3 |
+
+Confirmation is judged per tenant from delivered events observed within the
+horizon (30 days by default), not per provider. The read helpers other than
+`verdict/2` (`confirmation_observed?/2`, `read_unconfirmed_count/1`,
+`read_dispatch_baseline/1`, `read_recent_dispatches/1`,
+`read_judged_dispatches/1` and `read_tenant/1`) are sibling-package-only
+read-model surfaces. `read_tenant/1` carries no verdict.
 
 ## §Telemetry Extensions (Phase 3)
 
