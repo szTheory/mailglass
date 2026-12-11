@@ -145,9 +145,9 @@ Applicable ASVS: V4 access control (selected account only; the `on_mount` accoun
 | A4 | Skipping the Axe selected-case set is acceptable | Verifier may want Axe on the new story |
 | A5 | Provider delivered-event enablement is a host duty (187 D-12 itself marks it unverified) | Next-step copy is phrased as a check, not a fact |
 
-## Open Questions
-1. Ship the `not_handed_off` (stuck queued) second link in 189 or defer? Recommended: ship if the second async leg costs <= 1 plan task; else defer and note it.
-2. Should the quiet verdict link to awaiting rows? Recommended yes only when `evidence.unconfirmed > 0`.
+## Open Questions (RESOLVED)
+1. (RESOLVED: ship, per CONTEXT D-05) Ship the `not_handed_off` (stuck queued) second link in 189 or defer? Recommended: ship if the second async leg costs <= 1 plan task; else defer and note it.
+2. (RESOLVED: no awaiting link on :quiet; CONTEXT D-05) Should the quiet verdict link to awaiting rows? Recommended yes only when `evidence.unconfirmed > 0`.
 
 ## Sources (all in-repo, read this session)
 ROADMAP.md:105-116, REQUIREMENTS.md:30-31, 187-CONTEXT.md, 188-CONTEXT.md, docs/api_stability.md:536-600, lib/mailglass/operator/{delivery_absence.ex,deliveries.ex,delivery_absence/verdict.ex}, mailglass_admin/lib/mailglass_admin/{operator_live.ex,operator/health_overview.ex,operator/shell.ex,operator/filter_commit.ex,operator/mount.ex,status_map.ex,components.ex}, mailglass_admin/mix.exs:185-225, tests named above, reference/demo_app/storybook/areas/*, reference/persona_spec/quick_view_scenarios.ex, brandbook/v2/brand.json `voice.terms`.
