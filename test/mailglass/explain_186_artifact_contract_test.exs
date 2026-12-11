@@ -1,15 +1,17 @@
 defmodule Mailglass.Explain186ArtifactContractTest do
   use ExUnit.Case, async: true
 
-  @cleanup ~r/^Cleanup: dropped mailglass_test_explain_186; pg_database count after drop: 0$/m
+  @cleanup ~r/^Cleanup: dropped mailglass_test_explain_\w+; pg_database count after drop: 0$/m
+
+  @root Path.expand("../..", __DIR__)
 
   defp artifact_paths do
-    Path.wildcard(".planning/research/v2.12-delivery-absence/EXPLAIN-186.md") ++
-      Path.wildcard(".planning/milestones/**/EXPLAIN-186.md")
+    Path.wildcard(Path.join(@root, ".planning/research/v2.12-delivery-absence/EXPLAIN-186.md")) ++
+      Path.wildcard(Path.join(@root, ".planning/milestones/**/EXPLAIN-186.md"))
   end
 
   defp todo_exists?,
-    do: Path.wildcard(".planning/todos/**/2026-12-10-absence-v07-index.md") != []
+    do: Path.wildcard(Path.join(@root, ".planning/todos/**/2026-12-10-absence-v07-index.md")) != []
 
   # Pure checker: returns a list of problems (empty means the artifact is valid).
   defp check(text, todo_exists?) do
@@ -50,7 +52,17 @@ defmodule Mailglass.Explain186ArtifactContractTest do
   end
 
   test "the recorded artifact satisfies the contract" do
-    assert [path | _] = artifact_paths()
+    path =
+      case artifact_paths() do
+        [path | _] ->
+          path
+
+        [] ->
+          flunk(
+            "EXPLAIN-186.md artifact missing under #{@root}/.planning (research/ or milestones/)"
+          )
+      end
+
     assert check(File.read!(path), todo_exists?()) == []
   end
 
