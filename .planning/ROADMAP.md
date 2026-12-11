@@ -51,7 +51,7 @@
 **Commit kinds:** core and admin `lib` changes are `feat(...)`/`fix(...)`; planning, docs and guides are `docs:`/`chore:`. Do not hand-edit `.planning/release-target.json` outside the close-out PR. Verification follows D-52 (zero human UAT): every criterion below is closed by an automated, mutation-proven test or a machine-run check.
 
 - [x] **Phase 186: Read-Model Core and Truth Fixes** - Per-tenant stall query, `dispatched_at` projection, EXPLAIN-backed index decision, and the false moduledoc and mail-client claims corrected (completed 2026-12-10)
-- [ ] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged)
+- [x] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged) (completed 2026-12-11)
 - [ ] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide
 - [ ] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict
 - [ ] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - Go/no-go on Resend domains endpoint first; `mix mailglass.preflight` only if go (research flagged)
@@ -141,7 +141,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 186. Read-Model Core and Truth Fixes | 4/4 | Complete    | 2026-12-10 |
-| 187. Verdict Semantics and Baseline | 0/TBD | Not started | - |
+| 187. Verdict Semantics and Baseline | 4/4 | Complete    | 2026-12-11 |
 | 188. Telemetry, Mix Task and Alerting Recipe | 0/TBD | Not started | - |
 | 189. Admin Absence Surface | 0/TBD | Not started | - |
 | 190. Sender-Domain Preflight (gated) | 0/TBD | Not started | - |

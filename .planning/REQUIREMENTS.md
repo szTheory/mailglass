@@ -17,11 +17,11 @@
 
 ### Verdicts (ABSV)
 
-- [ ] **ABSV-01**: A closed verdict set (`:confirmed_flowing`, `:quiet`, `:stalled`, `:silent`, `:unconfirmable`, `:insufficient_data`, `:unavailable`) is documented in `docs/api_stability.md`, and only `:confirmed_flowing` is positive.
-- [ ] **ABSV-02**: A tenant whose confirmation channel has never been observed gets `:unconfirmable`, never `:stalled`.
-- [ ] **ABSV-03**: Silence is judged against the tenant's own dispatch history; below the sample floor the verdict is `:insufficient_data`, never `:silent`.
-- [ ] **ABSV-04**: An outage inside the baseline window cannot teach the baseline that silence is normal; twelve zero-send days after normal traffic never yields `:confirmed_flowing`.
-- [ ] **ABSV-05**: A read failure or timeout yields `:unavailable` and never renders as healthy.
+- [x] **ABSV-01**: A closed verdict set (`:confirmed_flowing`, `:quiet`, `:stalled`, `:silent`, `:unconfirmable`, `:insufficient_data`, `:unavailable`) is documented in `docs/api_stability.md`, and only `:confirmed_flowing` is positive.
+- [x] **ABSV-02**: A tenant whose confirmation channel has never been observed gets `:unconfirmable`, never `:stalled`.
+- [x] **ABSV-03**: Silence is judged against the tenant's own dispatch history; below the sample floor the verdict is `:insufficient_data`, never `:silent`.
+- [x] **ABSV-04**: An outage inside the baseline window cannot teach the baseline that silence is normal; twelve zero-send days after normal traffic never yields `:confirmed_flowing`.
+- [x] **ABSV-05**: A read failure or timeout yields `:unavailable` and never renders as healthy.
 
 ### Surfaces (ABSS)
 
@@ -81,11 +81,11 @@
 | ABSM-05 | Phase 186 | Complete |
 | TRUTH-01 | Phase 186 | Complete |
 | TRUTH-02 | Phase 186 | Complete |
-| ABSV-01 | Phase 187 | Pending |
-| ABSV-02 | Phase 187 | Pending |
-| ABSV-03 | Phase 187 | Pending |
-| ABSV-04 | Phase 187 | Pending |
-| ABSV-05 | Phase 187 | Pending |
+| ABSV-01 | Phase 187 | Complete |
+| ABSV-02 | Phase 187 | Complete |
+| ABSV-03 | Phase 187 | Complete |
+| ABSV-04 | Phase 187 | Complete |
+| ABSV-05 | Phase 187 | Complete |
 | ABSS-01 | Phase 188 | Pending |
 | ABSS-02 | Phase 188 | Pending |
 | ABSS-05 | Phase 188 | Pending |
