@@ -94,6 +94,7 @@ defmodule MailglassAdmin.Operator.HealthOverview do
 
   def absence_card(assigns) do
     loading? = assigns.absence in [nil, :loading]
+    absence = if is_map(assigns.absence), do: assigns.absence, else: %{}
 
     copy =
       if loading? do
@@ -106,10 +107,10 @@ defmodule MailglassAdmin.Operator.HealthOverview do
         }
       else
         absence_copy(
-          Map.get(assigns.absence, :verdict),
-          Map.get(assigns.absence, :reason),
-          Map.get(assigns.absence, :evidence),
-          Map.get(assigns.absence, :window)
+          Map.get(absence, :verdict),
+          Map.get(absence, :reason),
+          Map.get(absence, :evidence),
+          Map.get(absence, :window)
         )
       end
 
@@ -117,7 +118,9 @@ defmodule MailglassAdmin.Operator.HealthOverview do
       assign(assigns,
         loading?: loading?,
         copy: copy,
-        verdict_word: if(loading?, do: "loading", else: verdict_word(assigns.absence))
+        verdict_word: if(loading?, do: "loading", else: verdict_word(absence)),
+        verdict: Map.get(absence, :verdict),
+        shown_links: eligible_links(assigns.links, Map.get(absence, :verdict), loading?)
       )
 
     ~H"""
@@ -140,11 +143,53 @@ defmodule MailglassAdmin.Operator.HealthOverview do
           </h2>
           <p :if={@copy.body} class="mt-xs max-w-prose text-body text-secondary">{@copy.body}</p>
           <p :if={@copy.next} class="mt-xs max-w-prose text-body text-secondary">{@copy.next}</p>
+          <div :for={link <- @shown_links} class="mt-xs flex min-w-0 flex-col items-start">
+            <p :if={link.kind == :not_handed_off} class="max-w-prose text-body text-secondary">
+              {queued_sentence(link.count)}
+            </p>
+            <.link
+              patch={link.path}
+              data-testid={link_testid(link.kind)}
+              class="mg-focus-ring inline-flex min-h-11 min-w-0 items-center rounded-field text-body text-base-content underline decoration-base-300 underline-offset-4 hover:decoration-current"
+            >
+              {link_text(link.kind)}
+            </.link>
+          </div>
         </div>
       </div>
     </section>
     """
   end
+
+  # The card enforces eligibility itself, so a caller cannot show a link where
+  # none belongs. An awaiting-report link needs a stalled or unconfirmable
+  # verdict; a queued link needs any loaded verdict. Both need a positive count.
+  defp eligible_links(links, verdict, loading?) when is_list(links) do
+    Enum.filter(links, &eligible_link?(&1, verdict, loading?))
+  end
+
+  defp eligible_links(_links, _verdict, _loading?), do: []
+
+  defp eligible_link?(%{kind: :awaiting_report, count: n, path: path}, verdict, false)
+       when is_integer(n) and n > 0 and is_binary(path),
+       do: verdict in [:stalled, :unconfirmable]
+
+  defp eligible_link?(%{kind: :not_handed_off, count: n, path: path}, _verdict, false)
+       when is_integer(n) and n > 0 and is_binary(path),
+       do: true
+
+  defp eligible_link?(_link, _verdict, _loading?), do: false
+
+  defp link_testid(:awaiting_report), do: "operator-health-absence-link-awaiting-report"
+  defp link_testid(:not_handed_off), do: "operator-health-absence-link-queued"
+
+  defp link_text(:awaiting_report), do: "View emails with no delivery report"
+  defp link_text(:not_handed_off), do: "View queued emails"
+
+  defp queued_sentence(1), do: "1 email is still queued and was not handed to your provider."
+
+  defp queued_sentence(count),
+    do: "#{count} emails are still queued and were not handed to your provider."
 
   defp verdict_word(%{verdict: verdict}) when is_atom(verdict), do: Atom.to_string(verdict)
   defp verdict_word(_absence), do: "unknown"
@@ -156,6 +201,9 @@ defmodule MailglassAdmin.Operator.HealthOverview do
 
   defp card(icon, color, heading, body, next),
     do: %{icon: icon, color: color, heading: heading, body: body, next: next}
+
+  defp silent_clause(n, lead, tail) when is_integer(n), do: lead <> Integer.to_string(n) <> tail
+  defp silent_clause(_n, _lead, _tail), do: nil
 
   defp absence_copy(:insufficient_data, reason, _evidence, window) do
     t = defaults_for(window)
@@ -181,6 +229,91 @@ defmodule MailglassAdmin.Operator.HealthOverview do
       "Not enough history yet",
       body,
       "Check back after more email has gone out."
+    )
+  end
+
+  defp absence_copy(:quiet, reason, _evidence, window) do
+    t = defaults_for(window)
+
+    body =
+      case reason do
+        :no_recent_dispatch ->
+          "No emails were sent in the last #{t.unconfirmed_after_hours} hours."
+
+        :no_recent_confirmation ->
+          "Recent emails have no delivery report yet."
+
+        :too_few_unconfirmed_to_judge ->
+          "A few emails are waiting on a delivery report, too few to call a problem."
+
+        _other ->
+          "There is too little recent activity to judge."
+      end
+
+    card(
+      "hero-minus-circle",
+      "text-secondary",
+      "Nothing to judge right now",
+      body,
+      "This is not a confirmation that emails are arriving. Check again after more email has gone out."
+    )
+  end
+
+  defp absence_copy(:stalled, reason, _evidence, window) do
+    t = defaults_for(window)
+
+    body =
+      case reason do
+        :confirmations_stopped ->
+          "Delivery reports were arriving, but none has arrived in the last #{t.stall_recent_hours} hours."
+
+        _other ->
+          "Many emails sent more than #{t.unconfirmed_after_hours} hours ago have no delivery report."
+      end
+
+    card(
+      "hero-exclamation-triangle",
+      "text-warning",
+      "Delivery reports have slowed or stopped",
+      body,
+      "Open the emails still waiting, then check that your provider sends delivered events to mailglass."
+    )
+  end
+
+  defp absence_copy(:silent, _reason, evidence, _window) do
+    evidence = if is_map(evidence), do: evidence, else: %{}
+
+    body =
+      [
+        silent_clause(
+          Map.get(evidence, :zero_days_now),
+          "This Account has sent nothing for ",
+          " days."
+        ),
+        silent_clause(Map.get(evidence, :envelope_days), "Its usual gap is under ", " days.")
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(" ")
+
+    card(
+      "hero-exclamation-triangle",
+      "text-warning",
+      "No email sent for longer than usual",
+      body,
+      "Check that your app is still sending for this Account."
+    )
+  end
+
+  defp absence_copy(:unconfirmable, _reason, _evidence, window) do
+    t = defaults_for(window)
+    days = div(t.proof_horizon_hours, 24)
+
+    card(
+      "hero-question-mark-circle",
+      "text-secondary",
+      "Can't tell if emails are arriving",
+      "mailglass has seen no delivery report from your provider in the last #{days} days, so it can't tell. The emails were sent.",
+      "Check that your provider sends delivered events to mailglass."
     )
   end
 

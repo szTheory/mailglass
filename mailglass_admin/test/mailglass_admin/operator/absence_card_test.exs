@@ -242,7 +242,8 @@ defmodule MailglassAdmin.Operator.AbsenceCardTest do
         html = render_card(result(verdict, reason, %{zero_days_now: 9, envelope_days: 3}))
         plain = html |> parse() |> Floki.text()
 
-        refute plain =~ ~r/dispatched|unconfirmable|orphan|oops|whoops|uh oh|something went wrong/i
+        refute plain =~
+                 ~r/dispatched|unconfirmable|orphan|oops|whoops|uh oh|something went wrong/i
       end
     end
   end
