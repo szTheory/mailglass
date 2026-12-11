@@ -85,4 +85,82 @@ defmodule MailglassAdmin.Operator.AbsenceDrillInTest do
            |> element("[data-testid='filters-url-invalid-note']")
            |> render() =~ "Showing results without the delivery report filter."
   end
+
+  describe "the filter in the toolbar" do
+    test "the chip names the filter in words with a 44px Remove control", %{conn: conn} do
+      seed!()
+
+      for {value, words} <- [
+            {"awaiting_report", "Sent, no delivery report yet"},
+            {"not_handed_off", "Queued, not handed to the provider"}
+          ] do
+        {:ok, view, _html} =
+          live(operator_conn(conn), operator_path(params(%{"absence" => value})))
+
+        assert has_element?(view, "[data-testid='filters-absence-chip']", words)
+
+        assert has_element?(
+                 view,
+                 "[data-testid='filters-absence-chip'] a.min-h-11[data-testid='filters-absence-remove']",
+                 "Remove"
+               )
+      end
+    end
+
+    test "no chip without the parameter", %{conn: conn} do
+      seed!()
+      {:ok, view, _html} = live(operator_conn(conn), operator_path(params(%{})))
+      refute has_element?(view, "[data-testid='filters-absence-chip']")
+    end
+
+    test "the filter survives a Provider change", %{conn: conn} do
+      seed!()
+
+      {:ok, view, _html} =
+        live(
+          operator_conn(conn),
+          operator_path(params(%{"absence" => "awaiting_report", "window_hours" => "168"}))
+        )
+
+      view
+      |> form("#operator-filters", %{"filters" => %{"provider" => "postmark"}})
+      |> render_change()
+
+      query = view |> assert_patch() |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
+      assert query["absence"] == "awaiting_report"
+      assert query["provider"] == "postmark"
+    end
+
+    test "Remove and Clear filters both drop the filter", %{conn: conn} do
+      seed!()
+
+      {:ok, view, _html} =
+        live(operator_conn(conn), operator_path(params(%{"absence" => "awaiting_report"})))
+
+      href =
+        view
+        |> element("[data-testid='filters-absence-remove']")
+        |> render()
+        |> Floki.parse_fragment!()
+        |> Floki.attribute("href")
+        |> hd()
+
+      refute href =~ "absence"
+      assert href =~ "tenant_id=#{tenant_id()}"
+
+      view |> element("button[phx-click='clear_filters']") |> render_click()
+      query = view |> assert_patch() |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
+      refute Map.has_key?(query, "absence")
+    end
+
+    test "an empty filtered list shows the filtered-empty pane", %{conn: conn} do
+      insert_delivery!(recipient: "fresh@example.com")
+
+      {:ok, view, _html} =
+        live(operator_conn(conn), operator_path(params(%{"absence" => "not_handed_off"})))
+
+      assert has_element?(view, "[data-testid='operator-empty-filtered']")
+      refute has_element?(view, "[data-testid='operator-empty-truly']")
+    end
+  end
 end
