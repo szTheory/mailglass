@@ -88,4 +88,91 @@ defmodule Mailglass.TestSupport.AbsenceFixtures do
       })
     end
   end
+
+  @doc """
+  Bulk-inserts deliveries with one statement per few thousand rows.
+
+  Each spec is a map with a required `:dispatched_at` and optional
+  `:confirmed` (default false), `:status` (default `:sent`) and
+  `:last_event_type` (default `:dispatched`, or `:delivered` when confirmed).
+  A confirmed row is delivered five seconds after dispatch. Returns the
+  inserted entries (maps carrying `:id`, `:dispatched_at`, `:delivered_at`).
+  """
+  def insert_many!(tenant_id, specs) when is_binary(tenant_id) and is_list(specs) do
+    entries = Enum.map(specs, &build_entry!(tenant_id, &1))
+
+    entries
+    |> Enum.chunk_every(2_000)
+    |> Enum.each(fn chunk -> TestRepo.insert_all(Delivery, chunk) end)
+
+    entries
+  end
+
+  @doc """
+  Builds day-shaped traffic. `plan` is a list of `{days_ago, count, kind}` where
+  kind is `:confirmed`, `:unconfirmed` or `:deferred`. Rows land evenly between
+  01:00 and 11:00 UTC on the UTC day `days_ago` days before the date of `as_of`.
+  Returns the inserted entries.
+  """
+  def daily_traffic!(tenant_id, %DateTime{} = as_of, plan) when is_list(plan) do
+    today = DateTime.to_date(as_of)
+
+    specs =
+      Enum.flat_map(plan, fn {days_ago, count, kind} ->
+        day = Date.add(today, -days_ago)
+
+        for i <- 0..(count - 1)//1 do
+          offset = if count == 1, do: 0, else: div(10 * 3600 * i, count - 1)
+          at = DateTime.new!(day, ~T[01:00:00.000000], "Etc/UTC") |> DateTime.add(offset, :second)
+
+          if days_ago == 0 and DateTime.compare(at, as_of) == :gt do
+            raise ArgumentError, "day-zero row would land after as_of"
+          end
+
+          spec_for_kind!(kind, at)
+        end
+      end)
+
+    insert_many!(tenant_id, specs)
+  end
+
+  defp spec_for_kind!(:confirmed, at), do: %{dispatched_at: at, confirmed: true}
+  defp spec_for_kind!(:unconfirmed, at), do: %{dispatched_at: at}
+  defp spec_for_kind!(:deferred, at), do: %{dispatched_at: at, last_event_type: :deferred}
+
+  defp spec_for_kind!(kind, _at),
+    do: raise(ArgumentError, "unknown traffic kind #{inspect(kind)}")
+
+  defp build_entry!(tenant_id, spec) do
+    dispatched_at = spec |> Map.fetch!(:dispatched_at) |> DateTime.truncate(:microsecond)
+    confirmed = Map.get(spec, :confirmed, false)
+    unique = System.unique_integer([:positive])
+
+    delivered_at = if confirmed, do: DateTime.add(dispatched_at, 5, :second)
+    last_event_at = delivered_at || dispatched_at
+
+    if DateTime.compare(last_event_at, dispatched_at) == :lt do
+      raise ArgumentError, "last_event_at must not be earlier than dispatched_at"
+    end
+
+    %{
+      id: UUIDv7.generate(),
+      tenant_id: tenant_id,
+      mailable: "Mailglass.AbsenceFixtures.Mailer",
+      stream: :transactional,
+      recipient: "bulk-#{unique}@example.test",
+      recipient_domain: "example.test",
+      status: Map.get(spec, :status, :sent),
+      last_event_type:
+        Map.get(spec, :last_event_type, if(confirmed, do: :delivered, else: :dispatched)),
+      last_event_at: last_event_at,
+      dispatched_at: dispatched_at,
+      delivered_at: delivered_at,
+      terminal: false,
+      metadata: %{},
+      lock_version: 1,
+      inserted_at: dispatched_at,
+      updated_at: dispatched_at
+    }
+  end
 end
