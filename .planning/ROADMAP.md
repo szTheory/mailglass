@@ -69,7 +69,12 @@
   3. With two tenants in the fixture, tenant A's stalled deliveries never appear in tenant B's result, and the read model performs no writes.
   4. The EXPLAIN evidence at about 1M deliveries per tenant is recorded, along with the decision to add or skip the V07 index.
   5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, `max-width`/`width="600"`, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export
+- [ ] 186-02-PLAN.md — `dispatched_at` operator projection and mutation-proven mail-client defense tests
+- [ ] 186-03-PLAN.md — isolation, no-writes and schema-prefix contract tests; Outbound moduledoc truth fix
+- [ ] 186-04-PLAN.md — EXPLAIN gate at 1M rows and recorded V07 decision
 
 ### Phase 187: Verdict Semantics and Baseline
 **Goal**: Every tenant gets exactly one verdict from a closed, documented set in which silence, missing webhooks and read failures can never render as healthy.
