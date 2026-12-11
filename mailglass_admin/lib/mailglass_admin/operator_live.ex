@@ -2071,7 +2071,8 @@ defmodule MailglassAdmin.OperatorLive do
   defp start_absence_read(socket, force?) do
     case socket.assigns.selected_tenant_id do
       tenant_id when is_binary(tenant_id) ->
-        if not force? and absence_fresh?(socket, tenant_id) do
+        if not force? and
+             (absence_in_flight?(socket, tenant_id) or absence_fresh?(socket, tenant_id)) do
           socket
         else
           socket
@@ -2089,6 +2090,12 @@ defmodule MailglassAdmin.OperatorLive do
         |> assign(:absence_for, nil)
         |> assign(:absence_checked_at, nil)
     end
+  end
+
+  # A read for this Account is already running: a refresh keeps its legs and its
+  # assigns instead of restarting them, so a busy Account's card can settle.
+  defp absence_in_flight?(socket, tenant_id) do
+    socket.assigns.absence == :loading and socket.assigns.absence_for == tenant_id
   end
 
   defp absence_fresh?(socket, tenant_id) do
