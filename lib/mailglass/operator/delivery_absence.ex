@@ -260,6 +260,26 @@ defmodule Mailglass.Operator.DeliveryAbsence do
     }
   end
 
+  @doc false
+  @spec restrict(Ecto.Queryable.t(), :awaiting_report | :not_handed_off, keyword() | map()) ::
+          Ecto.Query.t()
+  def restrict(query, :awaiting_report, opts) do
+    window = window_context(opts)
+
+    query
+    |> apply_dispatched(window)
+    |> apply_candidate()
+  end
+
+  def restrict(query, :not_handed_off, opts) do
+    apply_stuck_queued(query, window_context(opts))
+  end
+
+  def restrict(_query, kind, _opts) do
+    raise ArgumentError,
+          "unknown delivery absence kind #{inspect(kind)}; expected :awaiting_report or :not_handed_off"
+  end
+
   defp read_dispatched_unconfirmed(window) do
     {count, oldest} =
       window |> candidate_aggregate_query() |> Repo.one(timeout: @query_timeout_ms)
@@ -381,21 +401,22 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   # The last_event_at bound lets the planner use the tenant/last_event_at
   # index; it holds because last_event_at never precedes dispatched_at.
   defp dispatched_query(window) do
-    lookback_start = DateTime.add(window.as_of, -window.lookback_hours * 3600, :second)
-    cutoff = DateTime.add(window.as_of, -window.unconfirmed_after_hours * 3600, :second)
     tenant_id = window.tenant_id
 
-    query =
-      from(d in Delivery,
-        where: d.tenant_id == ^tenant_id,
-        where: not is_nil(d.dispatched_at),
-        where: d.dispatched_at >= ^lookback_start and d.dispatched_at <= ^cutoff,
-        where: d.last_event_at >= ^lookback_start
-      )
+    from(d in Delivery, where: d.tenant_id == ^tenant_id)
+    |> apply_dispatched(window)
+    |> Tenancy.scope(tenant_id)
+  end
+
+  defp apply_dispatched(query, window) do
+    lookback_start = DateTime.add(window.as_of, -window.lookback_hours * 3600, :second)
+    cutoff = DateTime.add(window.as_of, -window.unconfirmed_after_hours * 3600, :second)
 
     query
+    |> where([d], not is_nil(d.dispatched_at))
+    |> where([d], d.dispatched_at >= ^lookback_start and d.dispatched_at <= ^cutoff)
+    |> where([d], d.last_event_at >= ^lookback_start)
     |> deferral_clause(window)
-    |> Tenancy.scope(tenant_id)
   end
 
   defp deferral_clause(query, %{deferred_after_hours: nil}), do: query
@@ -411,29 +432,38 @@ defmodule Mailglass.Operator.DeliveryAbsence do
     )
   end
 
-  # The single definition of a dispatched-unconfirmed delivery.
   defp candidate_query(window) do
     window
     |> dispatched_query()
+    |> apply_candidate()
+  end
+
+  # The single definition of a dispatched-unconfirmed delivery.
+  defp apply_candidate(query) do
+    query
     |> where([d], d.status in [:sent, :dispatched])
     |> where([d], is_nil(d.delivered_at))
     |> where([d], d.terminal == false)
     |> where([d], d.last_event_type not in ^@excluded_last_event_types)
   end
 
-  # The single definition of a stuck queued delivery, on its own lookback.
   defp stuck_queued_query(window) do
-    lookback_start = DateTime.add(window.as_of, -window.queued_lookback_hours * 3600, :second)
-    cutoff = DateTime.add(window.as_of, -window.queued_after_minutes * 60, :second)
     tenant_id = window.tenant_id
 
-    from(d in Delivery,
-      where: d.tenant_id == ^tenant_id,
-      where: d.status == :queued,
-      where: d.inserted_at <= ^cutoff,
-      where: d.last_event_at >= ^lookback_start
-    )
+    from(d in Delivery, where: d.tenant_id == ^tenant_id)
+    |> apply_stuck_queued(window)
     |> Tenancy.scope(tenant_id)
+  end
+
+  # The single definition of a stuck queued delivery, on its own lookback.
+  defp apply_stuck_queued(query, window) do
+    lookback_start = DateTime.add(window.as_of, -window.queued_lookback_hours * 3600, :second)
+    cutoff = DateTime.add(window.as_of, -window.queued_after_minutes * 60, :second)
+
+    query
+    |> where([d], d.status == :queued)
+    |> where([d], d.inserted_at <= ^cutoff)
+    |> where([d], d.last_event_at >= ^lookback_start)
   end
 
   defp window_context(filters) do

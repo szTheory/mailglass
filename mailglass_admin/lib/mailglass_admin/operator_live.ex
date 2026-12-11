@@ -52,6 +52,8 @@ defmodule MailglassAdmin.OperatorLive do
   @max_window_hours 1_000_000
   @deliveries_per_page 20
   @event_filter_error "Latest recorded event was not applied. Choose a listed event."
+  @absence_values [:awaiting_report, :not_handed_off]
+  @absence_filter_error "Delivery report filter was not applied. Choose a listed filter."
   @window_filter_error "Time window was not applied. Choose a positive listed time window."
   @window_options [
     {"Last 24 hours", "24"},
@@ -1191,6 +1193,7 @@ defmodule MailglassAdmin.OperatorLive do
       "provider" => "",
       "event" => "",
       "search" => "",
+      "absence" => "",
       "window_hours" => Integer.to_string(@default_window_hours),
       "page" => "1"
     }
@@ -1316,6 +1319,7 @@ defmodule MailglassAdmin.OperatorLive do
   defp url_invalid_notes(filter_errors) do
     [
       {"event", "Showing results without the Latest recorded event filter."},
+      {"absence", "Showing results without the delivery report filter."},
       {"window_hours", "Showing results for the default time window instead."}
     ]
     |> Enum.filter(fn {field, _note} -> Map.has_key?(filter_errors, field) end)
@@ -1346,6 +1350,9 @@ defmodule MailglassAdmin.OperatorLive do
     {event, event_error} =
       normalize_enum_filter(params, "event", @event_values, @event_filter_error)
 
+    {absence, absence_error} =
+      normalize_enum_filter(params, "absence", @absence_values, @absence_filter_error)
+
     {window_hours, window_error} = normalize_window_filter(params, defaults)
 
     filter_params = %{
@@ -1354,6 +1361,7 @@ defmodule MailglassAdmin.OperatorLive do
       "event" => event,
       "search" =>
         normalize_string(Map.get(params, "search", defaults["search"])) |> String.trim(),
+      "absence" => absence,
       "window_hours" => window_hours,
       "page" => normalize_page(params, defaults)
     }
@@ -1361,6 +1369,7 @@ defmodule MailglassAdmin.OperatorLive do
     {filter_params,
      filter_error_map([
        {"event", event_error},
+       {"absence", absence_error},
        {"window_hours", window_error}
      ])}
   end
@@ -1447,6 +1456,7 @@ defmodule MailglassAdmin.OperatorLive do
         provider: blank_to_nil(filter_params["provider"]),
         event: cast_enum(filter_params["event"], @event_values),
         search: blank_to_nil(filter_params["search"]),
+        absence: cast_enum(filter_params["absence"], @absence_values),
         window_hours:
           parse_positive_integer(filter_params["window_hours"]) || @default_window_hours,
         page: parse_positive_integer(filter_params["page"]) || 1,
@@ -1947,7 +1957,15 @@ defmodule MailglassAdmin.OperatorLive do
 
   defp delivery_query_key(filter_params),
     do:
-      Map.take(filter_params, ["tenant_id", "provider", "event", "search", "window_hours", "page"])
+      Map.take(filter_params, [
+        "tenant_id",
+        "provider",
+        "event",
+        "search",
+        "absence",
+        "window_hours",
+        "page"
+      ])
 
   defp assign_overview_state(socket, filter_params) do
     {support_summary, health_panel_states, activity, observed_at, health_window} =

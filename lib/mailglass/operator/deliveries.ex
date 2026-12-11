@@ -1,10 +1,17 @@
 defmodule Mailglass.Operator.Deliveries do
   @moduledoc """
   Tenant-scoped read model for recent operator delivery browsing.
+
+  The `:absence` filter (`:awaiting_report` or `:not_handed_off`) restricts the
+  list to the rows a delivery-absence finding counts, using the same predicate
+  as the verdict reads. It composes with `:window_hours`, so the list equals the
+  finding only when the window is at least the finding's lookback (168 hours
+  for `:awaiting_report`, 720 for `:not_handed_off`).
   """
 
   import Ecto.Query
 
+  alias Mailglass.Operator.DeliveryAbsence
   alias Mailglass.Outbound.Delivery
   alias Mailglass.{Repo, Tenancy}
 
@@ -122,6 +129,7 @@ defmodule Mailglass.Operator.Deliveries do
     |> maybe_filter_search(normalized[:search])
     |> maybe_filter_status(normalized[:status])
     |> maybe_filter_event(normalized[:event] || normalized[:last_event_type])
+    |> maybe_filter_absence(normalized[:absence], tenant_id)
     |> maybe_filter_window(normalized[:window_hours] || normalized[:recent_window_hours])
     |> Tenancy.scope(tenant_id)
   end
@@ -244,6 +252,19 @@ defmodule Mailglass.Operator.Deliveries do
   end
 
   defp maybe_filter_event(query, _event), do: query
+
+  defp maybe_filter_absence(query, nil, _tenant_id), do: query
+  defp maybe_filter_absence(query, "", _tenant_id), do: query
+
+  defp maybe_filter_absence(query, kind, tenant_id)
+       when kind in [:awaiting_report, :not_handed_off] do
+    DeliveryAbsence.restrict(query, kind, tenant_id: tenant_id)
+  end
+
+  defp maybe_filter_absence(_query, kind, _tenant_id) do
+    raise ArgumentError,
+          "unknown absence filter #{inspect(kind)}; expected :awaiting_report or :not_handed_off"
+  end
 
   defp maybe_filter_window(query, nil) do
     since = DateTime.add(Mailglass.Clock.utc_now(), -@default_window_hours, :hour)
