@@ -203,4 +203,75 @@ defmodule Mailglass.Operator.DeliveryAbsenceTest do
       assert Enum.all?(Map.values(queries), &match?(%Ecto.Query{}, &1))
     end
   end
+
+  describe "oracle matrix" do
+    @excluded [:bounced, :rejected, :complained, :unsubscribed, :failed, :opened, :clicked]
+
+    # Written from the requirement sentence, not from the query: a candidate is
+    # sent or dispatched, has a dispatched instant, is unconfirmed, not terminal,
+    # and has no negative or engagement last event.
+    defp oracle?({status, last_event_type, terminal, delivered?, dispatched?}) do
+      status in [:sent, :dispatched] and dispatched? and not delivered? and not terminal and
+        last_event_type not in @excluded
+    end
+
+    defp matrix do
+      for status <- Ecto.Enum.values(Mailglass.Outbound.Delivery, :status),
+          last_event_type <- Ecto.Enum.values(Mailglass.Outbound.Delivery, :last_event_type),
+          terminal <- [true, false],
+          delivered? <- [true, false],
+          dispatched? <- [true, false] do
+        {status, last_event_type, terminal, delivered?, dispatched?}
+      end
+    end
+
+    defp seed_matrix!(tenant) do
+      stalled_at = hours_ago(48)
+
+      for {status, last_event_type, terminal, delivered?, dispatched?} = combo <- matrix() do
+        row =
+          AbsenceFixtures.insert_delivery!(%{
+            tenant_id: tenant,
+            status: status,
+            last_event_type: last_event_type,
+            terminal: terminal,
+            delivered_at: if(delivered?, do: hours_ago(40)),
+            dispatched_at: if(dispatched?, do: stalled_at),
+            last_event_at: stalled_at
+          })
+
+        {combo, row.id}
+      end
+    end
+
+    test "candidate set equals the oracle across the whole state space" do
+      seeded = seed_matrix!("tenant-a")
+      oracle_ids = for {combo, id} <- seeded, oracle?(combo), into: MapSet.new(), do: id
+
+      assert MapSet.size(oracle_ids) > 0
+      assert MapSet.size(oracle_ids) < length(seeded)
+      assert MapSet.size(oracle_ids) < 100
+
+      deferred_ids =
+        for {{status, :deferred, _, _, _} = combo, id} <- seeded,
+            status in [:sent, :dispatched],
+            oracle?(combo),
+            do: id
+
+      assert deferred_ids != []
+      assert MapSet.subset?(MapSet.new(deferred_ids), oracle_ids)
+
+      result = read(sample_limit: 100)
+      assert result.dispatched_unconfirmed.count == MapSet.size(oracle_ids)
+      assert MapSet.new(result.dispatched_unconfirmed.sample_ids) == oracle_ids
+    end
+
+    test "a second tenant's identical matrix leaves the first tenant's result unchanged" do
+      seed_matrix!("tenant-a")
+      before = read(sample_limit: 100)
+
+      seed_matrix!("tenant-b")
+      assert read(sample_limit: 100) == before
+    end
+  end
 end
