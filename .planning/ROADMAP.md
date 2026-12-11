@@ -54,7 +54,7 @@
 - [x] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged) (completed 2026-12-11)
 - [x] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide (completed 2026-12-11)
 - [x] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict (completed 2026-12-11)
-- [ ] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - Go/no-go on Resend domains endpoint first; `mix mailglass.preflight` only if go (research flagged)
+- [x] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - NO-GO, cut: decision record only; PREF-02/03 moved to Future Requirements (completed 2026-12-11)
 - [ ] **Phase 191: Close-Out** - JTBD docs refreshed, SEED-008 stale claims corrected, release ledger returned to `inactive`
 
 ### Phase Details
@@ -124,12 +124,16 @@ Plans:
   1. A recorded decision states whether a sending-only Resend key can call the domains endpoint and whether the preflight ships.
   2. On go, `mix mailglass.preflight --domain <d> --provider resend [--strict]` reports `:verified`, `:not_verified` or `:inconclusive` as exit 0, 1 or 2, and a network or auth error yields `:inconclusive` instead of a crash or a false `:not_verified`.
   3. On go, `Runtime.bootstrap!/0` makes no preflight call, the API key never appears in output or logs, and `mix mail.doctor` still makes zero HTTP calls.
-**Plans**: TBD
+**Result**: NO-GO, cut: decision record only. A Resend sending-only key gets 401 `restricted_api_key` on the domains endpoint (https://resend.com/docs/api-reference/errors), so criterion 1 is met by the decision record and criteria 2 and 3 are not applicable (PREF-02/03 moved to Future Requirements). Flip rule and evidence: `190-CONTEXT.md` D-01.
+**Plans:** 1/1 plans complete
+Plans:
+- [x] 190-01-PLAN.md — NO-GO decision record and cut mechanics (docs only)
 
 ### Phase 191: Close-Out
 **Goal**: The absence signal is documented as an adopter job, stale seed claims are corrected, and the release ledger is returned to `inactive`.
 **Depends on**: Phase 189, Phase 190
 **Requirements**: CLOSE-01, TRUTH-03
+**Phase 190 hand-off**: the preflight was cut (NO-GO). TRUTH-03 must correct SEED-008's stale claim that Swoosh's client can make the preflight GET (`Swoosh.ApiClient` only has `post/4`) AND point SEED-008's preflight item to the Phase 190 decision and its flip rule (`190-CONTEXT.md` D-01, D-06). `guides/jobs.md` and `JTBD-COVERAGE.md` name the preflight as deferred with the reason in one sentence.
 **Success Criteria** (what must be TRUE):
   1. `guides/jobs.md` and `.planning/research/JTBD-COVERAGE.md` describe the absence signal as a job and name what is built and what is deferred.
   2. SEED-008 no longer claims that `delivered_at` is missing from the projection or that Swoosh's client can make the preflight GET.

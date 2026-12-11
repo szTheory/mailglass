@@ -39,9 +39,8 @@
 
 ### Sender-domain preflight (PREF, gated; may be cut at go/no-go)
 
-- [ ] **PREF-01**: A recorded go/no-go decides whether a sending-only Resend key can call the domains endpoint and whether the preflight is worth shipping.
-- [ ] **PREF-02**: If go, `mix mailglass.preflight --domain <d> --provider resend [--strict]` reports `:verified`, `:not_verified` or `:inconclusive` as exit 0, 1 or 2, and fails open on network or auth errors.
-- [ ] **PREF-03**: The preflight is never called from `Runtime.bootstrap!/0`, redacts the API key, and leaves `mix mail.doctor` zero-HTTP.
+- [x] **PREF-01**: A recorded go/no-go decides whether a sending-only Resend key can call the domains endpoint and whether the preflight is worth shipping. **Decision: NO-GO, preflight cut (2026-12-11).** A Resend `sending_access` key "Can only send emails" (https://resend.com/docs/api-reference/api-keys/create-api-key), and Resend's error reference lists `restricted_api_key` (HTTP 401, "Use a key with 'Full access' to perform actions other than sending emails.") (https://resend.com/docs/api-reference/errors). `GET /domains` therefore needs a full-access key, which Resend says not to ship in an app, so the check would answer "unverifiable" for the sending-only cohort. Flip rule: re-open if Resend documents a read-only or domains-read scope usable by restricted keys, or a real adopter agrees to supply a full-access key. Record: `.planning/phases/190-sender-domain-preflight-gated-cuttable/190-CONTEXT.md` D-01..D-08.
+- PREF-02 and PREF-03: moved to Future Requirements (PREF-01 no-go).
 
 ### Close-out (CLOSE)
 
@@ -54,6 +53,8 @@
 - `mix mail.doctor --delivery`
 - Provider-grouped breakdown display
 - Preflight for Mailgun, SendGrid, Postmark (account token) and SES
+- **PREF-02** (moved from Phase 190): `mix mailglass.preflight --domain <d> --provider resend [--strict]` reports `:verified`, `:not_verified` or `:inconclusive` as exit 0, 1 or 2 and fails open on network or auth errors. Gated on the PREF-01 flip rule: a Resend restricted-key domains scope, or an adopter who supplies a full-access key. A sending-only key gets 401 `restricted_api_key`.
+- **PREF-03** (moved from Phase 190): the preflight is never called from `Runtime.bootstrap!/0`, redacts the API key, and leaves `mix mail.doctor` zero-HTTP. Gated on the same PREF-01 flip rule; the invariants hold today because nothing was added.
 - INSIGHT-01..03 (next-retry time, provider reason text, per-mailer rollups)
 
 ## Out of Scope
@@ -91,9 +92,9 @@
 | ABSS-05 | Phase 188 | Complete |
 | ABSS-03 | Phase 189 | Complete |
 | ABSS-04 | Phase 189 | Complete |
-| PREF-01 | Phase 190 | Pending |
-| PREF-02 | Phase 190 | Pending (gated on PREF-01 go) |
-| PREF-03 | Phase 190 | Pending (gated on PREF-01 go) |
+| PREF-01 | Phase 190 | Complete (NO-GO decision record) |
+| PREF-02 | Phase 190 | Moved to Future Requirements (PREF-01 no-go) |
+| PREF-03 | Phase 190 | Moved to Future Requirements (PREF-01 no-go) |
 | TRUTH-03 | Phase 191 | Pending |
 | CLOSE-01 | Phase 191 | Pending |
 
@@ -101,6 +102,7 @@
 - v2.12 requirements: 22 total
 - Mapped to phases: 22
 - Unmapped: 0
+- Pending: 2 (TRUTH-03, CLOSE-01); Complete: 18; Moved to Future: 2 (PREF-02, PREF-03, cut at the Phase 190 no-go, none left Pending)
 
 ---
 *Requirements defined: 2026-12-10*
