@@ -222,7 +222,15 @@ async function setStoryFrameWidth(page, variant, width) {
     frame.style.setProperty("width", `${value}px`, "important");
     frame.style.setProperty("min-width", `${value}px`, "important");
     frame.style.setProperty("max-width", "none", "important");
+    // The Storybook host centers the frame in a flex container whose width is
+    // fractional (phoenix_storybook 1.5.0 sidebar/grid sizing). A centered frame
+    // then starts on a sub-pixel x offset and Playwright's element screenshot
+    // rounds the capture box out to width + 1px. Left-align the frame so the
+    // capture is pixel-exact; the story document itself never overflows.
+    if (frame.parentElement) frame.parentElement.style.setProperty("justify-content", "flex-start", "important");
   }, width);
+  const offset = await page.locator(`iframe[id*="${variant}"]`).evaluate(frame => frame.getBoundingClientRect().left);
+  expect(Number.isInteger(offset), `story frame sits on a whole-pixel offset (${offset}) so its screenshot matches the viewport width`).toBe(true);
 }
 
 async function themeState(frame) {
