@@ -12,6 +12,7 @@ defmodule MailglassAdmin.OperatorLive do
   use Phoenix.LiveView
 
   alias Mailglass.Operator.{
+    DeliveryAbsence,
     Deliveries,
     ReplayHistory,
     ReplayTargets,
@@ -61,6 +62,18 @@ defmodule MailglassAdmin.OperatorLive do
     {"Last 30 days", "720"}
   ]
 
+  # Outer bound on each delivery-absence read, and how long a settled result is
+  # reused when a delivery update refreshes the overview.
+  @absence_timeout_ms 8_000
+  @absence_reuse_ms 30_000
+  @absence_unavailable %{
+    verdict: :unavailable,
+    reason: :read_failed,
+    evidence: %{},
+    as_of: nil,
+    window: %{}
+  }
+
   @impl true
   def mount(_params, session, socket) do
     if connected?(socket), do: send(self(), :canonicalize_tenant)
@@ -70,6 +83,13 @@ defmodule MailglassAdmin.OperatorLive do
       |> assign_new(:operator_actor, fn -> nil end)
       |> assign_new(:operator_auth, fn -> %{status: :unknown, recent_auth?: false} end)
       |> assign_new(:operator_read_fault, fn -> nil end)
+      |> assign_new(:absence_reader, fn -> &DeliveryAbsence.verdict/2 end)
+      |> assign_new(:absence_queue_reader, fn -> &DeliveryAbsence.read_tenant/1 end)
+      |> assign_new(:absence_timeout_ms, fn -> @absence_timeout_ms end)
+      |> assign(:absence, nil)
+      |> assign(:absence_queued, nil)
+      |> assign(:absence_for, nil)
+      |> assign(:absence_checked_at, nil)
       |> assign(:view, :overview)
       |> assign(:full_detail?, false)
       |> assign(:deliveries, [])
@@ -774,6 +794,8 @@ defmodule MailglassAdmin.OperatorLive do
                   window_copy={health_window_copy(@health_window)}
                   window_description={health_window_description(@health_window)}
                   observed_at={@health_observed_at}
+                  absence={@absence}
+                  absence_queued={@absence_queued}
                 />
               </div>
             <% else %>
@@ -1270,7 +1292,7 @@ defmodule MailglassAdmin.OperatorLive do
   defp refresh_visible_state(socket) do
     socket
     |> assign(:provider_options, load_provider_options(socket.assigns.filter_params))
-    |> assign_overview_state(socket.assigns.filter_params)
+    |> assign_overview_state(socket.assigns.filter_params, force_absence?: false)
   end
 
   defp selected_delivery_id(%{assigns: %{selected_delivery: %{id: id}}}), do: id
@@ -1302,6 +1324,10 @@ defmodule MailglassAdmin.OperatorLive do
     |> assign(:health_window, nil)
     |> assign(:health_loaded_for, nil)
     |> assign(:health_activity, %{deliveries: nil, inbound: nil})
+    |> assign(:absence, nil)
+    |> assign(:absence_queued, nil)
+    |> assign(:absence_for, nil)
+    |> assign(:absence_checked_at, nil)
     |> assign(:suppression_count, nil)
     |> assign(:detail_error, nil)
     |> assign(:replay_targets, nil)
@@ -1992,7 +2018,7 @@ defmodule MailglassAdmin.OperatorLive do
         "page"
       ])
 
-  defp assign_overview_state(socket, filter_params) do
+  defp assign_overview_state(socket, filter_params, opts \\ []) do
     {support_summary, health_panel_states, activity, observed_at, health_window} =
       load_overview_observations(socket, filter_params)
 
@@ -2027,6 +2053,138 @@ defmodule MailglassAdmin.OperatorLive do
     |> assign(:replay_targets, nil)
     |> assign(:replay_history, [])
     |> assign(:replay_selected_target_id, nil)
+    |> start_absence_read(Keyword.get(opts, :force_absence?, true))
+  end
+
+  # The delivery-absence verdict and the stuck-queued count load beside the other
+  # health reads. Each leg is tagged with the Account it was started for, runs in
+  # its own task under a hard timeout, and fails closed.
+  defp start_absence_read(socket, force?) do
+    case socket.assigns.selected_tenant_id do
+      tenant_id when is_binary(tenant_id) ->
+        if not force? and absence_fresh?(socket, tenant_id) do
+          socket
+        else
+          socket
+          |> assign(:absence, :loading)
+          |> assign(:absence_queued, nil)
+          |> assign(:absence_for, tenant_id)
+          |> assign(:absence_checked_at, nil)
+          |> start_absence_legs(tenant_id)
+        end
+
+      _none ->
+        socket
+        |> assign(:absence, nil)
+        |> assign(:absence_queued, nil)
+        |> assign(:absence_for, nil)
+        |> assign(:absence_checked_at, nil)
+    end
+  end
+
+  defp absence_fresh?(socket, tenant_id) do
+    %{absence_for: for_tenant, absence: absence, absence_checked_at: checked_at} = socket.assigns
+
+    for_tenant == tenant_id and is_map(absence) and is_integer(checked_at) and
+      System.monotonic_time(:millisecond) - checked_at < @absence_reuse_ms
+  end
+
+  defp start_absence_legs(socket, tenant_id) do
+    if connected?(socket) do
+      reader = socket.assigns.absence_reader
+      queue_reader = socket.assigns.absence_queue_reader
+      timeout_ms = socket.assigns.absence_timeout_ms
+
+      socket
+      |> start_async(:absence, fn ->
+        {tenant_id, run_absence_read(reader, tenant_id, timeout_ms)}
+      end)
+      |> start_async(:absence_queued, fn ->
+        {tenant_id, run_queued_read(queue_reader, tenant_id, timeout_ms)}
+      end)
+    else
+      socket
+    end
+  end
+
+  defp run_absence_read(reader, tenant_id, timeout_ms) do
+    case guarded_read(fn -> reader.(%{tenant_id: tenant_id}, []) end, timeout_ms) do
+      {:ok, %{verdict: verdict} = result} when is_atom(verdict) -> result
+      _failed -> @absence_unavailable
+    end
+  end
+
+  defp run_queued_read(queue_reader, tenant_id, timeout_ms) do
+    read = fn -> queue_reader.(%{tenant_id: tenant_id, sample_limit: 1}) end
+
+    case guarded_read(read, timeout_ms) do
+      {:ok, %{stuck_queued: %{count: count}} = result} when is_integer(count) and count >= 0 ->
+        %{count: count, lookback_hours: queued_lookback_hours(result)}
+
+      _failed ->
+        nil
+    end
+  end
+
+  defp queued_lookback_hours(%{window: %{queued_lookback_hours: hours}})
+       when is_integer(hours) and hours > 0,
+       do: hours
+
+  defp queued_lookback_hours(_result), do: nil
+
+  defp guarded_read(read, timeout_ms) do
+    task =
+      Task.async(fn ->
+        try do
+          {:ok, read.()}
+        rescue
+          _error -> :error
+        catch
+          _kind, _reason -> :error
+        end
+      end)
+
+    case Task.yield(task, timeout_ms) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {:ok, value}} -> {:ok, value}
+      _failed -> :error
+    end
+  end
+
+  @impl true
+  def handle_async(:absence, {:ok, {tenant_id, result}}, socket) do
+    if current_absence_tenant?(socket, tenant_id) do
+      {:noreply,
+       socket
+       |> assign(:absence, result)
+       |> assign(:absence_checked_at, System.monotonic_time(:millisecond))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence, {:exit, _reason}, socket) do
+    if socket.assigns.absence == :loading do
+      {:noreply,
+       socket
+       |> assign(:absence, @absence_unavailable)
+       |> assign(:absence_checked_at, System.monotonic_time(:millisecond))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence_queued, {:ok, {tenant_id, shape}}, socket) do
+    if current_absence_tenant?(socket, tenant_id) do
+      {:noreply, assign(socket, :absence_queued, shape)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence_queued, {:exit, _reason}, socket), do: {:noreply, socket}
+
+  defp current_absence_tenant?(socket, tenant_id) do
+    tenant_id == socket.assigns.selected_tenant_id and tenant_id == socket.assigns.absence_for
   end
 
   # The overview reads only actionable problems and recent activity. Suppression
