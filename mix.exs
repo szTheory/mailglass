@@ -573,7 +573,6 @@ defmodule Mailglass.MixProject do
           "guides/multi-tenancy.md",
           "guides/telemetry.md",
           "guides/delivery-absence-alerting.md",
-          "guides/delivery-absence-alerting.md",
           "guides/testing.md",
           "guides/upgrading-from-v0_1.md",
           "guides/migration-from-swoosh.md",
