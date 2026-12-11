@@ -53,7 +53,7 @@
 - [x] **Phase 186: Read-Model Core and Truth Fixes** - Per-tenant stall query, `dispatched_at` projection, EXPLAIN-backed index decision, and the false moduledoc and mail-client claims corrected (completed 2026-12-10)
 - [x] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged) (completed 2026-12-11)
 - [x] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide (completed 2026-12-11)
-- [ ] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict
+- [x] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict (completed 2026-12-11)
 - [ ] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - Go/no-go on Resend domains endpoint first; `mix mailglass.preflight` only if go (research flagged)
 - [ ] **Phase 191: Close-Out** - JTBD docs refreshed, SEED-008 stale claims corrected, release ledger returned to `inactive`
 
@@ -143,7 +143,7 @@ Plans:
 | 186. Read-Model Core and Truth Fixes | 4/4 | Complete    | 2026-12-10 |
 | 187. Verdict Semantics and Baseline | 4/4 | Complete    | 2026-12-11 |
 | 188. Telemetry, Mix Task and Alerting Recipe | 3/3 | Complete    | 2026-12-11 |
-| 189. Admin Absence Surface | 0/TBD | Not started | - |
+| 189. Admin Absence Surface | 5/5 | Complete    | 2026-12-11 |
 | 190. Sender-Domain Preflight (gated) | 0/TBD | Not started | - |
 | 191. Close-Out | 0/TBD | Not started | - |
 

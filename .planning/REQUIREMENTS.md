@@ -27,8 +27,8 @@
 
 - [x] **ABSS-01**: An opt-in `[:mailglass, :delivery, :absence, :stop]` telemetry event carries counts, ages and the verdict, and no PII.
 - [x] **ABSS-02**: `mix mailglass.absence` supports `--tenant`, `--window` and `--format json`, and exits 0, 1 or 2 per the verdict table.
-- [ ] **ABSS-03**: The admin health overview shows the verdict in words, drills down to the filtered deliveries, and shows a "select an account" state instead of aggregating across tenants.
-- [ ] **ABSS-04**: Storybook shows every verdict with realistic data, mobile-first.
+- [x] **ABSS-03**: The admin health overview shows the verdict in words, drills down to the filtered deliveries, and shows a "select an account" state instead of aggregating across tenants.
+- [x] **ABSS-04**: Storybook shows every verdict with realistic data, mobile-first.
 - [x] **ABSS-05**: A guide recipe shows how to wire the exit code or telemetry to host-owned alerting; mailglass ships no notifier.
 
 ### Truth fixes (TRUTH)
@@ -89,8 +89,8 @@
 | ABSS-01 | Phase 188 | Complete |
 | ABSS-02 | Phase 188 | Complete |
 | ABSS-05 | Phase 188 | Complete |
-| ABSS-03 | Phase 189 | Pending |
-| ABSS-04 | Phase 189 | Pending |
+| ABSS-03 | Phase 189 | Complete |
+| ABSS-04 | Phase 189 | Complete |
 | PREF-01 | Phase 190 | Pending |
 | PREF-02 | Phase 190 | Pending (gated on PREF-01 go) |
 | PREF-03 | Phase 190 | Pending (gated on PREF-01 go) |
