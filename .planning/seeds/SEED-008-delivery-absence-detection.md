@@ -18,6 +18,14 @@ audit_acknowledged:
 
 # SEED-008: Delivery-Absence Detection
 
+> **Corrections and outcome, 2026-12-11 (v2.12, TRUTH-03).** The original text below is kept as written on 2026-09-17 for provenance. Where it is now wrong, a dated note sits beside the claim. Summary:
+>
+> - **Shipped in v2.12:** the absence signal. `Operator.DeliveryAbsence` read model with a closed seven-verdict set (Phases 186-187), `mix mailglass.absence` with exit codes 0/1/2, opt-in `[:mailglass, :delivery, :absence, :stop]` telemetry and `guides/delivery-absence-alerting.md` (Phase 188), and the admin health card with drill-in links (Phase 189). The `dispatched_at` and `delivered_at` operator projection also shipped (Phase 186).
+> - **Corrected claim 1:** "the Operator row projection ... does **not** expose `delivered_at`/`dispatched_at`" is no longer true. Both are in the projection since Phase 186.
+> - **Corrected claim 2:** any suggestion that Swoosh's HTTP client can make the provider preflight GET is wrong. `Swoosh.ApiClient` has only `post/4`, taking a `Swoosh.Email.t()`, and the Resend adapter builds only send and batch URLs. A preflight needs its own HTTP call.
+> - **Preflight (capability 1): not built, cut.** Phase 190 recorded NO-GO: a Resend sending-only key gets 401 `restricted_api_key` on the domains endpoint, so the check would need a full-access key and mostly answer "can't tell". Boot-time refusal via `bootstrap!/0` is also not adopted (a network call there turns a provider outage into a crash loop). See `.planning/phases/190-sender-domain-preflight-gated-cuttable/190-CONTEXT.md` D-01 (decision, evidence, **flip rule**: re-open if Resend documents a read-only or domains-read scope usable by restricted keys, or a real adopter agrees to supply a full-access key) and D-06. Requirements PREF-02/03 are in Future Requirements.
+> - **Alerting stays host-owned**, as the Design Cautions below required: mailglass ships a queryable signal, a mix task and a telemetry event, not a notifier.
+
 ## Why This Matters
 
 **This is the first seed planted from a real adopter incident rather than an
@@ -54,6 +62,8 @@ build themselves. Verified as not existing upstream:
 
 **DOES NOT EXIST as a provider-API check.**
 
+> *Correction 2026-12-11:* still not built, and now a recorded decision rather than an open gap: Phase 190 NO-GO (`190-CONTEXT.md` D-01 and D-06, flip rule there). The boot-time `bootstrap!/0` site below is not adopted (D-04), and Swoosh's client cannot make the GET (`Swoosh.ApiClient` has only `post/4`).
+
 - `mix mail.doctor` is DNS-only — SPF/DKIM/DMARC/MX/BIMI via `:inet_res.resolve/3`
   (`lib/mailglass/deliverability/resolver.ex:55`), on-demand, requires explicit
   `--domain`, and makes **zero HTTP calls**. No `/v3/domains`, no `ListIdentities`,
@@ -72,6 +82,8 @@ to *"is it usable"* — check the configured From domain against the provider's
 verified-domains endpoint and refuse to start if absent.
 
 ### 2. "Nothing delivered in N"
+
+> *Correction 2026-12-11:* shipped in v2.12 (read model, verdicts, `mix mailglass.absence`, telemetry, admin health card). The text below describes the state on 2026-09-17.
 
 **DOES NOT EXIST.** No zero-volume, stall, or age-threshold detection in core or admin.
 
@@ -116,6 +128,7 @@ retention) — both answer "what actually happened to our mail?", from opposite 
   so confirmation lives in `last_event_type`/`delivered_at`; and the Operator row
   projection exposes `status`, `last_event_type`, `last_event_at` but **not**
   `delivered_at`/`dispatched_at` (`lib/mailglass/operator/deliveries.ex:83-95`).
+  *Correction 2026-12-11:* the projection now exposes `dispatched_at` and `delivered_at` (Phase 186). The `status` set is unchanged.
 
 ## Adopter Pull (escalated 2026-09-17)
 
@@ -137,6 +150,7 @@ Two refinements they added that sharpen the design:
   `fetch_env!` for `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` precisely so a missing value crash-loops
   rather than failing silently. The ask is not novel behavior — it extends an instinct adopters
   already have from *"is it set"* to *"is it usable."* `bootstrap!/0` is the natural site.
+  *(Correction 2026-12-11: not adopted; see the correction block at the top and `190-CONTEXT.md` D-04.)*
 - **The absence-signal needs no new state.** `mailglass_deliveries` already carries `dispatched_at`
   and `delivered_at` as distinct columns, so *"rows dispatched more than N ago with `delivered_at`
   still NULL"* is a query over existing data. That materially lowers the implementation estimate —
@@ -171,8 +185,8 @@ that started this seed.
 ## Related
 
 - `SEED-004` — sent-email snapshot retention (provider-independent message body)
-- `.planning/research/JTBD-COVERAGE.md` — note this map is stale (v1.2-era) and does not
-  yet carry this gap
+- `.planning/research/JTBD-COVERAGE.md` — carries the absence job and the preflight gap (GAP-06) since 2026-12-11; the rest of that map is still stale
+- `.planning/phases/190-sender-domain-preflight-gated-cuttable/190-CONTEXT.md` — preflight NO-GO and flip rule
 - Adopter record: GetFluent `lib-requests/2026-09-15-mailglass.md`, SEED-009/SEED-010
 
 ---
