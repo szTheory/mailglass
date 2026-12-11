@@ -25,11 +25,11 @@
 
 ### Surfaces (ABSS)
 
-- [ ] **ABSS-01**: An opt-in `[:mailglass, :delivery, :absence, :stop]` telemetry event carries counts, ages and the verdict, and no PII.
-- [ ] **ABSS-02**: `mix mailglass.absence` supports `--tenant`, `--window` and `--format json`, and exits 0, 1 or 2 per the verdict table.
+- [x] **ABSS-01**: An opt-in `[:mailglass, :delivery, :absence, :stop]` telemetry event carries counts, ages and the verdict, and no PII.
+- [x] **ABSS-02**: `mix mailglass.absence` supports `--tenant`, `--window` and `--format json`, and exits 0, 1 or 2 per the verdict table.
 - [ ] **ABSS-03**: The admin health overview shows the verdict in words, drills down to the filtered deliveries, and shows a "select an account" state instead of aggregating across tenants.
 - [ ] **ABSS-04**: Storybook shows every verdict with realistic data, mobile-first.
-- [ ] **ABSS-05**: A guide recipe shows how to wire the exit code or telemetry to host-owned alerting; mailglass ships no notifier.
+- [x] **ABSS-05**: A guide recipe shows how to wire the exit code or telemetry to host-owned alerting; mailglass ships no notifier.
 
 ### Truth fixes (TRUTH)
 
@@ -86,9 +86,9 @@
 | ABSV-03 | Phase 187 | Complete |
 | ABSV-04 | Phase 187 | Complete |
 | ABSV-05 | Phase 187 | Complete |
-| ABSS-01 | Phase 188 | Pending |
-| ABSS-02 | Phase 188 | Pending |
-| ABSS-05 | Phase 188 | Pending |
+| ABSS-01 | Phase 188 | Complete |
+| ABSS-02 | Phase 188 | Complete |
+| ABSS-05 | Phase 188 | Complete |
 | ABSS-03 | Phase 189 | Pending |
 | ABSS-04 | Phase 189 | Pending |
 | PREF-01 | Phase 190 | Pending |
