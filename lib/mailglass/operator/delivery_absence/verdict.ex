@@ -11,120 +11,6 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
 
   alias Mailglass.Operator.DeliveryAbsence
 
-  @type verdict ::
-          :confirmed_flowing
-          | :quiet
-          | :stalled
-          | :silent
-          | :unconfirmable
-          | :insufficient_data
-          | :unavailable
-
-  @type reason ::
-          :confirmations_current
-          | :no_recent_dispatch
-          | :no_recent_confirmation
-          | :too_few_unconfirmed_to_judge
-          | :unconfirmed_share_high
-          | :confirmations_stopped
-          | :zero_days_exceed_envelope
-          | :no_delivered_in_horizon
-          | :below_dispatch_floor
-          | :below_active_days_floor
-          | :history_too_short
-          | :read_failed
-
-  @type exit_code :: 0 | 1 | 2
-
-  # A leg names the read that failed; `:unavailable` evidence carries only it.
-  @type leg ::
-          :snapshot
-          | :baseline
-          | :confirmed_horizon
-          | :confirmed_recent
-          | :judged
-          | :recent
-          | :unconfirmed
-
-  @type evidence :: %{
-          baseline_dispatches: number(),
-          active_days: non_neg_integer(),
-          history_days: integer(),
-          last_dispatch_day: Date.t() | nil,
-          zero_days_now: non_neg_integer() | nil,
-          envelope_days: integer(),
-          dispatched_short: integer(),
-          dispatched_long: integer(),
-          unconfirmed: integer(),
-          judged: integer(),
-          confirmed_horizon: boolean(),
-          confirmed_recent: boolean()
-        }
-
-  # `baseline_days` is the fixed 60-day baseline, not a caller option.
-  @type window :: %{
-          baseline_days: 60,
-          proof_horizon_hours: integer(),
-          stall_lookback_hours: integer(),
-          stall_recent_hours: integer(),
-          unconfirmed_after_hours: integer(),
-          deferred_after_hours: integer()
-        }
-
-  @type result :: %{
-          verdict: verdict(),
-          reason: reason(),
-          evidence: evidence() | %{failed_read: leg()},
-          as_of: DateTime.t(),
-          window: window()
-        }
-
-  @type verdict_list :: nonempty_list(verdict())
-
-  @type reasons_table :: %{
-          confirmed_flowing: nonempty_list(:confirmations_current),
-          quiet:
-            nonempty_list(
-              :no_recent_dispatch
-              | :no_recent_confirmation
-              | :too_few_unconfirmed_to_judge
-            ),
-          stalled: nonempty_list(:unconfirmed_share_high | :confirmations_stopped),
-          silent: nonempty_list(:zero_days_exceed_envelope),
-          unconfirmable: nonempty_list(:no_delivered_in_horizon),
-          insufficient_data:
-            nonempty_list(:below_dispatch_floor | :below_active_days_floor | :history_too_short),
-          unavailable: nonempty_list(:read_failed)
-        }
-
-  @type defaults_table :: %{
-          unconfirmed_after_hours: 24,
-          deferred_after_hours: 72,
-          stall_lookback_hours: 168,
-          stall_recent_hours: 72,
-          proof_horizon_hours: 720,
-          min_dispatches: 10,
-          min_active_days: 3,
-          min_history_days: 7,
-          gap_outage_days: 7,
-          envelope_floor_days: 2,
-          envelope_multiplier: 2,
-          envelope_cap_days: 10,
-          stall_min_candidates: 3,
-          stall_min_percent: 10,
-          stall_min_recent_dispatches: 3
-        }
-
-  @type exit_codes_table :: %{
-          confirmed_flowing: 0,
-          quiet: 0,
-          stalled: 1,
-          silent: 1,
-          unconfirmable: 2,
-          insufficient_data: 2,
-          unavailable: 2
-        }
-
   @verdicts [
     :confirmed_flowing,
     :quiet,
@@ -184,25 +70,25 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
     stall_min_recent_dispatches: 3
   }
 
-  @spec verdicts() :: verdict_list()
+  @spec verdicts() :: DeliveryAbsence.verdict_list()
   def verdicts, do: @verdicts
 
-  @spec reasons() :: reasons_table()
+  @spec reasons() :: DeliveryAbsence.reasons_table()
   def reasons, do: @reasons
 
   @spec positive() :: nonempty_list(:confirmed_flowing)
   def positive, do: @positive
 
-  @spec defaults() :: defaults_table()
+  @spec defaults() :: DeliveryAbsence.defaults_table()
   def defaults, do: @defaults
 
-  @spec exit_codes() :: exit_codes_table()
+  @spec exit_codes() :: DeliveryAbsence.exit_codes_table()
   def exit_codes, do: @exit_codes
 
-  @spec exit_code(atom()) :: exit_code()
+  @spec exit_code(atom()) :: DeliveryAbsence.exit_code()
   def exit_code(verdict) when is_atom(verdict), do: Map.get(@exit_codes, verdict, 2)
 
-  @spec run(map() | keyword(), keyword()) :: result()
+  @spec run(map() | keyword(), keyword()) :: DeliveryAbsence.result()
   def run(filters, opts \\ []) do
     started = System.monotonic_time()
     {reader, telemetry?, thresholds} = parse_opts!(opts)
@@ -244,7 +130,7 @@ defmodule Mailglass.Operator.DeliveryAbsence.Verdict do
   @doc """
   Pure decision table. First match wins; the final clause raises.
   """
-  @spec decide(map(), map()) :: result()
+  @spec decide(map(), map()) :: DeliveryAbsence.result()
   def decide(inputs, thresholds) do
     facts = facts(inputs, thresholds)
     {verdict, reason} = rule(inputs, facts, thresholds)
