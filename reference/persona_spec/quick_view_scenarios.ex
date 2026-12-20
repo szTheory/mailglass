@@ -250,9 +250,28 @@ defmodule MailglassDemo.QuickViewScenarios do
       inbound_path: projection["inbound_path"],
       window_copy: projection["window_copy"],
       window_description: projection["window_description"],
-      observed_at: datetime(projection["observed_at"])
+      observed_at: datetime(projection["observed_at"]),
+      absence: health_absence(variation_id),
+      absence_queued: health_absence_queued(variation_id)
     }
   end
+
+  # Only the northstar scenario carries an earned delivery-absence result; every
+  # other retained scenario leaves both unset so the all-clear stays withheld.
+  defp health_absence("northstar_normal") do
+    %{
+      verdict: :confirmed_flowing,
+      reason: :confirmations_current,
+      evidence: %{},
+      as_of: ~U[2026-10-28 12:00:00Z],
+      window: %{}
+    }
+  end
+
+  defp health_absence(_variation_id), do: nil
+
+  defp health_absence_queued("northstar_normal"), do: %{count: 0, lookback_hours: 720}
+  defp health_absence_queued(_variation_id), do: nil
 
   @doc """
   Builds the retained Account-scope story assigns for a scenario id.

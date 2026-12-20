@@ -1,39 +1,53 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.11
-status: Awaiting next milestone
-stopped_at: "Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete"
-last_updated: "2026-12-02T05:06:45.584Z"
-last_activity: 2026-12-02
-state_head: 94b9e057eae56658fe7cdac1e81d4bdc5869a7f7
+milestone: v2.12
+milestone_name: Delivery-Absence Signal
+current_phase: 191
+current_phase_name: Close-Out
+status: awaiting_ship
+stopped_at: Phase 191 complete; CLOSE-01 ledger close-out pending the owner's ship decision
+last_updated: "2026-12-20T04:16:30.000Z"
+last_activity: 2026-12-19
+last_activity_desc: Phase 191 execution (2026-12-11) recorded; v2.12 state reconciled and prepared for a PR
+state_head: 9d554c17c9ef600079b757a9653a324b5861839b
 progress:
   total_phases: 6
   completed_phases: 6
-  total_plans: 27
-  completed_plans: 27
-milestone_name: Brand v2.0 Adoption
-current_phase: null
-current_phase_name: null
-last_activity_desc: Milestone v2.11 completed and archived
+  total_plans: 18
+  completed_plans: 18
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-17)
+See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Email you can see, audit, and trust before it ships.
-**Current focus:** None. v2.11 is archived; next is `$gsd-new-milestone` with an owner-approved scope.
+**Current focus:** v2.12 Delivery-Absence Signal — all six phases complete; next is the ship/no-ship decision, then the ledger close-out PR.
 
 > The accumulated v2.7-era context below is historical. The v2.10 audit found no blockers; its non-blocking tech debt and nine newly acknowledged deferred records remain disclosed in this state file.
 
 ## Current Position
 
-Phase: Milestone v2.11 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-02
+Phase: 191 — Close-Out (complete)
+Plan: 191-01 complete (CLOSE-01 docs half done; ledger half runs in the post-publish close-out PR)
+Status: Awaiting ship — PR, release decision, then the ledger close-out PR
+Last activity: 2026-12-19 — v2.12 state reconciled; all six phases complete
+
+Progress: [██████████] 100% (6/6 phases)
+
+## v2.12 Roadmap Shape
+
+- **Goal:** an operator or host can tell when delivery confirmation has stopped arriving for a tenant, and the verdict never reads as healthy when it is not. One pure read model, `Mailglass.Operator.DeliveryAbsence`, feeds every surface.
+- **Phases:** 186 Read-model core and truth fixes (ABSM-01..05, TRUTH-01, TRUTH-02) → 187 Verdict semantics and baseline (ABSV-01..05; research flagged) → 188 Telemetry, mix task, alerting recipe (ABSS-01, ABSS-02, ABSS-05) → 189 Admin absence surface (ABSS-03, ABSS-04; UI) → 190 Sender-domain preflight (PREF-01..03; gated, cuttable, research flagged) → 191 Close-out (CLOSE-01, TRUTH-03).
+- **Stop line:** no alert sender, shipped scheduler, retry/dedup/ack/snooze/history state, new tables, new `mailglass_events` rows for absence, `:delivered` status, or auto-changes to stuck deliveries.
+- **Gates:** Phase 187 needs `/gsd-research-phase` (thresholds, per-provider delivered-event availability). Phase 190 starts with a PREF-01 go/no-go and needs research; on no-go it closes with the decision record and PREF-02/03 move to Future Requirements. The V07 index ships only if Phase 186's EXPLAIN evidence at about 1M deliveries per tenant demands it.
+- **Owner confirm:** Phase 190 deliberately replaces SEED-008's boot-time refusal with an explicit mix task that fails open.
+- **Expectation to set:** a tenant with no webhooks wired yields `:unconfirmable` (exit 2), not `:stalled`; wiring webhooks converts it into a stall verdict.
+- **Verification:** D-52 zero human UAT. Commit kinds: core/admin `lib` is `feat`/`fix`; planning and docs are `docs:`/`chore:`. Do not hand-edit `release-target.json` outside the close-out PR.
+
 
 ## v2.11 Roadmap Shape (historical; shipped and archived 2026-12-02)
 
@@ -164,7 +178,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 
 **Velocity:**
 
-- Total plans completed: 209
+- Total plans completed: 226
 - Average duration: 14m
 - Total execution time: 72m
 
@@ -193,6 +207,11 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 | 181 | 4 | - | - |
 | 182 | 6 | - | - |
 | 183 | 3 | - | - |
+| 186 | 4 | - | - |
+| 187 | 4 | - | - |
+| 188 | 3 | - | - |
+| 189 | 5 | - | - |
+| 190 | 1 | - | - |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |
@@ -861,7 +880,7 @@ Historical scope for the completed v2.8 milestone follows. Its no-Phase-168 rest
 ## Session Continuity
 
 Last session: 2026-12-02T04:08:00.482Z
-Stopped at: Phase 185 merged as #337 (2d2ade4c); BRADM-01, BRADM-07 complete
+Stopped at: Phase 190 complete, ready to plan Phase 191
 Resume file: None
 
 Previous stop: Phase 184 recovery loop, stopped by the owner-approved course correction (see .planning/V2.11-BACK-ON-TRACK.md). Older Plan 56, D-66 and Plan50-audit-status text in this file is historical.

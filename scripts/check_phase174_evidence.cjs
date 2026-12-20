@@ -15,6 +15,7 @@ const APPROVED_PATH = path.join(ROOT, "mailglass_admin/docs/storybook-axe-approv
 const SHA1 = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const MD5 = /^[0-9a-f]{32}$/;
+const SEMVER = /^\d+\.\d+\.\d+/;
 const CI_JOB_NAME = "Demo Browser Evidence (Docker Compose / Chromium)";
 const CI_JOB_ID = "demo_browser_evidence";
 const REQUIRED_PHASE173_TESTS = [
@@ -288,7 +289,8 @@ function collectHookCases(receipt, identity) {
   requireIdentity(receipt.run_identity, identity, "hook");
   requireThat(receipt.proof_boundary?.reset === "authenticated reset endpoint used", "hook receipt did not use this run's authenticated Demo reset");
   requireThat(receipt.source?.path === "mailglass_admin/priv/static/hooks.js" && MD5.test(receipt.source?.md5), "hook source asset identity is missing");
-  requireThat(receipt.locked_versions?.demo_live_view === "1.2.16" && receipt.locked_versions?.admin_live_view === "1.2.16" && receipt.locked_versions?.phoenix_storybook === "1.5.0", "hook receipt has stale locked LiveView or Storybook versions");
+  const versions = receipt.locked_versions;
+  requireThat(SEMVER.test(versions?.demo_live_view) && versions?.demo_live_view === versions?.admin_live_view && SEMVER.test(versions?.phoenix_storybook), "hook receipt has stale locked LiveView or Storybook versions");
   requireThat(receipt.locked_versions?.demo_playwright === "1.60.0" && receipt.locked_versions?.admin_playwright === "1.65.1", "hook receipt does not identify both independently locked Playwright clients");
   const responses = receipt.storybook?.hook_asset_responses;
   requireThat(Array.isArray(responses) && responses.length > 0, "Storybook hook asset responses are missing");

@@ -27,6 +27,21 @@ the event only for a newly persisted fact; idempotent webhook and unsubscribe
 replays do not emit it again. Internal transitions such as `queued`,
 `dispatched`, `suppressed`, and `reconciled` are excluded.
 
+### Delivery absence verdict
+
+| Event path | Type | Measurements | Metadata keys |
+|------------|------|--------------|---------------|
+| `[:mailglass, :delivery, :absence, :stop]` | single emit, opt-in | `duration, dispatched_unconfirmed_count, oldest_unconfirmed_age_seconds, stuck_queued_count, zero_days_now` | `tenant_id, verdict, reason` |
+
+mailglass emits this event once per
+`Mailglass.Operator.DeliveryAbsence.verdict/2` call, and only when the call
+passes `telemetry: true`; the option defaults to off. There is no `:exception`
+event, because a failed read is the `:unavailable` verdict. On `:unavailable`
+the counts are 0 and the nilable measurements are nil, so alert routing must
+branch on the verdict and never on the counts. See
+[delivery-absence-alerting.md](./delivery-absence-alerting.md) for recipes that
+route the event to your own alerting.
+
 ### Webhook spans and emits from `Mailglass.Webhook.Telemetry`
 
 | Event path | Type | Stop metadata keys |
@@ -67,6 +82,11 @@ Webhook helpers also emit the shipped operational keys:
 - `scanned_count`
 - `linked_count`
 - `remaining_orphan_count`
+
+The delivery absence event adds two metadata keys:
+
+- `verdict`
+- `reason`
 
 mailglass does not emit recipient addresses, message bodies, subjects, raw
 payloads, raw request bodies, IPs, or user agents in telemetry metadata.

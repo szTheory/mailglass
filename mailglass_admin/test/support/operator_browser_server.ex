@@ -3,10 +3,11 @@ defmodule MailglassAdmin.TestSupport.OperatorBrowserServer do
 
   alias MailglassAdmin.TestSupport.{AdminBootstrap, OperatorFixtures}
   alias MailglassAdmin.TestSupport.BrowserTimeoutEvidence
-  # Phase 163 protected evidence: the 11.6-minute one-worker suite outlived the
-  # former 10-minute sandbox owner after two measured matrix retries, causing
-  # downstream ownership failures. Keep a finite owner below the 30-minute job.
-  @server_ownership_timeout 20 * 60_000
+  # The browser server runs on a regular connection pool, not the Ecto sandbox.
+  # It resets the database per scenario, and a shared sandbox owner could be
+  # lost when a LiveView async query was killed mid-flight, stranding the pool
+  # in :manual for every later request (Phase 163 measured the same class of
+  # ownership failure).
 
   # Step-by-step IO.puts so a CI hang surfaces the exact stage that blocks
   # (DB create, migration, endpoint start, fixtures). Without these prints
@@ -24,19 +25,14 @@ defmodule MailglassAdmin.TestSupport.OperatorBrowserServer do
     {:ok, _} = Application.ensure_all_started(:mailglass)
 
     log_stage(started_at_ms, "mailglass_started")
-    # The endpoint starts during setup_all, before the shared sandbox owner
-    # and browser fixtures are ready. Keep the Playwright readiness probe
-    # closed until the initial seed has completed.
+    # The endpoint starts during setup_all, before the browser fixtures are
+    # ready. Keep the Playwright readiness probe closed until the initial seed
+    # has completed. The browser server uses a regular connection pool: it
+    # resets the database per scenario, and a long-lived server does not need
+    # sandbox ownership (an async task killed mid-query would otherwise
+    # disconnect the shared sandbox connection and strand the pool in :manual).
     Application.put_env(:mailglass_admin, :operator_browser_server_ready?, false)
-    AdminBootstrap.setup_all(port: port, server: true, pool: :sandbox, ensure_repo: true)
-
-    owner = AdminBootstrap.start_server_owner!(ownership_timeout: @server_ownership_timeout)
-
-    log_stage(
-      started_at_ms,
-      "sandbox_owner_started",
-      "ownership_timeout_ms=#{@server_ownership_timeout} pid=#{inspect(owner)}"
-    )
+    AdminBootstrap.setup_all(port: port, server: true, pool: :connection, ensure_repo: true)
 
     log_stage(started_at_ms, "admin_bootstrap_complete")
     OperatorFixtures.seed_browser_scenario!()

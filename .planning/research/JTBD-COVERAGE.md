@@ -141,6 +141,9 @@ Receive**. The 10 rows marked **★** are the public stable jobs projected into
 | ★ Run this in a multi-tenant SaaS | Built | `tenant_id` everywhere, `Mailglass.Tenancy`, stream-aware routing | Deep architectural differentiator |
 | Comply with one-click unsubscribe | Built | RFC 8058 controller, signed tokens, rotation support | 2024+ sender-requirement baseline |
 | Check sending-domain deliverability | Built | `mix mail.doctor` | Differentiator; unusual for framework peers |
+| ★ Notice when delivery reports stop arriving (v2.12) | Built | `Operator.DeliveryAbsence` read model and seven-verdict closed set, `mix mailglass.absence` (exit 0/1/2), opt-in `[:mailglass, :delivery, :absence, :stop]` telemetry, `guides/delivery-absence-alerting.md` recipes, admin health card and drill-in links | Stated adopter trigger (SEED-008, GetFluent twelve-day silent outage). `dispatch ≠ delivered` made operable; only `:confirmed_flowing` is positive |
+| Alert on delivery absence automatically | Out-of-scope | host-owned wiring (cron, CI, telemetry handler) | A notifier drags toward multi-channel notification, which is permanently out; mailglass ships the signal, not the pager |
+| Check the sender domain against the provider before sending (preflight) | Deferred (cut, Phase 190 NO-GO) | `mix mail.doctor` (DNS only) covers SPF/DKIM/DMARC today | Resend sending-only keys get 401 `restricted_api_key` on the domains endpoint, so the check reports "can't tell" for the recommended setup. Flip rule: provider documents a read-only domains scope, or a real adopter supplies a full-access key (`190-CONTEXT.md` D-01) |
 | Use a hosted provider dashboard instead of in-app surfaces | Out-of-scope | — | Hosted console is a different product |
 
 ### Receive
@@ -184,6 +187,7 @@ work is removed from the gap list.
 | **GAP-03** | Receive inbound on major providers | Mailgun + SES inbound are still not shipped | **Med** | Visible symmetry gap after outbound already normalized those providers |
 | **GAP-04** | Schedule a send for future delivery | No thin first-party `deliver_at` convenience surface | **Low** | Real ask, but not worth outranking trust or inbound maturity |
 | **GAP-05** | Preference-center story | Boundary exists, but the escape hatch is still under-documented for adopters near that edge | **Low** | Docs gap only; should not trigger product expansion |
+| **GAP-06** | Sender-domain preflight against provider APIs | Cut at the Phase 190 go/no-go: a Resend sending-only key cannot read domains. PREF-02/03 sit in Future Requirements | **Low** | Provider-specific, needs a privileged key, and mostly answers "can't tell"; the shipped absence signal covers the symptom (mail accepted but not arriving). Reopen only on the D-01 flip rule |
 
 ### What is no longer a gap
 
@@ -215,7 +219,14 @@ The ordering should stay opinionated:
    Useful, but this is a convenience on top of an already-served job. It should
    never outrank trust proof or inbound maturity.
 
-5. **Everything else stays pull-driven.**
+5. **Delivery-absence signal: shipped (v2.12), no follow-on queued.**
+   Built on stated adopter pull, not on this ordering, so it did not displace
+   items 1 to 4. The remaining absence work is pull-driven: the sender-domain
+   preflight (GAP-06) reopens only on its flip rule, and alerting stays
+   host-owned. Items 1 to 4 above were not re-assessed in this refresh and the
+   staleness banner still applies to them.
+
+6. **Everything else stays pull-driven.**
    Cloudflare inbound, raw SMTP listener, synthetic inbound UI, ecosystem
    integrations, and similar work should happen only with concrete adopter pull.
 
@@ -276,6 +287,14 @@ Past that point, additional work mostly serves small, non-overlapping slices:
 **Verdict:** after completed v1.2 inbound plus a golden example app, further
 JTBD expansion is mostly diminishing returns. Slow down and wait for pull.
 
+**2026-12-11 note (refresh #3).** The delivery-absence signal was the one
+addition since this line was drawn, and it came from a confirmed adopter outage
+rather than from this map, which is consistent with "build only on pull". It
+sits in the steep region (a trust job: it turns honest bookkeeping into a
+signal), not in a new tail. Its own tail (preflight, built-in alerting) is
+deliberately left unbuilt for the reasons in GAP-06 and the Out-of-scope row.
+The line has not moved: past this, wait for pull.
+
 **Owner seed, not yet assessed against this map** (2026-11-25, unscheduled):
 agent-facing CLI and authenticated API for LLM agents, following these jobs and
 personas ([SEED-261125-3n1](../seeds/SEED-261125-3n1-agent-facing-cli-and-authenticated-api.md)).
@@ -288,6 +307,7 @@ personas ([SEED-261125-3n1](../seeds/SEED-261125-3n1-agent-facing-cli-and-authen
 |---|---|---|
 | 2026-05-22 | #1 | Initial full map. Knee placed at completed-v1.2 inbound. |
 | 2026-05-23 | #2 | Public `guides/jobs.md` rewritten as a narrative adopter ramp-up; Phase 45 moved inbound telemetry/replay-safety from planned to built-unstable; docs gap removed from active gaps; external ecosystem sanity check confirmed no missing whole-job category. |
+| 2026-12-11 | #3 (partial) | Added only the v2.12 delivery-absence job (built row, host-owned alerting as out-of-scope, preflight as deferred with GAP-06) and priority and diminishing-returns notes. Not a full refresh: the staleness banner and the other tables are unchanged. `guides/jobs.md` gained Job 11. |
 
 ---
 
@@ -298,6 +318,7 @@ personas ([SEED-261125-3n1](../seeds/SEED-261125-3n1-agent-facing-cli-and-authen
 | GAP-01 | Golden example app | Unscoped; best candidate for v1.3 or a small trust-focused slice |
 | GAP-02 | Inbound admin/test/operator/docs maturity | v1.2 Phases 47, 48, 49, 50 |
 | GAP-03 | Mailgun + SES inbound | v1.2 Phase 46 and docs in Phase 50 |
+| GAP-06 | Sender-domain preflight | Future Requirements PREF-02/03; flip rule in `190-CONTEXT.md` D-01 |
 | GAP-04 | Scheduled send convenience surface | Unscoped; only if adopter pull appears |
 | GAP-05 | Preference-center escape hatch docs | Best handled in docs work, not product work |
 

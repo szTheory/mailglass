@@ -144,6 +144,64 @@ defmodule Mailglass.Operator.DeliveriesProjectionTest do
     end
   end
 
+  describe "dispatch timestamp" do
+    test "a dispatched-unconfirmed delivery shows dispatched_at and not delivered_at" do
+      tenant = tenant("dispatched")
+      delivery = delivery_with_history(tenant, [:dispatched])
+
+      {entry, detail} = reads(tenant, delivery)
+
+      for row <- [entry, detail] do
+        assert %DateTime{} = row.dispatched_at
+        assert row.delivered_at == nil
+        assert row.dispatched_at == delivery_reload(delivery).dispatched_at
+      end
+    end
+
+    test "a queued delivery has a nil dispatched_at on both reads" do
+      tenant = tenant("queued")
+      delivery = insert_delivery(tenant, %{status: :queued, last_event_type: :queued})
+
+      {entry, detail} = reads(tenant, delivery)
+
+      for row <- [entry, detail] do
+        assert Map.has_key?(row, :dispatched_at)
+        assert row.dispatched_at == nil
+      end
+    end
+
+    test "a delivered delivery carries both timestamps and every legacy key" do
+      tenant = tenant("both")
+      delivery = delivery_with_history(tenant, [:dispatched, :delivered])
+
+      {entry, detail} = reads(tenant, delivery)
+
+      for row <- [entry, detail] do
+        assert Map.has_key?(row, :delivered_at)
+        assert %DateTime{} = row.dispatched_at
+        assert %DateTime{} = row.delivered_at
+
+        for key <- @legacy_keys, do: assert(Map.has_key?(row, key))
+      end
+    end
+
+    test "outcome groups do not gain a dispatched_at key" do
+      tenant = tenant("groups-dispatch")
+      delivery_with_history(tenant, [:dispatched], recipient: "d@example.com")
+      delivery_with_history(tenant, [:dispatched, :delivered], recipient: "e@example.com")
+
+      %{outcome_groups: groups} = Deliveries.list_recent_deliveries_page(%{tenant_id: tenant})
+
+      assert groups != []
+
+      for group <- groups do
+        refute Map.has_key?(group, :dispatched_at)
+
+        for key <- @flag_keys, do: assert(Map.fetch!(group, key) in [true, nil])
+      end
+    end
+  end
+
   describe "outcome group flags" do
     test "are true or nil, never false, for every flag and every history" do
       tenant = tenant("no-false")
@@ -207,6 +265,12 @@ defmodule Mailglass.Operator.DeliveriesProjectionTest do
       {:ok, updated} = current |> Projector.update_projections(event) |> TestRepo.update()
       updated
     end)
+  end
+
+  defp reads(tenant, delivery) do
+    %{entries: [entry]} = Deliveries.list_recent_deliveries_page(%{tenant_id: tenant})
+    detail = Deliveries.get_delivery(%{tenant_id: tenant, delivery_id: delivery.id}, [])
+    {entry, detail}
   end
 
   defp delivery_reload(delivery), do: TestRepo.get!(Delivery, delivery.id)

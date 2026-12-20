@@ -47,7 +47,15 @@ defmodule MailglassAdmin.Operator.HealthOverviewTest do
           inbound_path: "/ops/mail/inbound",
           window_copy: "Last 7 days",
           window_description: "Health looks at the last 7 days.",
-          observed_at: @checked_at
+          observed_at: @checked_at,
+          absence: %{
+            verdict: :confirmed_flowing,
+            reason: :confirmations_current,
+            evidence: %{},
+            as_of: @checked_at,
+            window: %{}
+          },
+          absence_queued: %{count: 0, lookback_hours: 720}
         ],
         overrides
       )

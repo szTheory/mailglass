@@ -245,6 +245,9 @@ test.describe("Phase 169 connected journey", () => {
       page.getByTestId("operator-delivery-row").filter({ visible: true }).filter({ hasText: fixture.recipient })
     ).not.toHaveCount(0);
     await page.goto(detailPath);
+    // Wait for the connected mount's reads to settle before arming the fault;
+    // otherwise the mount consumes it and the refresh below succeeds.
+    await expect(current).toContainText(fixture.recipient);
 
     const csrfToken = await page.locator('meta[name="csrf-token"]').getAttribute("content");
     const armed = await page.evaluate(async ({ csrfToken }) => {

@@ -255,6 +255,22 @@ defmodule MailglassAdmin.CopyContractTest do
       disposition: :deferred
     },
     %{
+      path: "mailglass_admin/operator_live.ex",
+      phrase: "Sent, no delivery report yet",
+      word: "Sent",
+      atom: nil,
+      line_at: 1340,
+      disposition: :not_a_status
+    },
+    %{
+      path: "mailglass_admin/operator_live.ex",
+      phrase: "Queued, not handed to the provider",
+      word: "Queued",
+      atom: nil,
+      line_at: 1341,
+      disposition: :not_a_status
+    },
+    %{
       path: "mailglass_admin/components.ex",
       phrase: "Delivered to",
       word: "Delivered",
@@ -761,9 +777,10 @@ defmodule MailglassAdmin.CopyContractTest do
     # 22, not 23: Phase 182 rewrote the Needs attention summary help to describe the
     # delivery-class rule in lowercase prose ("failed, were delayed, or were not
     # sent"), so it no longer carries a capitalised status word and left the set.
-    test "the recorded set is the 22 planned entries" do
-      assert length(@status_phrases) == 22
-      assert length(Enum.uniq_by(@status_phrases, &{&1.path, &1.phrase})) == 22
+    # 24: the two absence filter chip phrases name a filter, not a delivery status badge.
+    test "the recorded set is the 24 planned entries" do
+      assert length(@status_phrases) == 24
+      assert length(Enum.uniq_by(@status_phrases, &{&1.path, &1.phrase})) == 24
       assert Enum.all?(@status_phrases, &(&1.disposition in [:deferred, :not_a_status]))
     end
 

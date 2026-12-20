@@ -116,13 +116,11 @@ defmodule Mailglass.Test.InstallerFixtureHelpers do
   defp assert_heex_compiles!(path, fixture_root) do
     source = File.read!(path)
 
-    EEx.compile_string(source,
-      engine: Phoenix.LiveView.TagEngine,
+    Phoenix.LiveView.TagEngine.compile(source,
       tag_handler: Phoenix.LiveView.HTMLEngine,
       file: path,
       line: 1,
-      caller: __ENV__,
-      source: source
+      caller: __ENV__
     )
 
     :ok

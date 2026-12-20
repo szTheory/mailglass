@@ -11,10 +11,12 @@ defmodule Mailglass.SchemaIsolationIntegrationTest do
 
   alias Mailglass.Events
   alias Mailglass.Operator.Deliveries
+  alias Mailglass.Operator.DeliveryAbsence
   alias Mailglass.Operator.SupportSummary
   alias Mailglass.Outbound.Delivery
   alias Mailglass.Tenancy
   alias Mailglass.TestRepo
+  alias Mailglass.TestSupport.AbsenceFixtures
   alias Mailglass.TestSupport.SandboxOwnership
 
   # A SCRATCH schema name unique to this module — NEVER the live schema
@@ -283,6 +285,26 @@ defmodule Mailglass.SchemaIsolationIntegrationTest do
 
       assert other_tenant_evt_count > 0,
              "Other tenant's events must land in #{@prefix}.mailglass_events, not public"
+    end
+  end
+
+  describe "DeliveryAbsence resolves under the isolated prefix" do
+    test "read_tenant/1 counts a stalled delivery seeded under the scratch schema" do
+      as_of = ~U[2026-06-15 12:00:00.000000Z]
+      dispatched_at = DateTime.add(as_of, -48 * 3600, :second)
+
+      row =
+        AbsenceFixtures.insert_delivery!(%{
+          prefix: @prefix,
+          tenant_id: @tenant_id,
+          dispatched_at: dispatched_at,
+          last_event_at: dispatched_at
+        })
+
+      result = DeliveryAbsence.read_tenant(%{tenant_id: @tenant_id, as_of: as_of})
+
+      assert result.dispatched_unconfirmed.count == 1
+      assert result.dispatched_unconfirmed.sample_ids == [row.id]
     end
   end
 

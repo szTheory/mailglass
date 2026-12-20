@@ -38,10 +38,121 @@
 - ✅ **v2.9 Operator, Preview & Email UI Refinement** — Phases 168-173, 173.1 (shipped 2026-10-26) — [archive](milestones/v2.9-ROADMAP.md)
 - ✅ **v2.10 UI Repairs & Faithful Storybook** — Phases 174–178 (shipped 2026-11-02) — [archive](milestones/v2.10-ROADMAP.md)
 - ✅ **v2.11 Brand v2.0 Adoption** — Phases 179-183 and 185 (shipped 2026-12-02; 184 stopped and retired) — [archive](milestones/v2.11-ROADMAP.md)
+- 🚧 **v2.12 Delivery-Absence Signal** — Phases 186-191 (in progress; started 2026-12-10)
 
 ## Phases
 
-No active milestone. v2.11 shipped on `main` 2026-12-02; the next milestone starts with `/gsd-new-milestone` and an owner-approved scope.
+### 🚧 v2.12 Delivery-Absence Signal (In Progress)
+
+**Milestone goal:** An operator or host can tell when delivery confirmation has stopped arriving for a tenant, and the verdict never reads as healthy when it is not. A pure, read-only, tenant-scoped read model (`Mailglass.Operator.DeliveryAbsence`) over `mailglass_deliveries` feeds three thin surfaces (a `mix mailglass.absence` task, an opt-in telemetry event, an admin health card). No new columns, tables, ledger events, notifier or scheduler. Source: SEED-008; research in `research/v2.12-delivery-absence/SUMMARY.md`.
+
+**Stop line:** pure read model, telemetry event, mix task with exit codes, admin display, docs recipe. Out: any email/Slack/PagerDuty/webhook sender, shipped scheduler, retry/dedup/ack/snooze/alert-history state, new tables, new `mailglass_events` rows for absence, a `:delivered` status, automatic status changes to stuck deliveries.
+
+**Commit kinds:** core and admin `lib` changes are `feat(...)`/`fix(...)`; planning, docs and guides are `docs:`/`chore:`. Do not hand-edit `.planning/release-target.json` outside the close-out PR. Verification follows D-52 (zero human UAT): every criterion below is closed by an automated, mutation-proven test or a machine-run check.
+
+- [x] **Phase 186: Read-Model Core and Truth Fixes** - Per-tenant stall query, `dispatched_at` projection, EXPLAIN-backed index decision, and the false moduledoc and mail-client claims corrected (completed 2026-12-10)
+- [x] **Phase 187: Verdict Semantics and Baseline** - Closed verdict set where only `:confirmed_flowing` is positive, confirmation proof, sample floor, outage-proof baseline (research flagged) (completed 2026-12-11)
+- [x] **Phase 188: Telemetry, Mix Task and Alerting Recipe** - Opt-in PII-free event, `mix mailglass.absence` with exit codes, host-alerting guide (completed 2026-12-11)
+- [x] **Phase 189: Admin Absence Surface** - Health overview verdict in words, drill-down, "select an account" state, Storybook for every verdict (completed 2026-12-11)
+- [x] **Phase 190: Sender-Domain Preflight (gated, cuttable)** - NO-GO, cut: decision record only; PREF-02/03 moved to Future Requirements (completed 2026-12-11)
+- [x] **Phase 191: Close-Out** - JTBD docs refreshed, SEED-008 stale claims corrected, release ledger returned to `inactive` (completed 2026-12-11)
+
+### Phase Details
+
+### Phase 186: Read-Model Core and Truth Fixes
+**Goal**: Operators and hosts can read, per tenant, which dispatched deliveries have no confirmation (with stuck `:queued` named separately), at a measured and bounded cost, and the repo stops claiming mechanisms it does not have.
+**Depends on**: Nothing (first phase)
+**Requirements**: ABSM-01, ABSM-02, ABSM-03, ABSM-04, ABSM-05, TRUTH-01, TRUTH-02
+**Success Criteria** (what must be TRUE):
+  1. An operator delivery row exposes `dispatched_at` next to `delivered_at`, and a delivery dispatched but never confirmed shows one and not the other.
+  2. A host asking for a tenant's unconfirmed deliveries past N over a bounded lookback gets the dispatched-unconfirmed rows, with terminal, suppressed, failed, bounced, opened and clicked rows excluded, and deliveries stuck in `:queued` returned as a separate named finding.
+  3. With two tenants in the fixture, tenant A's stalled deliveries never appear in tenant B's result, and the read model performs no writes.
+  4. The EXPLAIN evidence at about 1M deliveries per tenant is recorded, along with the decision to add or skip the V07 index.
+  5. The `Outbound` moduledoc no longer says `Events.Reconciler` reconciles orphan `:queued` rows (a contract test pins the claim to a real mechanism), and the mail-client override defenses (`text-decoration`, the fluid `max-width:600px` container, `mso-line-height-rule`) are asserted against rendered output with mutation-proven tests.
+**Plans:** 4/4 plans complete
+Plans:
+**Wave 1**
+- [x] 186-01-PLAN.md — DeliveryAbsence read model (tracer, stuck-queued, oracle matrix), GetFluent fixture, Boundary export
+- [x] 186-02-PLAN.md — `dispatched_at` operator projection and mutation-proven mail-client defense tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 186-03-PLAN.md — isolation, no-writes and schema-prefix contract tests; Outbound moduledoc truth fix
+- [x] 186-04-PLAN.md — EXPLAIN gate at 1M rows and recorded V07 decision
+
+### Phase 187: Verdict Semantics and Baseline
+**Goal**: Every tenant gets exactly one verdict from a closed, documented set in which silence, missing webhooks and read failures can never render as healthy.
+**Depends on**: Phase 186
+**Requirements**: ABSV-01, ABSV-02, ABSV-03, ABSV-04, ABSV-05
+**Research flag**: Needs `/gsd-research-phase` before planning: threshold spike (N, deferral horizon, sample floor, silence envelope) validated by fixture, and per-provider delivered-event availability (decides where `:stalled` is provable).
+**Success Criteria** (what must be TRUE):
+  1. `docs/api_stability.md` lists the closed verdict set (`:confirmed_flowing`, `:quiet`, `:stalled`, `:silent`, `:unconfirmable`, `:insufficient_data`, `:unavailable`) and states that only `:confirmed_flowing` is positive.
+  2. A tenant with dispatched deliveries (for example 500 `:sent` rows) and no confirmation ever observed gets `:unconfirmable`, never `:stalled`.
+  3. A tenant below the sample floor gets `:insufficient_data`, never `:silent`, and silence is judged against that tenant's own dispatch history.
+  4. Twelve zero-send days after normal traffic yield a non-positive verdict and never `:confirmed_flowing`; an outage inside the baseline window does not teach the baseline that silence is normal.
+  5. A read failure or timeout yields `:unavailable`, which no surface can render as healthy.
+**Plans**: TBD
+
+### Phase 188: Telemetry, Mix Task and Alerting Recipe
+**Goal**: A host can consume the verdict from a script, a CI job or a telemetry handler and wire it to its own alerting, with mailglass shipping no notifier.
+**Depends on**: Phase 187
+**Requirements**: ABSS-01, ABSS-02, ABSS-05
+**Success Criteria** (what must be TRUE):
+  1. A host that opts in receives `[:mailglass, :delivery, :absence, :stop]` carrying counts, ages and the verdict, and a sentinel-recipient test proves no PII appears in metadata.
+  2. `mix mailglass.absence --tenant <id> --window <w> --format json` prints the documented JSON and exits 0, 1 or 2 exactly as the verdict table says.
+  3. A guide recipe shows how to wire the exit code or the telemetry event to host-owned alerting, and states that mailglass sends no alert itself.
+**Plans**: TBD
+
+### Phase 189: Admin Absence Surface
+**Goal**: An operator opening the admin health overview sees the selected account's delivery-absence verdict in plain words and can drill into the deliveries behind it.
+**Depends on**: Phase 187
+**Requirements**: ABSS-03, ABSS-04
+**Success Criteria** (what must be TRUE):
+  1. The health overview shows the selected account's verdict in words, and "No issues found" is unreachable for any verdict other than `:confirmed_flowing`.
+  2. The operator can follow the card to the filtered deliveries that make up a stalled or unconfirmable finding.
+  3. With no account selected, the overview shows a "select an account" state and never aggregates across tenants.
+  4. Storybook shows every verdict with realistic data, readable at mobile width first.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 190: Sender-Domain Preflight (gated, cuttable)
+**Goal**: Start with a recorded go/no-go on whether a sending-only Resend key can read the domains endpoint; only on go, ship an explicit, fail-open sender-domain check that never runs at boot. This phase is independent of the absence read model and is a deliberate deviation from SEED-008's boot-time refusal, so the owner should confirm it.
+**Depends on**: Nothing (independent of the absence read model; scheduled after Phase 189)
+**Requirements**: PREF-01, PREF-02, PREF-03
+**Research flag**: Needs `/gsd-research-phase` before planning: Resend key scope for `GET /domains`, response shape, and rate limits.
+**Cut rule**: If PREF-01 records no-go, PREF-02 and PREF-03 move to Future Requirements, the phase closes with the decision record only, and Phase 191 proceeds unchanged.
+**Success Criteria** (what must be TRUE):
+  1. A recorded decision states whether a sending-only Resend key can call the domains endpoint and whether the preflight ships.
+  2. On go, `mix mailglass.preflight --domain <d> --provider resend [--strict]` reports `:verified`, `:not_verified` or `:inconclusive` as exit 0, 1 or 2, and a network or auth error yields `:inconclusive` instead of a crash or a false `:not_verified`.
+  3. On go, `Runtime.bootstrap!/0` makes no preflight call, the API key never appears in output or logs, and `mix mail.doctor` still makes zero HTTP calls.
+**Result**: NO-GO, cut: decision record only. A Resend sending-only key gets 401 `restricted_api_key` on the domains endpoint (https://resend.com/docs/api-reference/errors), so criterion 1 is met by the decision record and criteria 2 and 3 are not applicable (PREF-02/03 moved to Future Requirements). Flip rule and evidence: `190-CONTEXT.md` D-01.
+**Plans:** 1/1 plans complete
+Plans:
+- [x] 190-01-PLAN.md — NO-GO decision record and cut mechanics (docs only)
+
+### Phase 191: Close-Out
+**Goal**: The absence signal is documented as an adopter job, stale seed claims are corrected, and the release ledger is returned to `inactive`.
+**Depends on**: Phase 189, Phase 190
+**Requirements**: CLOSE-01, TRUTH-03
+**Phase 190 hand-off**: the preflight was cut (NO-GO). TRUTH-03 must correct SEED-008's stale claim that Swoosh's client can make the preflight GET (`Swoosh.ApiClient` only has `post/4`) AND point SEED-008's preflight item to the Phase 190 decision and its flip rule (`190-CONTEXT.md` D-01, D-06). `guides/jobs.md` and `JTBD-COVERAGE.md` name the preflight as deferred with the reason in one sentence.
+**Success Criteria** (what must be TRUE):
+  1. `guides/jobs.md` and `.planning/research/JTBD-COVERAGE.md` describe the absence signal as a job and name what is built and what is deferred.
+  2. SEED-008 no longer claims that `delivered_at` is missing from the projection or that Swoosh's client can make the preflight GET.
+  3. After the release is published, the close-out PR returns `.planning/release-target.json` to `inactive` and advances the published baseline of record.
+**Plans**: 1/1 plans complete
+- [x] 191-01-PLAN.md
+
+### Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 186. Read-Model Core and Truth Fixes | 4/4 | Complete    | 2026-12-10 |
+| 187. Verdict Semantics and Baseline | 4/4 | Complete    | 2026-12-11 |
+| 188. Telemetry, Mix Task and Alerting Recipe | 3/3 | Complete    | 2026-12-11 |
+| 189. Admin Absence Surface | 5/5 | Complete    | 2026-12-11 |
+| 190. Sender-Domain Preflight (gated) | 1/1 | Complete    | 2026-12-11 |
+| 191. Close-Out | 1/1 | Complete    | 2026-12-11 |
+
+### Archived milestones
 
 <details>
 <summary>✅ v2.11 Brand v2.0 Adoption (Phases 179-183, 185) — SHIPPED 2026-12-02</summary>

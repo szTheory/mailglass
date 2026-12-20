@@ -1,12 +1,43 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.11",
-  "phases": [],
+  "milestone": "v2.12 — Delivery-Absence Signal",
+  "phases": [
+    {
+      "number": "186",
+      "name": "Read-Model Core and Truth Fixes",
+      "status": "complete"
+    },
+    {
+      "number": "187",
+      "name": "Verdict Semantics and Baseline",
+      "status": "complete"
+    },
+    {
+      "number": "188",
+      "name": "Telemetry, Mix Task and Alerting Recipe",
+      "status": "complete"
+    },
+    {
+      "number": "189",
+      "name": "Admin Absence Surface",
+      "status": "complete"
+    },
+    {
+      "number": "190",
+      "name": "Sender-Domain Preflight (gated)",
+      "status": "complete"
+    },
+    {
+      "number": "191",
+      "name": "Close-Out",
+      "status": "complete"
+    }
+  ],
   "next": {
-    "command": "/gsd-new-milestone",
-    "label": "Start the next milestone",
-    "reason": "v2.11 is complete and archived; no live phases"
+    "command": "/gsd-progress --next",
+    "label": "Decide ship/no-ship for v2.12",
+    "reason": "All six phases complete; the ledger close-out runs in a separate PR after publish"
   },
-  "updated_at": "2026-12-06T01:54:12.507Z"
+  "updated_at": "2026-12-20T04:16:30.000Z"
 }

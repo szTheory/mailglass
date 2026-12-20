@@ -31,6 +31,8 @@ parses this table and holds no second list. The columns are:
 | name | kind | package | proof |
 |------|------|---------|-------|
 | `Mailglass.Operator.Deliveries` | module | mailglass | `Code.ensure_loaded?` |
+| `Mailglass.Operator.DeliveryAbsence` | module | mailglass | `Code.ensure_loaded?` |
+| `Mailglass.Operator.DeliveryAbsence.Verdict` | module | mailglass | `Code.ensure_loaded?` |
 | `Mailglass.Operator.Timeline` | module | mailglass | `Code.ensure_loaded?` |
 | `Mailglass.Operator.ReplayHistory` | module | mailglass | `Code.ensure_loaded?` |
 | `Mailglass.Operator.ReplayTargets` | module | mailglass | `Code.ensure_loaded?` |

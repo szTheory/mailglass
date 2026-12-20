@@ -68,6 +68,7 @@ replace it.
 | 8 | Turn provider webhooks into one event stream | [Job 8](#job-8-turn-provider-webhooks-into-one-event-stream) |
 | 9 | Figure out why a delivery failed in production | [Job 9](#job-9-figure-out-why-a-delivery-failed-in-production) |
 | 10 | Run all of this in a multi-tenant SaaS | [Job 10](#job-10-run-all-of-this-in-a-multi-tenant-saas) |
+| 11 | Notice when delivery reports stop arriving | [Job 11](#job-11-notice-when-delivery-reports-stop-arriving) |
 
 ---
 
@@ -408,6 +409,47 @@ of the framework contract, not an afterthought layered on later.
 
 ---
 
+<!-- J11 -->
+## Job 11: Notice when delivery reports stop arriving
+
+*Scenario:* your provider accepts every send, `deliver/1` returns `{:ok, _}`,
+and a week later someone asks why no customer has received a receipt. Nothing
+failed loudly, so nothing told you.
+
+mailglass can answer one question per tenant: of the emails it handed to your
+provider, are confirmations coming back? The answer is one verdict from a closed
+set, and only `:confirmed_flowing` is a good one. A tenant with no confirmation
+ever observed (for example, webhooks that are not wired) reads
+`:unconfirmable`, never "fine". A failed read reads `:unavailable`, never "fine".
+
+```bash
+mix mailglass.absence --tenant acme --format json
+```
+
+The task exits `0` for a flowing or quiet tenant, `1` for a stalled or silent
+one, and `2` when mailglass cannot judge. Wire it to your own cron or CI, or opt
+in to a telemetry event from `Mailglass.Operator.DeliveryAbsence.verdict/2` and
+route it from a handler. The same verdict appears as a card on the operator
+health screen, with links to the emails behind a finding.
+
+**What is not here, on purpose:**
+
+- **mailglass sends no alert.** Paging and chat are yours to wire, which keeps
+  mailglass out of notification delivery. The guide below has three recipes.
+- **No sender-domain preflight yet.** Checking your From domain against the
+  provider needs a key that can read domains, and a Resend sending-only key
+  cannot, so the check would answer "can't tell" for the recommended setup. Use
+  `mix mail.doctor --domain <domain>` for DNS checks, and revisit this if
+  providers offer a read-only scope.
+
+**What this job really buys you:** an outage that only shows up as silence
+becomes a result you can alert on, and an adopter who has not wired webhooks is
+told so instead of being reassured.
+
+**Go deeper →** [Delivery absence alerting](delivery-absence-alerting.md)
+
+---
+
 ## One more thing: receiving mail
 
 If your SaaS also needs to *receive* email, `mailglass_inbound` is the sibling
@@ -441,4 +483,4 @@ The full rationale for those boundaries lives in `.planning/PROJECT.md`.
 
 ---
 
-*Last updated: 2026-05-23. Public JTBD projection refreshed from `.planning/research/JTBD-COVERAGE.md`.*
+*Last updated: 2026-12-11. Public JTBD projection refreshed from `.planning/research/JTBD-COVERAGE.md`.*

@@ -12,6 +12,7 @@ defmodule MailglassAdmin.OperatorLive do
   use Phoenix.LiveView
 
   alias Mailglass.Operator.{
+    DeliveryAbsence,
     Deliveries,
     ReplayHistory,
     ReplayTargets,
@@ -52,12 +53,26 @@ defmodule MailglassAdmin.OperatorLive do
   @max_window_hours 1_000_000
   @deliveries_per_page 20
   @event_filter_error "Latest recorded event was not applied. Choose a listed event."
+  @absence_values [:awaiting_report, :not_handed_off]
+  @absence_filter_error "Delivery report filter was not applied. Choose a listed filter."
   @window_filter_error "Time window was not applied. Choose a positive listed time window."
   @window_options [
     {"Last 24 hours", "24"},
     {"Last 7 days", "168"},
     {"Last 30 days", "720"}
   ]
+
+  # Outer bound on each delivery-absence read, and how long a settled result is
+  # reused when a delivery update refreshes the overview.
+  @absence_timeout_ms 8_000
+  @absence_reuse_ms 30_000
+  @absence_unavailable %{
+    verdict: :unavailable,
+    reason: :read_failed,
+    evidence: %{},
+    as_of: nil,
+    window: %{}
+  }
 
   @impl true
   def mount(_params, session, socket) do
@@ -68,6 +83,13 @@ defmodule MailglassAdmin.OperatorLive do
       |> assign_new(:operator_actor, fn -> nil end)
       |> assign_new(:operator_auth, fn -> %{status: :unknown, recent_auth?: false} end)
       |> assign_new(:operator_read_fault, fn -> nil end)
+      |> assign_new(:absence_reader, fn -> &DeliveryAbsence.verdict/2 end)
+      |> assign_new(:absence_queue_reader, fn -> &DeliveryAbsence.read_tenant/1 end)
+      |> assign_new(:absence_timeout_ms, fn -> @absence_timeout_ms end)
+      |> assign(:absence, nil)
+      |> assign(:absence_queued, nil)
+      |> assign(:absence_for, nil)
+      |> assign(:absence_checked_at, nil)
       |> assign(:view, :overview)
       |> assign(:full_detail?, false)
       |> assign(:deliveries, [])
@@ -772,6 +794,17 @@ defmodule MailglassAdmin.OperatorLive do
                   window_copy={health_window_copy(@health_window)}
                   window_description={health_window_description(@health_window)}
                   observed_at={@health_observed_at}
+                  absence={@absence}
+                  absence_queued={@absence_queued}
+                  absence_links={
+                    absence_links(
+                      @absence,
+                      @absence_queued,
+                      @base_path,
+                      @filter_params,
+                      @dark_chrome
+                    )
+                  }
                 />
               </div>
             <% else %>
@@ -1009,7 +1042,29 @@ defmodule MailglassAdmin.OperatorLive do
                         errors={@filter_errors}
                       />
                     </div>
+                    <input type="hidden" name="filters[absence]" value={@filter_params["absence"]} />
                   </.form>
+
+                  <div
+                    :if={@filter_params["absence"] in ["awaiting_report", "not_handed_off"]}
+                    data-testid="filters-absence-chip"
+                    class="mt-sm flex flex-wrap items-center gap-sm text-label text-secondary"
+                  >
+                    <span>{absence_chip_text(@filter_params["absence"])}</span>
+                    <.link
+                      patch={
+                        build_path_with_view(
+                          @base_path,
+                          Map.put(@filter_params, "absence", ""),
+                          @dark_chrome
+                        )
+                      }
+                      data-testid="filters-absence-remove"
+                      class="mg-focus-ring inline-flex min-h-11 items-center rounded-field px-sm underline"
+                    >
+                      Remove
+                    </.link>
+                  </div>
 
                   <%!-- Outside the collapsible panel so the label stays visible when the mobile
                       panel is closed. Not live-announced: the invalid field already is (D-12/D-13).
@@ -1191,6 +1246,7 @@ defmodule MailglassAdmin.OperatorLive do
       "provider" => "",
       "event" => "",
       "search" => "",
+      "absence" => "",
       "window_hours" => Integer.to_string(@default_window_hours),
       "page" => "1"
     }
@@ -1245,7 +1301,7 @@ defmodule MailglassAdmin.OperatorLive do
   defp refresh_visible_state(socket) do
     socket
     |> assign(:provider_options, load_provider_options(socket.assigns.filter_params))
-    |> assign_overview_state(socket.assigns.filter_params)
+    |> assign_overview_state(socket.assigns.filter_params, force_absence?: false)
   end
 
   defp selected_delivery_id(%{assigns: %{selected_delivery: %{id: id}}}), do: id
@@ -1277,6 +1333,10 @@ defmodule MailglassAdmin.OperatorLive do
     |> assign(:health_window, nil)
     |> assign(:health_loaded_for, nil)
     |> assign(:health_activity, %{deliveries: nil, inbound: nil})
+    |> assign(:absence, nil)
+    |> assign(:absence_queued, nil)
+    |> assign(:absence_for, nil)
+    |> assign(:absence_checked_at, nil)
     |> assign(:suppression_count, nil)
     |> assign(:detail_error, nil)
     |> assign(:replay_targets, nil)
@@ -1312,10 +1372,14 @@ defmodule MailglassAdmin.OperatorLive do
     end
   end
 
+  defp absence_chip_text("awaiting_report"), do: "Sent, no delivery report yet"
+  defp absence_chip_text("not_handed_off"), do: "Queued, not handed to the provider"
+
   # One label per filter the URL carried invalid, so fallback results are never unlabelled.
   defp url_invalid_notes(filter_errors) do
     [
       {"event", "Showing results without the Latest recorded event filter."},
+      {"absence", "Showing results without the delivery report filter."},
       {"window_hours", "Showing results for the default time window instead."}
     ]
     |> Enum.filter(fn {field, _note} -> Map.has_key?(filter_errors, field) end)
@@ -1346,6 +1410,9 @@ defmodule MailglassAdmin.OperatorLive do
     {event, event_error} =
       normalize_enum_filter(params, "event", @event_values, @event_filter_error)
 
+    {absence, absence_error} =
+      normalize_enum_filter(params, "absence", @absence_values, @absence_filter_error)
+
     {window_hours, window_error} = normalize_window_filter(params, defaults)
 
     filter_params = %{
@@ -1354,6 +1421,7 @@ defmodule MailglassAdmin.OperatorLive do
       "event" => event,
       "search" =>
         normalize_string(Map.get(params, "search", defaults["search"])) |> String.trim(),
+      "absence" => absence,
       "window_hours" => window_hours,
       "page" => normalize_page(params, defaults)
     }
@@ -1361,6 +1429,7 @@ defmodule MailglassAdmin.OperatorLive do
     {filter_params,
      filter_error_map([
        {"event", event_error},
+       {"absence", absence_error},
        {"window_hours", window_error}
      ])}
   end
@@ -1447,6 +1516,7 @@ defmodule MailglassAdmin.OperatorLive do
         provider: blank_to_nil(filter_params["provider"]),
         event: cast_enum(filter_params["event"], @event_values),
         search: blank_to_nil(filter_params["search"]),
+        absence: cast_enum(filter_params["absence"], @absence_values),
         window_hours:
           parse_positive_integer(filter_params["window_hours"]) || @default_window_hours,
         page: parse_positive_integer(filter_params["page"]) || 1,
@@ -1947,9 +2017,17 @@ defmodule MailglassAdmin.OperatorLive do
 
   defp delivery_query_key(filter_params),
     do:
-      Map.take(filter_params, ["tenant_id", "provider", "event", "search", "window_hours", "page"])
+      Map.take(filter_params, [
+        "tenant_id",
+        "provider",
+        "event",
+        "search",
+        "absence",
+        "window_hours",
+        "page"
+      ])
 
-  defp assign_overview_state(socket, filter_params) do
+  defp assign_overview_state(socket, filter_params, opts \\ []) do
     {support_summary, health_panel_states, activity, observed_at, health_window} =
       load_overview_observations(socket, filter_params)
 
@@ -1984,6 +2062,145 @@ defmodule MailglassAdmin.OperatorLive do
     |> assign(:replay_targets, nil)
     |> assign(:replay_history, [])
     |> assign(:replay_selected_target_id, nil)
+    |> start_absence_read(Keyword.get(opts, :force_absence?, true))
+  end
+
+  # The delivery-absence verdict and the stuck-queued count load beside the other
+  # health reads. Each leg is tagged with the Account it was started for, runs in
+  # its own task under a hard timeout, and fails closed.
+  defp start_absence_read(socket, force?) do
+    case socket.assigns.selected_tenant_id do
+      tenant_id when is_binary(tenant_id) ->
+        if not force? and
+             (absence_in_flight?(socket, tenant_id) or absence_fresh?(socket, tenant_id)) do
+          socket
+        else
+          socket
+          |> assign(:absence, :loading)
+          |> assign(:absence_queued, nil)
+          |> assign(:absence_for, tenant_id)
+          |> assign(:absence_checked_at, nil)
+          |> start_absence_legs(tenant_id)
+        end
+
+      _none ->
+        socket
+        |> assign(:absence, nil)
+        |> assign(:absence_queued, nil)
+        |> assign(:absence_for, nil)
+        |> assign(:absence_checked_at, nil)
+    end
+  end
+
+  # A read for this Account is already running: a refresh keeps its legs and its
+  # assigns instead of restarting them, so a busy Account's card can settle.
+  defp absence_in_flight?(socket, tenant_id) do
+    socket.assigns.absence == :loading and socket.assigns.absence_for == tenant_id
+  end
+
+  defp absence_fresh?(socket, tenant_id) do
+    %{absence_for: for_tenant, absence: absence, absence_checked_at: checked_at} = socket.assigns
+
+    for_tenant == tenant_id and is_map(absence) and is_integer(checked_at) and
+      System.monotonic_time(:millisecond) - checked_at < @absence_reuse_ms
+  end
+
+  defp start_absence_legs(socket, tenant_id) do
+    if connected?(socket) do
+      reader = socket.assigns.absence_reader
+      queue_reader = socket.assigns.absence_queue_reader
+      timeout_ms = socket.assigns.absence_timeout_ms
+
+      socket
+      |> start_async(:absence, fn ->
+        {tenant_id, run_absence_read(reader, tenant_id, timeout_ms)}
+      end)
+      |> start_async(:absence_queued, fn ->
+        {tenant_id, run_queued_read(queue_reader, tenant_id, timeout_ms)}
+      end)
+    else
+      socket
+    end
+  end
+
+  defp run_absence_read(reader, tenant_id, timeout_ms) do
+    case guarded_read(fn -> reader.(%{tenant_id: tenant_id}, []) end, timeout_ms) do
+      {:ok, %{verdict: verdict} = result} when is_atom(verdict) -> result
+      _failed -> @absence_unavailable
+    end
+  end
+
+  defp run_queued_read(queue_reader, tenant_id, timeout_ms) do
+    read = fn -> queue_reader.(%{tenant_id: tenant_id, sample_limit: 1}) end
+
+    case guarded_read(read, timeout_ms) do
+      {:ok, %{stuck_queued: %{count: count}} = result} when is_integer(count) and count >= 0 ->
+        %{count: count, lookback_hours: queued_lookback_hours(result)}
+
+      _failed ->
+        nil
+    end
+  end
+
+  defp queued_lookback_hours(%{window: %{queued_lookback_hours: hours}})
+       when is_integer(hours) and hours > 0,
+       do: hours
+
+  defp queued_lookback_hours(_result), do: nil
+
+  defp guarded_read(read, timeout_ms) do
+    task =
+      Task.async(fn ->
+        try do
+          {:ok, read.()}
+        rescue
+          _error -> :error
+        catch
+          _kind, _reason -> :error
+        end
+      end)
+
+    case Task.yield(task, timeout_ms) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {:ok, value}} -> {:ok, value}
+      _failed -> :error
+    end
+  end
+
+  @impl true
+  def handle_async(:absence, {:ok, {tenant_id, result}}, socket) do
+    if current_absence_tenant?(socket, tenant_id) do
+      {:noreply,
+       socket
+       |> assign(:absence, result)
+       |> assign(:absence_checked_at, System.monotonic_time(:millisecond))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence, {:exit, _reason}, socket) do
+    if socket.assigns.absence == :loading do
+      {:noreply,
+       socket
+       |> assign(:absence, @absence_unavailable)
+       |> assign(:absence_checked_at, System.monotonic_time(:millisecond))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence_queued, {:ok, {tenant_id, shape}}, socket) do
+    if current_absence_tenant?(socket, tenant_id) do
+      {:noreply, assign(socket, :absence_queued, shape)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_async(:absence_queued, {:exit, _reason}, socket), do: {:noreply, socket}
+
+  defp current_absence_tenant?(socket, tenant_id) do
+    tenant_id == socket.assigns.selected_tenant_id and tenant_id == socket.assigns.absence_for
   end
 
   # The overview reads only actionable problems and recent activity. Suppression
@@ -2874,6 +3091,44 @@ defmodule MailglassAdmin.OperatorLive do
     default_filter_params()
     |> Map.merge(Map.take(params, ["tenant_id", "window_hours"]))
   end
+
+  # Drill-in links for the delivery-absence card. The path carries only the
+  # server-held Account, the finding's own window and a closed filter kind; the
+  # card decides whether a link is eligible to show.
+  defp absence_links(absence, queued, base_path, filter_params, dark_chrome) do
+    [
+      {:awaiting_report, absence_unconfirmed(absence), absence_stall_window(absence)},
+      {:not_handed_off, queued_count(queued), queued_window(queued)}
+    ]
+    |> Enum.map(fn {kind, count, window} ->
+      filters =
+        health_filters(filter_params)
+        |> Map.put("absence", absence_kind_string(kind))
+        |> put_absence_window(window)
+
+      %{kind: kind, path: build_path_with_view(base_path, filters, dark_chrome), count: count}
+    end)
+  end
+
+  defp absence_kind_string(:awaiting_report), do: "awaiting_report"
+  defp absence_kind_string(:not_handed_off), do: "not_handed_off"
+
+  defp put_absence_window(filters, hours) when is_integer(hours) and hours > 0,
+    do: Map.put(filters, "window_hours", Integer.to_string(hours))
+
+  defp put_absence_window(filters, _hours), do: filters
+
+  defp absence_unconfirmed(%{evidence: %{unconfirmed: n}}) when is_integer(n), do: n
+  defp absence_unconfirmed(_absence), do: nil
+
+  defp absence_stall_window(%{window: %{stall_lookback_hours: hours}}), do: hours
+  defp absence_stall_window(_absence), do: nil
+
+  defp queued_count(%{count: n}) when is_integer(n), do: n
+  defp queued_count(_queued), do: nil
+
+  defp queued_window(%{lookback_hours: hours}), do: hours
+  defp queued_window(_queued), do: nil
 
   defp health_inbound_path(path, params, outcome \\ nil) do
     uri = URI.parse(path)
