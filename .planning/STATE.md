@@ -4,18 +4,18 @@ milestone: v2.12
 milestone_name: Delivery-Absence Signal
 current_phase: 191
 current_phase_name: Close-Out
-status: planning
-stopped_at: Phase 190 complete, ready to plan Phase 191
-last_updated: "2026-12-11T08:04:11.548Z"
-last_activity: 2026-12-11
-last_activity_desc: Phase 190 complete, transitioned to Phase 191
-state_head: 92cdfa6116886bb0b451ccdb63d4994608894246
+status: awaiting_ship
+stopped_at: Phase 191 complete; CLOSE-01 ledger close-out pending the owner's ship decision
+last_updated: "2026-12-20T04:16:30.000Z"
+last_activity: 2026-12-19
+last_activity_desc: Phase 191 execution (2026-12-11) recorded; v2.12 state reconciled and prepared for a PR
+state_head: 9d554c17c9ef600079b757a9653a324b5861839b
 progress:
   total_phases: 6
-  completed_phases: 5
-  total_plans: 17
-  completed_plans: 17
-  percent: 83
+  completed_phases: 6
+  total_plans: 18
+  completed_plans: 18
+  percent: 100
 ---
 
 # Project State
@@ -25,18 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Email you can see, audit, and trust before it ships.
-**Current focus:** v2.12 Delivery-Absence Signal — roadmap created (Phases 186-191); next is planning Phase 186.
+**Current focus:** v2.12 Delivery-Absence Signal — all six phases complete; next is the ship/no-ship decision, then the ledger close-out PR.
 
 > The accumulated v2.7-era context below is historical. The v2.10 audit found no blockers; its non-blocking tech debt and nine newly acknowledged deferred records remain disclosed in this state file.
 
 ## Current Position
 
-Phase: 191 — Close-Out
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-11 — Phase 190 complete, transitioned to Phase 191
+Phase: 191 — Close-Out (complete)
+Plan: 191-01 complete (CLOSE-01 docs half done; ledger half runs in the post-publish close-out PR)
+Status: Awaiting ship — PR, release decision, then the ledger close-out PR
+Last activity: 2026-12-19 — v2.12 state reconciled; all six phases complete
 
-Progress: [████████░░] 83% (0/6 phases)
+Progress: [██████████] 100% (6/6 phases)
 
 ## v2.12 Roadmap Shape
 
