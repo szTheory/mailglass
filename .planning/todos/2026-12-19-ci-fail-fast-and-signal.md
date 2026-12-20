@@ -65,6 +65,25 @@ related:
    with the allow-list coverage question in
    `2026-09-18-support-contract-admin-runs-suite-twice.md`.
 
+## Lessons from the v2.12 red runs (2026-12-20)
+
+- **Exact dependency-version assertions are a maintenance trap.** Five browser
+  evidence sites hardcoded `phoenix_live_view "1.2.16"`; the 1.2.18 patch failed
+  every browser lane. Assert semver shape and cross-consistency (demo == admin),
+  or derive the expected value from the lock.
+- **Intentional compilation in tests needs `Code.with_diagnostics`.** The guide
+  test compiles a deliberately broken recipe as a negative control; under
+  `--warnings-as-errors` its diagnostics aborted an otherwise green suite.
+- **A shared sandbox owner is fragile when async DB work can be killed.** A
+  LiveView task killed mid-query disconnects the shared connection, the
+  ownership manager unshares, and the pool stays in `:manual` for the rest of
+  the run. Long-lived browser test servers should use a regular connection pool
+  and reset per scenario instead of sandbox ownership.
+- **Dialyzer wants exact types for constant-returning APIs.** `map()`, `atom()`
+  and `[atom()]` are supertypes of the success typing; closed unions,
+  `nonempty_list/1`, literal tables and precise result maps remove the warnings
+  without adding ignore-ledger entries (the ledger is at 13/15).
+
 ## Acceptance
 
 - A red preflight failure ends the run in about 3 minutes and skips the heavy
