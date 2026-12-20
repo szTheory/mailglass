@@ -99,6 +99,11 @@ defmodule Mailglass.Operator.DeliveryAbsence do
 
   @type filters :: map() | keyword()
 
+  @type verdict :: Verdict.verdict()
+  @type reason :: Verdict.reason()
+  @type exit_code :: Verdict.exit_code()
+  @type result :: Verdict.result()
+
   @spec read_tenant(filters()) :: map()
   def read_tenant(filters) do
     window = window_context(filters)
@@ -142,7 +147,7 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   ages; branch on the verdict, never on the counts.
   """
   @doc since: "2.9.0"
-  @spec verdict(filters(), keyword()) :: map()
+  @spec verdict(filters(), keyword()) :: result()
   def verdict(filters, opts \\ []), do: Verdict.run(filters, opts)
 
   @doc """
@@ -158,26 +163,26 @@ defmodule Mailglass.Operator.DeliveryAbsence do
   the Mix task and the documentation use.
   """
   @doc since: "2.9.0"
-  @spec exit_code(atom()) :: 0 | 1 | 2
+  @spec exit_code(atom()) :: exit_code()
   def exit_code(verdict), do: Verdict.exit_code(verdict)
 
   @doc false
-  @spec exit_codes() :: %{atom() => 0 | 1 | 2}
+  @spec exit_codes() :: Verdict.exit_codes_table()
   def exit_codes, do: Verdict.exit_codes()
 
   @doc """
   The closed list of verdicts `verdict/2` can return.
   """
   @doc since: "2.9.0"
-  @spec verdicts() :: [atom()]
+  @spec verdicts() :: Verdict.verdict_list()
   def verdicts, do: Verdict.verdicts()
 
   @doc false
-  @spec verdict_reasons() :: %{atom() => [atom()]}
+  @spec verdict_reasons() :: Verdict.reasons_table()
   def verdict_reasons, do: Verdict.reasons()
 
   @doc false
-  @spec verdict_defaults() :: %{atom() => pos_integer()}
+  @spec verdict_defaults() :: Verdict.defaults_table()
   def verdict_defaults, do: Verdict.defaults()
 
   @doc false

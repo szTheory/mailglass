@@ -99,8 +99,16 @@ defmodule Mix.Tasks.Mailglass.Absence do
     if code == 0, do: :ok, else: exit({:shutdown, code})
   end
 
+  @type parsed_args :: %{
+          tenant: binary(),
+          window_hours: nil | pos_integer(),
+          window_raw: term(),
+          format: :json | :text,
+          as_of: nil | DateTime.t()
+        }
+
   @doc false
-  @spec parse_args([binary()]) :: {:ok, map()} | {:error, binary()}
+  @spec parse_args([binary()]) :: {:ok, parsed_args()} | {:error, binary()}
   def parse_args(argv) do
     {parsed, rest, invalid} =
       OptionParser.parse(argv,
