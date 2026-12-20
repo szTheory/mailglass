@@ -328,6 +328,7 @@ defmodule Mix.Tasks.Mailglass.Dev.ExplainAbsence do
     |> decide_verdict()
   end
 
+  @spec fail!(String.t()) :: no_return()
   defp fail!(msg) do
     Mix.shell().error(msg)
     exit({:shutdown, 1})
