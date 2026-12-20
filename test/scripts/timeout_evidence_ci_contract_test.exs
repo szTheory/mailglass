@@ -78,7 +78,12 @@ defmodule Mailglass.Scripts.TimeoutEvidenceCIContractTest do
     assert structural =~
              ~r/stat_card shape, icon meaning, and overflow contracts hold at primitive widths[\s\S]{0,800}test\.setTimeout\(60_000\)/
 
-    assert server =~ "@server_ownership_timeout 20 * 60_000"
-    assert server =~ "ownership_timeout: @server_ownership_timeout"
+    # The browser server no longer takes a sandbox owner: it runs on a regular
+    # connection pool and resets per scenario, so Phase 163's failure mode (a
+    # suite outliving its shared owner) cannot recur.
+    assert server =~
+             "AdminBootstrap.setup_all(port: port, server: true, pool: :connection, ensure_repo: true)"
+
+    refute server =~ "start_server_owner!"
   end
 end
