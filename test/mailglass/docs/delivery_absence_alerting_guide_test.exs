@@ -280,16 +280,16 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
   # verdict and returns %{verdict => alerts received}.
   defp route_all(guide) do
     block = handler_block(guide) || flunk("no handler recipe block")
-    modules = Code.compile_string(@stubs) ++ Code.compile_string(block)
+    modules = compile_quietly(@stubs) ++ compile_quietly(block)
 
     try do
       for v <- DeliveryAbsence.verdicts(), into: %{} do
-        MyApp.Absence.handle(
+        apply(MyApp.Absence, :handle, [
           [:mailglass, :delivery, :absence, :stop],
           %{},
           %{tenant_id: "t1", verdict: v},
           nil
-        )
+        ])
 
         {v, drain([])}
       end
@@ -430,23 +430,33 @@ defmodule Mailglass.DeliveryAbsenceAlertingGuideTest do
     end)
   end
 
+  # The teeth test deliberately compiles a catch-all-first recipe; capture its
+  # diagnostics so `--warnings-as-errors` does not abort an otherwise green run.
+  defp compile_quietly(source) do
+    {modules, _diagnostics} = Code.with_diagnostics(fn -> Code.compile_string(source) end)
+    modules
+  end
+
   defp telemetry_violations(guide, doc) do
-    case telemetry_row(guide) do
-      nil ->
-        [{:no_row, @event}]
+    key_violations =
+      case telemetry_row(guide) do
+        nil ->
+          [{:no_row, @event}]
 
-      row ->
-        cells = row |> String.split("|") |> Enum.map(&String.trim/1)
-        measurements = backticked_list(Enum.at(cells, 3, ""))
-        metadata = backticked_list(Enum.at(cells, 4, ""))
+        row ->
+          cells = row |> String.split("|") |> Enum.map(&String.trim/1)
+          measurements = backticked_list(Enum.at(cells, 3, ""))
+          metadata = backticked_list(Enum.at(cells, 4, ""))
 
-        for {name, got, want} <- [
-              {:measurements, measurements, stability_keys(doc, "Measurement")},
-              {:metadata, metadata, stability_keys(doc, "Metadata")}
-            ],
-            got != want,
-            do: {:key_mismatch, name}
-    end ++
+          for {name, got, want} <- [
+                {:measurements, measurements, stability_keys(doc, "Measurement")},
+                {:metadata, metadata, stability_keys(doc, "Metadata")}
+              ],
+              got != want,
+              do: {:key_mismatch, name}
+      end
+
+    key_violations ++
       for s <- ["`telemetry: true`", "defaults to off", "the counts are 0", "branch on the verdict"],
           not String.contains?(guide, s),
           do: {:missing_text, s}
