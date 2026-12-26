@@ -14,6 +14,13 @@ canonical migration steps. Sibling packages: `mailglass_admin` 1.0.0 (linked
 release) and `mailglass_inbound` 0.1.0 (first Hex publish; separate 0.x
 version line per [`guides/compatibility-and-deprecations.md`](guides/compatibility-and-deprecations.md)).
 
+## [2.9.0](https://github.com/szTheory/mailglass/compare/mailglass-v2.8.0...mailglass-v2.9.0) (2026-12-26)
+
+
+### Features
+
+* **operator:** delivery-absence signal (v2.12) ([#374](https://github.com/szTheory/mailglass/issues/374)) ([b6a9f00](https://github.com/szTheory/mailglass/commit/b6a9f0011982a08046eaefc33829f0cc20b2ca8f))
+
 ## [2.8.0](https://github.com/szTheory/mailglass/compare/mailglass-v2.7.0...mailglass-v2.8.0) (2026-12-10)
 
 
