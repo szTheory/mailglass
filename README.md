@@ -66,9 +66,9 @@ your app receives mail:
 # mix.exs
 def deps do
   [
-    {:mailglass, "~> 2.8"},
-    {:mailglass_admin, "~> 2.8"},
-    {:mailglass_inbound, "~> 2.5"}
+    {:mailglass, "~> 2.9"},
+    {:mailglass_admin, "~> 2.9"},
+    {:mailglass_inbound, "~> 2.6"}
   ]
 end
 ```
