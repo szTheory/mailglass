@@ -76,8 +76,8 @@ Inbound setup is manual in this phase. There is no generated setup path for
 ```elixir
 defp deps do
   [
-    {:mailglass_inbound, "~> 2.5"},
-    {:mailglass, "~> 2.8"},
+    {:mailglass_inbound, "~> 2.6"},
+    {:mailglass, "~> 2.9"},
     {:oban, "~> 2.21"}
   ]
 end
