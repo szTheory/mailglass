@@ -1,5 +1,5 @@
 {
-  ".": "2.8.0",
-  "mailglass_admin": "2.8.0",
-  "mailglass_inbound": "2.5.0"
+  ".": "2.9.0",
+  "mailglass_admin": "2.9.0",
+  "mailglass_inbound": "2.6.0"
 }

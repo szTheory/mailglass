@@ -21,8 +21,8 @@ Add `mailglass_inbound` to your `mix.exs` dependencies:
 ```elixir
 defp deps do
   [
-    {:mailglass,         "~> 2.8"},
-    {:mailglass_inbound, "~> 2.5"},
+    {:mailglass,         "~> 2.9"},
+    {:mailglass_inbound, "~> 2.6"},
     {:oban,              "~> 2.21"}  # optional — see section 6
   ]
 end
